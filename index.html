@@ -47,7 +47,7 @@ img { max-width: 100%; }
     color-scheme: dark;
   }
 }
-:root[data-theme="light"] { color-scheme: only light; }
+:root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] {
   --bg: #141a30; --fg: #eef2ff; --muted: #a9b4d8; --surface: #212a4a; --line: #44507c; --hole: #2c365c; --stage: #1a2140;
   --t1: #f2a9b8; --t2: #f0cf6a; --t3: #93cdf2; --t4: #b9a8f2; --t5: #97dba8; --t6: #f2b384; --t7: #e9a3da; --t8: #ef9d93;
@@ -357,8 +357,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     document.querySelectorAll('#theme-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === theme)));
     const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = dark ? '#141a30' : '#e9f3ff';
-    // tell the browser which looks the page handles itself, so a browser-level dark mode does not re-darken a forced light page
-    const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = theme === 'light' ? 'only light' : theme === 'dark' ? 'dark' : 'light dark';
+    // The colour-scheme meta always says the page has its own dark look. Samsung Internet re-darkens any page that
+    // does not say so, which would turn a deliberately light page dark again when the phone is in dark mode.
   };
   applyTheme();
   let lang = 'ko';
