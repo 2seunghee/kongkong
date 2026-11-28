@@ -150,6 +150,10 @@ button.move { width: 100%; text-align: left; cursor: pointer; background: var(--
 .snow { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
 .snow span { position: absolute; top: -8%; color: var(--line); animation: snowfall linear infinite; }
 @keyframes snowfall { to { transform: translateY(115vh) rotate(180deg); } }
+.grid.scroll { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; grid-auto-rows: auto; align-content: start; }
+.grid.scroll .card { min-height: 132px; height: auto; padding: 12px 4px; gap: 4px; overflow: visible; }
+.grid.scroll .card .em { font-size: clamp(2.4rem, 12vw, 4rem); }
+.grid.scroll .card .nm { font-size: 1.1rem; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .grid.three { grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .shout .pic.go-drive { animation: drive 3.5s ease-in-out forwards; }
 .shout .pic.go-fly { animation: flyby 3.5s ease-in-out forwards; }
@@ -903,7 +907,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     for (const s of SONGS) for (const l of s.langs) { try { await fetch(sungUrl(s.k, l)); } catch (e) {} }
   }, 6000), () => {});
   function songs(ctx) {
-    const S = ctx.stage, grid = el('div', 'grid'); S.append(grid);
+    const S = ctx.stage, grid = el('div', 'grid scroll'); S.append(grid);
     let mine = [], now = null, clip = null;
     const halt = () => { mine.forEach(clearTimeout); mine = []; if (clip) { clip.stop(); clip = null; } if (now) now.classList.remove('playing'); now = null; };
     ctx.cleanup.push(halt);
@@ -914,7 +918,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       const builtIn = !!s.m && !s.carol;
       b.hidden = !builtIn; s.url = null;
       findSung(s).then(u => { s.url = u; b.hidden = !(u || builtIn); });
-      b.addEventListener('pointerdown', () => {
+      b.addEventListener('click', () => {
         const same = now === b; halt(); if (same) { sfx.boop(); return; }
         now = b; b.classList.add('playing');
         const note = () => {
