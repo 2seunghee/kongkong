@@ -184,6 +184,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .pic.frames .fbody { backface-visibility: hidden; }
 .pic.frames.talk img.ft, .pic.frames.sing img.ft, .pic.frames.blink img.fb, .pic.frames.squint img.fb { opacity: 1; }
 .pic.frames .fbody { position: absolute; inset: 0; transform-origin: 50% 92%; }
+.card .pic.frames .fbody { animation: breathe var(--pace, 3s) ease-in-out var(--lag, 0s) infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035, 1.05); } }
 .pic.frames.idle-hop .fbody { animation: ihop .6s ease-out; }
 .pic.frames.idle-tilt .fbody { animation: itilt .9s ease-in-out; }
 .pic.frames.idle-wiggle .fbody { animation: iwiggle .8s ease-in-out; }
@@ -593,6 +595,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     const d = el('div', 'pic frames'), base = (face || ride)[1];
     const extra = (suffix, cls) => { const im = frame(base + suffix + '.png', 'fr ' + cls); im.onerror = () => im.remove(); return im; };
     const body = el('div', 'fbody'); d.append(body);
+    body.style.setProperty('--pace', (2.4 + Math.random() * 1.6).toFixed(2) + 's'); body.style.setProperty('--lag', (-Math.random() * 3).toFixed(2) + 's');
     body.append(frame(src, 'fr f0'));
     const whenReady = (im, cls) => { const ok = () => d.classList.add(cls); (im.decode ? im.decode() : Promise.reject()).then(ok, () => { if (im.complete && im.naturalWidth) ok(); else im.addEventListener('load', ok); }); };
     if (face) { const wag = extra('_w', 'fw'); whenReady(wag, 'haswag'); body.append(wag, extra('_t', 'ft'), extra('_b', 'fb')); }
@@ -1190,14 +1193,21 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       if (r < 0.07) once(fr, 'blink', 170);
       else if (r < 0.085) { once(fr, 'blink', 130); setTimeout(() => once(fr, 'blink', 130), 260); }
     });
-    if (all.length && Math.random() < 0.16) {
-      const fr = pick(all), act = pick(['hop', 'tilt', 'wiggle', 'stretch', 'peep', 'happy', 'alt', 'wag', 'wag', 'wag']);
+    // every card keeps its own clock, so all of them make a small gesture every few seconds, each at a different moment
+    const now = performance.now();
+    all.forEach(fr => {
+      if (fr._next === undefined) fr._next = now + 400 + Math.random() * 2600;
+      if (now < fr._next) return;
+      fr._next = now + 2200 + Math.random() * 2800;
+      const ride = fr.classList.contains('hasalt');
+      const act = pick(ride ? ['roll', 'roll', 'hop', 'wiggle'] : ['hop', 'tilt', 'wiggle', 'stretch', 'peep', 'happy', 'wag', 'wag', 'wag']);
+      const swap = (cls, times, ms) => { let n = 0; const t = setInterval(() => { fr.classList.toggle(cls); if (++n >= times || !fr.isConnected) { clearInterval(t); fr.classList.remove(cls); } }, ms); };
       if (act === 'peep') once(fr, 'talk', 380);
-      else if (act === 'wag') { let n = 0; const t = setInterval(() => { fr.classList.toggle('wag'); if (++n >= 6 || !fr.isConnected) { clearInterval(t); fr.classList.remove('wag'); } }, 190); }
+      else if (act === 'wag') swap('wag', 6, 190);
       else if (act === 'happy') { once(fr, 'talk', 700); once(fr, 'squint', 700); once(fr, 'idle-hop', 700); }
-      else if (act === 'alt') { let n = 0; const t = setInterval(() => { fr.classList.toggle('alt'); if (++n >= 8 || !fr.isConnected) { clearInterval(t); fr.classList.remove('alt'); } }, 130); once(fr, 'idle-wiggle', 900); }
+      else if (act === 'roll') { swap('alt', 10, 130); once(fr, 'idle-wiggle', 900); }
       else once(fr, 'idle-' + act, 900);
-    }
+    });
   }, 350);
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
