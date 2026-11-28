@@ -84,7 +84,9 @@ button.move { width: 100%; text-align: left; cursor: pointer; background: var(--
 .tile .em { font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1; }
 @media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .parent { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
-.shout .snd { text-align: center; padding: 0 12px; }
+/* two-language labels sit on two lines; every line is centred under the picture */
+.shout, .shout .snd, .shout .nm, .nm, .say, .word, .tile, .act, .hold { text-align: center; }
+.shout .snd, .shout .nm { padding: 0 12px; }
 .credit { font-size: .75rem; flex-basis: 100%; }
 .howto { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; font-size: .88rem; line-height: 1.5; color: var(--muted); }
 .howto b { font-family: var(--display); font-weight: 400; font-size: 1.05rem; color: var(--fg); }
