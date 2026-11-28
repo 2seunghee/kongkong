@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>콩콩 놀이터</title>
 <meta name="theme-color" content="#e9f3ff">
+<meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="콩콩 놀이터">
@@ -13,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
-:root { padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); color-scheme: light; box-sizing: border-box; }
+:root { padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
 html, body { margin: 0; }
 body { font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
@@ -46,6 +47,7 @@ img { max-width: 100%; }
     color-scheme: dark;
   }
 }
+:root[data-theme="light"] { color-scheme: only light; }
 :root[data-theme="dark"] {
   --bg: #141a30; --fg: #eef2ff; --muted: #a9b4d8; --surface: #212a4a; --line: #44507c; --hole: #2c365c; --stage: #1a2140;
   --t1: #f2a9b8; --t2: #f0cf6a; --t3: #93cdf2; --t4: #b9a8f2; --t5: #97dba8; --t6: #f2b384; --t7: #e9a3da; --t8: #ef9d93;
@@ -355,6 +357,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     document.querySelectorAll('#theme-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === theme)));
     const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = dark ? '#141a30' : '#e9f3ff';
+    // tell the browser which looks the page handles itself, so a browser-level dark mode does not re-darken a forced light page
+    const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = theme === 'light' ? 'only light' : theme === 'dark' ? 'dark' : 'light dark';
   };
   applyTheme();
   let lang = 'ko';
