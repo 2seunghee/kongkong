@@ -1591,7 +1591,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       candles = [];
       for (let i = 0; i < count; i++) {
         const c = el('button', 'candle'); c.type = 'button'; c.setAttribute('aria-label', T('초'));
-        c.style.left = (24 + 52 * (count === 1 ? 0.5 : i / (count - 1))) + '%';
+        c.style.left = (50 + (i - (count - 1) / 2) * 13) + '%';      // evenly spaced and centred, however many there are
         if (count === 1 || i % 2) c.classList.add('front');      // every other candle stands nearer the front edge
         c.append(img('assets/c_d_candle_' + (1 + (i + look.shift) % CANDLES) + '.png', 'wax'), img('assets/c_d_flame.png', 'flame'));
         c.addEventListener('pointerdown', e => { e.stopPropagation(); if (!c.classList.contains('out')) { puff([c]); check(); } });      // a touch puts one candle out, with or without a microphone
