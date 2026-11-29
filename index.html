@@ -1637,7 +1637,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     /* blowing: breath on the microphone is a rush of low rumble; how strong it is decides how many candles go out */
     let stream = null, base = 0.1, effort = 0, top = 0.1, tick = 0, refHold = 0, leak = -0.2, talking = 0;
     ctx.cleanup.push(() => { if (stream) stream.getTracks().forEach(t => t.stop()); });
-    const NEED = 5;      // how much kept-up breath one candle takes (a small child's breath has to be enough)
+    const NEED = 4;      // how much kept-up breath one candle takes (a small child's faint breath has to be enough)
     async function listen(asked) {
       if (stream) return;
       try {
@@ -1669,13 +1669,13 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
           const floor = Math.max(base, playing ? refHold + leak + 0.06 : 0);
           let peak = 0; for (let i = from; i <= to; i++) if (buf[i] > peak) peak = buf[i];
           const tonal = peak / 255 - m > 0.27;      // one tone standing far above the rest: a voice, not breath
-          const over = Math.max(0, m - floor - 0.015) * (tonal ? 0.3 : 1);
+          const over = Math.max(0, m - floor - 0.008) * (tonal ? 0.3 : 1);
           // Microphones differ a lot, so strength is measured against the strongest breath heard lately, within limits that keep a far-off breath counting.
           top = Math.max(top * 0.998, over);
-          const v = talking ? 0 : Math.min(1, over / Math.min(0.16, Math.max(0.04, top * 0.5)));      // strength of the breath, 0..1
+          const v = talking ? 0 : Math.min(1, over / Math.min(0.07, Math.max(0.02, top * 0.3)));      // strength of the breath, 0..1
           // Every breath first makes the flames shake and shrink. They go out one at a time as the breath is kept up:
           // a hard breath takes about a third of a second per candle, a gentle one a second, a faint one only shakes them.
-          effort = v > 0.1 && !learning ? effort + 0.25 + v * 1.2 : Math.max(0, effort - 0.4);
+          effort = v > 0.06 && !learning ? effort + 0.45 + v * 1.2 : Math.max(0, effort - 0.15);
           if (effort >= NEED) { const l = lit(); if (l.length) { puff([pick(l)]); check(); } effort -= NEED; }
           const strain = Math.min(1, effort / NEED);
           if (cake) {
