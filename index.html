@@ -326,6 +326,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .bdayctl { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 6px; z-index: 5; font-family: var(--display); font-size: 1.2rem; }
 .bdayctl button { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 2px solid var(--line); color: var(--fg); font-size: 1.5rem; line-height: 1; }
 .bdayctl button:disabled { opacity: .35; }
+.windgauge { width: min(60%, 220px); height: 10px; margin-top: 8px; border-radius: 999px; background: var(--hole); border: 1px solid var(--line); overflow: hidden; flex: none; }
+.windgauge i { display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: linear-gradient(90deg, #8fd3ff, #4dabf7); border-radius: 999px; transition: width .08s linear; }
 .micbtn { position: absolute; top: 12px; left: 10px; z-index: 5; font-family: var(--display); font-size: .95rem; padding: 9px 12px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); color: var(--fg); white-space: nowrap; }
 .bday { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 0 0 3%; box-sizing: border-box; }
 .cake { position: relative; flex: none; width: min(108%, calc((100vh - 250px) * 56 / 76)); aspect-ratio: 56 / 76; }
@@ -334,10 +336,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .cake .candle.front { bottom: 39.5%; height: 17.5%; z-index: 4; }
 .cake .candle .wax { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cake .flame { position: absolute; left: 50%; bottom: 93%; height: 52%; width: auto; transform-origin: 50% 100%; filter: drop-shadow(0 0 8px rgba(255, 190, 40, .8));
-  transform: translateX(-50%) skewX(calc(var(--blow, 0) * -34deg)) scale(calc(1 - var(--waver, 0) * .22), calc(1 - var(--blow, 0) * .3 - var(--waver, 0) * .32)); opacity: calc(1 - var(--waver, 0) * .25);
-  animation: flick .34s ease-in-out infinite alternate; transition: transform .12s linear, opacity .12s linear; }
-.cake.wavering .flame { animation: flick .34s ease-in-out infinite alternate, waver .11s ease-in-out infinite alternate; }
-@keyframes waver { from { rotate: -11deg; } to { rotate: 11deg; } }
+  transform: translateX(-50%) rotate(var(--wob, 0deg)) skewX(calc(var(--blow, 0) * -34deg)) scale(calc(1 - var(--waver, 0) * .35), calc(1 - var(--blow, 0) * .2 - var(--waver, 0) * .5)); opacity: calc(1 - var(--waver, 0) * .35);
+  animation: flick .34s ease-in-out infinite alternate; transition: transform .06s linear, opacity .1s linear; }
 @keyframes flick { from { filter: drop-shadow(0 0 6px rgba(255, 190, 40, .7)) brightness(1); margin-bottom: 0; } to { filter: drop-shadow(0 0 11px rgba(255, 190, 40, .9)) brightness(1.12); margin-bottom: 1.5%; } }
 .cake .candle.out .flame { display: none; }
 .cake .smoke { position: absolute; left: 50%; bottom: 96%; height: 70%; width: auto; pointer-events: none; animation: smoke 1s ease-out forwards; }
@@ -1562,7 +1562,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     const less = el('button', '', '－'), more = el('button', '', '＋'), num = el('span', '', '');
     less.type = more.type = 'button'; less.setAttribute('aria-label', T('초 줄이기')); more.setAttribute('aria-label', T('초 늘리기'));
     const micBtn = el('button', 'micbtn', '🎤 마이크 켜기'); micBtn.type = 'button'; micBtn.hidden = true;
-    ctl.append(less, num, more); S.append(say, ctl, micBtn, wrap);
+    const gauge = el('div', 'windgauge'); gauge.append(el('i', '')); gauge.hidden = true;
+    ctl.append(less, num, more); S.append(say, gauge, ctl, micBtn, wrap);
     let count = 3; try { count = Math.min(5, Math.max(1, +localStorage.getItem('kk-candles') || 3)); } catch (e) {}
     const LINES = { '후~ 불어 봐!': 't_blow', '생일 축하해!': 't_bday', '초를 눌러서 꺼 봐!': 't_tapcandle' };
     const tell = t => { say.textContent = T(t); voice(LINES[t]); };
@@ -1622,7 +1623,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     less.addEventListener('pointerdown', () => setCount(count - 1)); more.addEventListener('pointerdown', () => setCount(count + 1));
 
     /* blowing: breath on the microphone is a rush of low rumble; how strong it is decides how many candles go out */
-    let stream = null, base = 0.1, effort = 0;
+    let stream = null, base = 0.1, effort = 0, top = 0.25, tick = 0;
     ctx.cleanup.push(() => { if (stream) stream.getTracks().forEach(t => t.stop()); });
     const NEED = 9;      // how much kept-up breath one candle takes
     async function listen(asked) {
@@ -1643,17 +1644,21 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
           let mid = 0; for (let i = hi * 4; i < hi * 12; i++) mid += buf[i]; mid /= hi * 8 * 255;
           // the room's usual level is followed slowly; breath stands far above it and is much stronger low down than higher up (music is not)
           if (low < base + 0.08) base += (low - base) * 0.05;
-          const v = Math.max(0, Math.min(1, (low - base - 0.08) / Math.max(0.25, 0.8 - base))) * (low > mid * 1.2 ? 1 : 0);      // strength of the breath, 0..1
+          // Microphones differ a lot in how loud a breath comes in, so the strength is measured against the strongest breath heard so far.
+          const over = Math.max(0, low - base - 0.04) * (low > mid * 1.1 ? 1 : 0);
+          top = Math.max(top * 0.9995, over);
+          const v = Math.min(1, over / Math.min(0.7, Math.max(0.22, top * 0.9)));      // strength of the breath, 0..1
           // Every breath first makes the flames shake and shrink. They go out one at a time as the breath is kept up:
-          // a hard breath takes about a quarter of a second per candle, a gentle one a second or more, a faint one never gets there.
-          effort = v > 0.1 ? effort + v * v * 1.6 + 0.05 : Math.max(0, effort - 0.6);
+          // a hard breath takes about a third of a second per candle, a gentle one a second, a faint one only shakes them.
+          effort = v > 0.15 ? effort + v * 1.4 : Math.max(0, effort - 0.5);
           if (effort >= NEED) { const l = lit(); if (l.length) { puff([pick(l)]); check(); } effort -= NEED; }
           const strain = Math.min(1, effort / NEED);
           if (cake) {
-            cake.style.setProperty('--blow', Math.max(0, (v - 0.5) / 0.5).toFixed(2));      // the flames lean over only under a hard breath
-            cake.style.setProperty('--waver', Math.max(v * 0.6, strain).toFixed(2));
-            cake.classList.toggle('wavering', v > 0.06);
+            cake.style.setProperty('--blow', Math.max(0, (v - 0.6) / 0.4).toFixed(2));      // the flames lean over only under a hard breath
+            cake.style.setProperty('--waver', Math.max(v * 0.7, strain).toFixed(2));
+            cake.style.setProperty('--wob', (v > 0.05 ? (tick++ % 2 ? 1 : -1) * (6 + v * 14) : 0).toFixed(1) + 'deg');      // side-to-side shake
           }
+          gauge.style.setProperty('--v', v.toFixed(2)); gauge.hidden = false;
         }, 50);
       } catch (e) {
         // refused or not there: the candles can still be touched, and the button asks once more
