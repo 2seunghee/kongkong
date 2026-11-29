@@ -326,7 +326,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .bdayctl { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 6px; z-index: 5; font-family: var(--display); font-size: 1.2rem; }
 .bdayctl button { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 2px solid var(--line); color: var(--fg); font-size: 1.5rem; line-height: 1; }
 .bdayctl button:disabled { opacity: .35; }
-.windgauge { width: min(60%, 220px); height: 10px; margin-top: 8px; border-radius: 999px; background: var(--hole); border: 1px solid var(--line); overflow: hidden; flex: none; }
+.winddiag { margin: 6px 0 0; padding: 6px 10px; font: 12px/1.45 ui-monospace, Consolas, monospace; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); white-space: pre; z-index: 6; flex: none; -webkit-user-select: text; user-select: text; }
+.windgauge { touch-action: none; width: min(60%, 220px); height: 16px; margin-top: 8px; border-radius: 999px; background: var(--hole); border: 1px solid var(--line); overflow: hidden; flex: none; }
 .windgauge i { display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: linear-gradient(90deg, #8fd3ff, #4dabf7); border-radius: 999px; transition: width .08s linear; }
 .micbtn { position: absolute; top: 12px; left: 10px; z-index: 5; font-family: var(--display); font-size: .95rem; padding: 9px 12px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); color: var(--fg); white-space: nowrap; }
 .bday { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 0 0 3%; box-sizing: border-box; }
@@ -1563,7 +1564,9 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     less.type = more.type = 'button'; less.setAttribute('aria-label', T('초 줄이기')); more.setAttribute('aria-label', T('초 늘리기'));
     const micBtn = el('button', 'micbtn', '🎤 마이크 켜기'); micBtn.type = 'button'; micBtn.hidden = true;
     const gauge = el('div', 'windgauge'); gauge.append(el('i', '')); gauge.hidden = true;
-    ctl.append(less, num, more); S.append(say, gauge, ctl, micBtn, wrap);
+    const diag = el('pre', 'winddiag'); diag.hidden = true; const hist = [];
+    { let t = null; gauge.addEventListener('pointerdown', () => { t = setTimeout(() => { diag.hidden = !diag.hidden; sfx.pop(); }, 700); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => gauge.addEventListener(e, () => clearTimeout(t))); }
+    ctl.append(less, num, more); S.append(say, gauge, diag, ctl, micBtn, wrap);
     let count = 3; try { count = Math.min(5, Math.max(1, +localStorage.getItem('kk-candles') || 3)); } catch (e) {}
     const LINES = { '후~ 불어 봐!': 't_blow', '생일 축하해!': 't_bday', '초를 눌러서 꺼 봐!': 't_tapcandle' };
     const tell = t => { say.textContent = T(t); voice(LINES[t]); };
@@ -1659,11 +1662,11 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
           let ref = 0; if (refAn) { refAn.getByteFrequencyData(refBuf); for (let i = from; i <= to; i++) ref += refBuf[i]; ref /= (to - from + 1) * 255; }
           refHold = Math.max(ref, refHold * 0.93);
           const playing = refHold > 0.08;
-          if (playing) { const d = m - refHold; leak += (d - leak) * (d > leak ? 0.012 : 0.004); }
+          if (playing) { const d = m - refHold; leak += (d - leak) * (d > leak ? 0.05 : 0.004); }
           const learning = playing && performance.now() - songAt < 3000;      // first moments of a song: still finding out how loud it comes back
           // the app's own spoken lines: while one is playing, and for a moment after, nothing is counted
           if (loudness() > 0.006) talking = 10; else if (talking > 0) talking--;
-          const floor = Math.max(base, playing ? refHold + leak + 0.03 : 0);
+          const floor = Math.max(base, playing ? refHold + leak + 0.06 : 0);
           let peak = 0; for (let i = from; i <= to; i++) if (buf[i] > peak) peak = buf[i];
           const tonal = peak / 255 - m > 0.27;      // one tone standing far above the rest: a voice, not breath
           const over = Math.max(0, m - floor - 0.015) * (tonal ? 0.3 : 1);
@@ -1681,6 +1684,13 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
             cake.style.setProperty('--wob', (v > 0.05 ? (tick++ % 2 ? 1 : -1) * (6 + v * 14) : 0).toFixed(1) + 'deg');      // side-to-side shake
           }
           gauge.style.setProperty('--v', v.toFixed(2)); gauge.hidden = false;
+          if (!diag.hidden) {
+            const now = performance.now(); hist.push([now, m, over, v, peak / 255 - m, ref]); while (hist.length && now - hist[0][0] > 5000) hist.shift();
+            const mx = k => Math.max(...hist.map(h => h[k])).toFixed(2);
+            diag.textContent = 'mic ' + m.toFixed(2) + ' (5s max ' + mx(1) + ')  room ' + base.toFixed(2) + '\n' + 'song ' + (refAn ? ref.toFixed(2) + ' (max ' + mx(5) + ')' : 'no tap') + '  echo ' + leak.toFixed(2) + '  floor ' + floor.toFixed(2)
+              + '\n' + 'over ' + over.toFixed(2) + ' (max ' + mx(2) + ')  tone ' + (peak / 255 - m).toFixed(2) + ' (max ' + mx(4) + ')' + (tonal ? ' VOICE' : '')
+              + '\n' + 'strength ' + v.toFixed(2) + ' (max ' + mx(3) + ')  effort ' + effort.toFixed(1) + '/' + NEED + (talking ? '  TALK' : '') + (learning ? '  LEARN' : '');
+          }
         }, 50);
       } catch (e) {
         // refused or not there: the candles can still be touched, and the button asks once more
