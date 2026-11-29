@@ -330,7 +330,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .bday { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 0 0 3%; box-sizing: border-box; }
 .cake { position: relative; flex: none; width: min(108%, calc((100vh - 250px) * 56 / 76)); aspect-ratio: 56 / 76; }
 .cake .cakepic { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; pointer-events: none; }
-.cake .candle { position: absolute; bottom: 46%; height: 16%; aspect-ratio: 170 / 506; transform: translateX(-50%); padding: 0; background: none; border: 0; z-index: 3; }
+.cake .candle { position: absolute; bottom: 46%; height: 16%; aspect-ratio: 170 / 506; transform: translateX(-50%) rotate(var(--tilt, 0deg)); transform-origin: 50% 100%; margin-bottom: var(--up, 0%); padding: 0; background: none; border: 0; z-index: 3; }
 .cake .candle.front { bottom: 39.5%; height: 17.5%; z-index: 4; }
 .cake .candle .wax { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cake .flame { position: absolute; left: 50%; bottom: 93%; height: 52%; width: auto; transform-origin: 50% 100%; filter: drop-shadow(0 0 8px rgba(255, 190, 40, .8));
@@ -1585,13 +1585,15 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     const img = (src, cls) => { const im = document.createElement('img'); im.className = cls; im.src = U(src); im.alt = ''; im.draggable = false; return im; };
     function bake(keepLook) {
       if (cake) cake.remove();
-      if (!keepLook || !look) look = { n: 1 + Math.floor(Math.random() * CAKES), shift: Math.floor(Math.random() * CANDLES) };
+      if (!keepLook || !look) look = { n: 1 + Math.floor(Math.random() * CAKES), shift: Math.floor(Math.random() * CANDLES), jit: Array.from({ length: 5 }, () => [Math.random() * 5 - 2.5, Math.random() * 2.6 - 1.3, Math.random() * 10 - 5]) };
       cake = el('div', 'cake'); cake.append(img('assets/c_k_cake_' + look.n + '.png', 'cakepic'));
       // candles stand in a row on the top of the cake
       candles = [];
       for (let i = 0; i < count; i++) {
         const c = el('button', 'candle'); c.type = 'button'; c.setAttribute('aria-label', T('초'));
-        c.style.left = (50 + (i - (count - 1) / 2) * 13) + '%';      // evenly spaced and centred, however many there are
+        const [jx, jy, jr] = look.jit[i];
+        c.style.left = (50 + (i - (count - 1) / 2) * 13 + jx) + '%';      // evenly spaced and centred, then nudged a little
+        c.style.setProperty('--up', jy + '%'); c.style.setProperty('--tilt', jr + 'deg');
         if (count === 1 || i % 2) c.classList.add('front');      // every other candle stands nearer the front edge
         c.append(img('assets/c_d_candle_' + (1 + (i + look.shift) % CANDLES) + '.png', 'wax'), img('assets/c_d_flame.png', 'flame'));
         c.addEventListener('pointerdown', e => { e.stopPropagation(); if (!c.classList.contains('out')) { puff([c]); check(); } });      // a touch puts one candle out, with or without a microphone
