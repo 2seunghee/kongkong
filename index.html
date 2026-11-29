@@ -239,6 +239,18 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .pill input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .pill.solid { background: var(--fg); color: var(--bg); border-color: transparent; }
 
+.row { align-items: start; }
+.sharebar, .pastebox { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pastebox textarea { flex: 1; min-width: 0; font: inherit; font-size: .8rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; -webkit-user-select: text; user-select: text; }
+.editor p.note { color: var(--fg); background: var(--t5); color: var(--on-tile); border-radius: 12px; padding: 8px 12px; }
+.mini { position: relative; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; padding: 0; border: 1px solid var(--line); background: var(--hole); }
+.mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mini span { position: absolute; right: 0; top: 0; background: rgba(0, 0, 0, .6); color: #fff; font-size: .7rem; line-height: 1; padding: 3px 4px; border-bottom-left-radius: 8px; }
+.pair { display: inline-flex; gap: 2px; }
+.card .pages { position: absolute; top: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.card .pages i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .55); box-shadow: 0 0 2px rgba(0, 0, 0, .5); }
+.card .pages i.on { background: #fff; transform: scale(1.35); }
+
 /* 3 balloons */
 .balloon { position: absolute; bottom: -150px; width: 96px; height: 120px; animation: rise var(--dur) linear forwards; touch-action: none; }
 .balloon i { display: block; width: 96px; height: 112px; border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%; background: var(--c); box-shadow: inset -10px -12px 0 rgba(0, 0, 0, .12), inset 12px 12px 0 rgba(255, 255, 255, .28); }
@@ -436,7 +448,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
-  const EN = {"콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons","꾹 누르기":"hold","곰돌이가 졸려요. 안녕~":"Teddy is sleepy. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 좋아하는 동물·탈것 고르기":"⭐ Choose favourite animals and vehicles","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 이 페이지는 처음 열 때 그림과 목소리를 받아 두기 때문에, 설치했든 안 했든 그다음부터는 인터넷 없이도 열려요. 노래는 용량이 커서 따로 저장돼요.":"Choose \"Add to Home Screen\" in the browser menu to get an app icon. The first time this page opens it saves the pictures and voices, so after that it opens without the internet, installed or not. Songs are large and are saved separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells"};
+  const EN = {"콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons","꾹 누르기":"hold","곰돌이가 졸려요. 안녕~":"Teddy is sleepy. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.":"Photos and voices stay on this device. Each card can hold several, and every touch shows the next photo and plays the next voice.","📤 가족 전체 보내기 (파일)":"📤 Send the whole family (file)","📥 파일로 가져오기":"📥 Import a file","📋 받은 글자 붙여넣기":"📋 Paste received text","받은 글자 붙여넣기":"Paste received text","가져오기":"Import","콩콩 놀이터 가족 카드":"Kongkong Playground family cards","파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.":"The file was saved. Send it from your messenger.","가져왔어요!":"Imported!","이미 모두 들어 있어요.":"Everything is already here.","가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.":"This cannot be imported. Please use the received text or file as it is.","사진 지우기":"Remove photo","목소리 지우기":"Remove voice","＋ 사진":"＋ Photo","🎙 녹음":"🎙 Record","⏹ 녹음 끝내기":"⏹ Stop recording","마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.":"The microphone is not available. Please choose a recorded file.","＋ 목소리 파일":"＋ Voice file","💬 이 카드 글자로 보내기":"💬 Send this card as text","글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.":"The text was copied. Paste it into your messenger.","복사하지 못했어요.":"Could not copy.","카드 삭제":"Delete card","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 좋아하는 동물·탈것 고르기":"⭐ Choose favourite animals and vehicles","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 이 페이지는 처음 열 때 그림과 목소리를 받아 두기 때문에, 설치했든 안 했든 그다음부터는 인터넷 없이도 열려요. 노래는 용량이 커서 따로 저장돼요.":"Choose \"Add to Home Screen\" in the browser menu to get an app icon. The first time this page opens it saves the pictures and voices, so after that it opens without the internet, installed or not. Songs are large and are saved separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells"};
   // screen mode: follow the device, or force light or dark; remembered on this device
   let theme = 'system';
   try { const t = localStorage.getItem('kk-theme'); if (t === 'light' || t === 'dark') theme = t; } catch (e) {}
@@ -563,6 +575,13 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     { id: 'mom', name: '엄마', emoji: '👩' }, { id: 'dad', name: '아빠', emoji: '👨' },
     { id: 'grandma', name: '할머니', emoji: '👵' }, { id: 'grandpa', name: '할아버지', emoji: '👴' }
   ];
+  // a card holds any number of photos and voices; cards saved by older versions had one of each
+  const normCard = c => {
+    if (!Array.isArray(c.photos)) c.photos = c.photo ? [c.photo] : [];
+    if (!Array.isArray(c.voices)) c.voices = c.voice ? [c.voice] : [];
+    c.photo = c.photos[0] || null; c.voice = c.voices[0] || null;
+    return c;
+  };
   const store = {
     db: null, mem: null,
     open() {
@@ -581,10 +600,10 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
         rows = await new Promise((res, rej) => { const q = db.transaction('cards').objectStore('cards').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
       } catch (e) { this.db = null; }
       rows.sort((a, b) => (a.order || 0) - (b.order || 0));
-      return this.mem = rows.length ? rows : DEFAULT_CARDS.map((c, i) => ({ ...c, order: i }));
+      return this.mem = (rows.length ? rows : DEFAULT_CARDS.map((c, i) => ({ ...c, order: i }))).map(normCard);
     },
     async save(cards) {
-      cards.forEach((c, i) => c.order = i); this.mem = cards;
+      cards.forEach((c, i) => { normCard(c); c.order = i; }); this.mem = cards;
       try {
         const db = await this.open();
         await new Promise((res, rej) => { const tx = db.transaction('cards', 'readwrite'), s = tx.objectStore('cards'); s.clear(); cards.forEach(c => s.put(c)); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
@@ -607,9 +626,58 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       img.src = u;
     });
   }
-  function sayCard(c) {
-    const u = urlOf(c.voice);
-    if (u) new Audio(u).play().catch(() => {}); else voice('f_' + c.id);
+  let cardAudio = null;
+  function sayCard(c, i = 0) {
+    const v = c.voices && c.voices.length ? c.voices[i % c.voices.length] : null, u = urlOf(v);
+    if (cardAudio) { try { cardAudio.pause(); } catch (e) {} cardAudio = null; }
+    if (u) { cardAudio = new Audio(u); cardAudio.play().catch(() => {}); } else voice('f_' + c.id);
+  }
+
+  /* ---------- family cards as text, for sending through a messenger ---------- */
+  const SHARE_TAG = 'KONGKONG1:';
+  const toB64 = str => { const b = new TextEncoder().encode(str); let out = ''; for (let i = 0; i < b.length; i += 0x8000) out += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(out); };
+  const fromB64 = b64 => { const bin = atob(b64), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); };
+  const blobToData = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); });
+  const dataToBlob = async d => (await fetch(d)).blob();
+  // a small copy of a photo, so that one card fits in a single chat message
+  const tinyPhoto = blob => new Promise(res => {
+    const img = new Image(), u = URL.createObjectURL(blob);
+    img.onload = () => { const k = Math.min(1, 200 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.5)); };
+    img.onerror = () => { URL.revokeObjectURL(u); res(null); };
+    img.src = u;
+  });
+  // small = one reduced photo and no voices (short enough to send as a message); otherwise everything
+  async function packCards(list, small) {
+    const out = [];
+    for (const c of list) {
+      const photos = small ? [c.photos[0] && await tinyPhoto(c.photos[0])] : await Promise.all(c.photos.map(blobToData));
+      const voices = small ? [] : await Promise.all(c.voices.map(blobToData));
+      out.push({ id: c.id, name: c.name, emoji: c.emoji || '🙂', photos: photos.filter(Boolean), voices: voices.filter(Boolean) });
+    }
+    return SHARE_TAG + toB64(JSON.stringify({ v: 1, cards: out }));
+  }
+  async function unpackCards(text) {
+    const m = /KONGKONG1:([A-Za-z0-9+\/=\s]+)/.exec(String(text || '')); if (!m) throw new Error('no data');
+    const data = JSON.parse(fromB64(m[1].replace(/\s+/g, ''))); if (!data || !Array.isArray(data.cards)) throw new Error('bad data');
+    const out = [];
+    for (const c of data.cards) {
+      if (!c || typeof c.name !== 'string') continue;
+      const ok = d => typeof d === 'string' && /^data:(image|audio|video)\//.test(d);
+      out.push({ id: String(c.id || 'c' + Date.now() + out.length), name: c.name.slice(0, 12), emoji: typeof c.emoji === 'string' ? c.emoji.slice(0, 8) : '🙂',
+        photos: await Promise.all((c.photos || []).filter(ok).map(dataToBlob)), voices: await Promise.all((c.voices || []).filter(ok).map(dataToBlob)) });
+    }
+    return out;
+  }
+  // cards with a known id get the new photos and voices added; the rest are added as new cards
+  function mergeCards(cards, incoming) {
+    let added = 0;
+    for (const n of incoming) {
+      const old = cards.find(c => c.id === n.id);
+      if (!old) { cards.push(normCard(n)); added++; continue; }
+      old.name = n.name || old.name;
+      for (const key of ['photos', 'voices']) for (const b of n[key]) if (!old[key].some(x => x.size === b.size)) { old[key].push(b); added++; }
+    }
+    return added;
   }
 
   /* ---------- hold-to-press buttons (grown-up controls) ---------- */
@@ -632,44 +700,115 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       grid.innerHTML = '';
       cards.forEach(c => {
         const b = el('button', 'card'); b.type = 'button';
-        const u = urlOf(c.photo);
-        if (u) { const im = el('img'); im.src = u; im.alt = ''; b.append(im); } else b.append(el('span', 'em', c.emoji || '🙂'));
+        let at = 0, said = 0, im = null, dots = null;
+        if (c.photos.length) { im = el('img'); im.src = urlOf(c.photos[0]); im.alt = ''; b.append(im); } else b.append(el('span', 'em', c.emoji || '🙂'));
         b.append(el('span', 'nm', c.name));
+        if (c.photos.length > 1) { dots = el('span', 'pages'); c.photos.forEach((p, k) => dots.append(el('i', k ? '' : 'on'))); b.append(dots); }
+        // every touch shows the next photo and plays the next voice
         b.addEventListener('pointerdown', () => {
           b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce');
-          sfx.pop(); sayCard(c); burst(S, ...center(S, b), ['💗', '💛', '✨']);
+          if (said > 0 && c.photos.length > 1) { at = (at + 1) % c.photos.length; im.src = urlOf(c.photos[at]); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === at)); }
+          sfx.pop(); sayCard(c, said++); burst(S, ...center(S, b), ['💗', '💛', '✨']);
         });
         grid.append(b);
       });
     }
     function editor() {
       const E = el('div', 'editor'); S.append(E);
+      let message = '', pasting = false, recording = null;
+      const save = () => store.save(cards);
       const render = () => {
         E.innerHTML = '';
         const head = el('header'); head.append(el('h3', '', '가족 카드 꾸미기'));
         const add = el('button', 'pill', '＋ 카드 추가'); add.type = 'button';
-        add.onclick = () => { cards.push({ id: 'c' + Date.now(), name: '이름', emoji: '🙂' }); store.save(cards); render(); };
+        add.onclick = () => { cards.push(normCard({ id: 'c' + Date.now(), name: '이름', emoji: '🙂' })); save(); render(); };
         const done = el('button', 'pill solid', '완료'); done.type = 'button';
-        done.onclick = () => { E.remove(); draw(); };
+        done.onclick = () => { if (recording) recording.stop(); E.remove(); draw(); };
         head.append(add, done); E.append(head);
-        E.append(el('p', '', '사진과 목소리는 이 기기에만 저장돼요. 목소리는 "엄마야~"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.'));
+        E.append(el('p', '', '사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.'));
+
+        // sharing and receiving
+        const bar = el('div', 'sharebar');
+        const all = el('button', 'pill', '📤 가족 전체 보내기 (파일)'); all.type = 'button';
+        all.onclick = async () => {
+          const file = new File([await packCards(cards, false)], 'kongkong-family.txt', { type: 'text/plain' });
+          try {
+            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: T('콩콩 놀이터 가족 카드').split('\n')[0] }); return; }
+          } catch (e) { if (e && e.name === 'AbortError') return; }
+          const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          message = '파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.'; render();
+        };
+        const take = async text => {
+          try { const n = mergeCards(cards, await unpackCards(text)); await save(); pasting = false; message = n ? '가져왔어요!' : '이미 모두 들어 있어요.'; }
+          catch (e) { message = '가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.'; }
+          render();
+        };
+        const inFile = el('label', 'pill', '📥 파일로 가져오기'), fi = el('input'); fi.type = 'file'; fi.accept = '.txt,text/plain'; fi.id = 'family-import';
+        fi.onchange = async () => { const file = fi.files[0]; if (file) take(await file.text()); }; inFile.append(fi);
+        const inText = el('button', 'pill' + (pasting ? ' on' : ''), '📋 받은 글자 붙여넣기'); inText.type = 'button'; inText.onclick = () => { pasting = !pasting; message = ''; render(); };
+        bar.append(all, inFile, inText); E.append(bar);
+        if (pasting) {
+          const box = el('div', 'pastebox'), ta = el('textarea'); ta.id = 'family-paste'; ta.rows = 3; ta.setAttribute('aria-label', T('받은 글자 붙여넣기')); ta.placeholder = SHARE_TAG + '…';
+          const go = el('button', 'pill solid', '가져오기'); go.type = 'button'; go.onclick = () => take(ta.value);
+          box.append(ta, go); E.append(box);
+        }
+        if (message) E.append(el('p', 'note', message));
+
         cards.forEach((c, i) => {
-          const row = el('div', 'row'), th = el('div', 'thumb'), f = el('div', 'fields'), acts = el('div', 'acts');
-          const u = urlOf(c.photo);
-          if (u) { const im = el('img'); im.src = u; im.alt = ''; th.append(im); } else th.append(el('span', 'em', c.emoji || '🙂'));
+          const row = el('div', 'row'), th = el('div', 'thumb'), f = el('div', 'fields');
+          if (c.photos.length) { const im = el('img'); im.src = urlOf(c.photos[0]); im.alt = ''; th.append(im); } else th.append(el('span', 'em', c.emoji || '🙂'));
           const name = el('input'); name.type = 'text'; name.id = 'name-' + c.id; name.value = c.name; name.maxLength = 12; name.setAttribute('aria-label', T('이름'));
-          name.onchange = () => { c.name = name.value.trim() || '이름'; store.save(cards); };
-          const fileBtn = (label, accept, key, id) => {
-            const l = el('label', 'pill' + (c[key] ? ' on' : ''), (c[key] ? '✓ ' : '') + label);
-            const inp = el('input'); inp.type = 'file'; inp.accept = accept; inp.id = id + '-' + c.id;
-            inp.onchange = async () => { const file = inp.files[0]; if (!file) return; c[key] = key === 'photo' ? await shrink(file) : file; await store.save(cards); render(); };
+          name.onchange = () => { c.name = name.value.trim() || '이름'; save(); };
+          const picker = (label, accept, id, onFiles) => {
+            const l = el('label', 'pill', label), inp = el('input'); inp.type = 'file'; inp.accept = accept; inp.multiple = true; inp.id = id + '-' + c.id;
+            inp.onchange = async () => { if (!inp.files.length) return; await onFiles([...inp.files]); await save(); render(); };
             l.append(inp); return l;
           };
-          const play = el('button', 'pill', '▶ 들어 보기'); play.type = 'button'; play.onclick = () => sayCard(c);
-          const del = el('button', 'pill', '삭제'); del.type = 'button';
-          del.onclick = () => { cards.splice(i, 1); store.save(cards); render(); };
-          acts.append(fileBtn('사진', 'image/*', 'photo', 'photo'), fileBtn('목소리', 'audio/*', 'voice', 'voice'), play, del);
-          f.append(name, acts); row.append(th, f); E.append(row);
+          // photos
+          const photos = el('div', 'acts');
+          c.photos.forEach((p, k) => {
+            const t = el('button', 'mini'); t.type = 'button'; t.setAttribute('aria-label', T('사진 지우기'));
+            const im = el('img'); im.src = urlOf(p); im.alt = ''; t.append(im, el('span', '', '✕'));
+            t.onclick = () => { c.photos.splice(k, 1); save(); render(); }; photos.append(t);
+          });
+          photos.append(picker('＋ 사진', 'image/*', 'photo', async files => { for (const file of files) c.photos.push(await shrink(file)); }));
+          // voices
+          const voices = el('div', 'acts');
+          c.voices.forEach((v, k) => {
+            const play = el('button', 'pill on', '▶ ' + (k + 1)); play.type = 'button'; play.onclick = () => sayCard(c, k);
+            const del = el('button', 'pill', '✕'); del.type = 'button'; del.setAttribute('aria-label', T('목소리 지우기')); del.onclick = () => { c.voices.splice(k, 1); save(); render(); };
+            const pair = el('span', 'pair'); pair.append(play, del); voices.append(pair);
+          });
+          const rec = el('button', 'pill', '🎙 녹음'); rec.type = 'button';
+          rec.onclick = async () => {
+            if (recording) return recording.stop();
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), chunks = [], mr = new MediaRecorder(stream);
+              mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+              mr.onstop = async () => {
+                stream.getTracks().forEach(t => t.stop()); recording = null;
+                const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+                if (blob.size > 800) { c.voices.push(blob); await save(); }
+                render();
+              };
+              recording = mr; mr.start(); rec.textContent = T('⏹ 녹음 끝내기'); rec.classList.add('on');
+              setTimeout(() => { if (recording === mr && mr.state === 'recording') mr.stop(); }, 8000);
+            } catch (e) { message = '마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.'; render(); }
+          };
+          voices.append(rec, picker('＋ 목소리 파일', 'audio/*', 'voice', async files => { files.forEach(file => c.voices.push(file)); }));
+          // card actions
+          const acts = el('div', 'acts');
+          const send = el('button', 'pill', '💬 이 카드 글자로 보내기'); send.type = 'button';
+          send.onclick = async () => {
+            const text = await packCards([c], true);
+            try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(text); message = '글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.'; } catch (e) { message = '복사하지 못했어요.'; }
+            render();
+          };
+          const del = el('button', 'pill', '카드 삭제'); del.type = 'button';
+          del.onclick = () => { cards.splice(i, 1); save(); render(); };
+          acts.append(send, del);
+          f.append(name, photos, voices, acts); row.append(th, f); E.append(row);
         });
       };
       render();
@@ -818,7 +957,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       b.addEventListener('pointerdown', () => {
         if (b.classList.contains('open')) return;
         const it = pick(pool); inn.innerHTML = '';
-        if (it.card) { const im = el('img'); im.src = urlOf(it.card.photo); im.alt = ''; inn.append(im); }
+        if (it.card) { const im = el('img'); im.src = urlOf(pick(it.card.photos)); im.alt = ''; inn.append(im); }
         else { const pic = picEl(it.a ? artOf(it.a) : it.src); inn.append(pic); if (pic.classList.contains('frames')) perform(pic, true); }
         b.classList.add('open'); sfx.pop(); burst(S, ...center(S, b));
         let closeT = ctx.later(() => b.classList.remove('open'), 9500 + 2 * twice());
