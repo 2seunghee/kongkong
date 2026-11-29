@@ -1624,7 +1624,9 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       if (stream) return;
       try {
         if (!navigator.mediaDevices) throw 0;
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+        // plain capture, no call-style processing: with echo cancelling on, Android treats the page like a phone call and plays its sound
+        // on the call volume, which ignores the media volume (even at zero)
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
         if (!S.isConnected || !S.classList.contains('g-bday')) { stream.getTracks().forEach(t => t.stop()); return; }
         const a = audio(), an = a.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.5;
         a.createMediaStreamSource(stream).connect(an);
