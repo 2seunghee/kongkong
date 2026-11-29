@@ -57,14 +57,14 @@
 | 고요한 밤 | `ko/c_silent.mp3` | Silent Night | `en/c_silent.mp3` |
 | 장식하세 | `ko/c_deck.mp3` | Deck the Halls | `en/c_deck.mp3` |
 | 기쁘다 구주 오셨네 | `ko/c_joy.mp3` | Joy to the World | `en/c_joy.mp3` |
-| 소나무야 | `ko/c_tree.mp3` | O Christmas Tree | `en/c_tree.mp3` |
+| 소나무야 | `ko/c_tree.mp3` | Christmas Tree | `en/c_tree.mp3` |
 | 루돌프 사슴 코 | `ko/c_rudolph.mp3` | Rudolph the Red-Nosed Reindeer | `en/c_rudolph.mp3` |
 | 저 들 밖에 한밤중에 | `ko/c_firstnoel.mp3` | The First Noel | `en/c_firstnoel.mp3` |
 | 천사 찬송하기를 | `ko/c_hark.mp3` | Hark! The Herald Angels Sing | `en/c_hark.mp3` |
-| 참 반가운 성도여 | `ko/c_ocome.mp3` | O Come, All Ye Faithful | `en/c_ocome.mp3` |
+| 참 반가운 성도여 | `ko/c_ocome.mp3` | Come, All Ye Faithful | `en/c_ocome.mp3` |
 | 그 어린 주 예수 | `ko/c_away.mp3` | Away in a Manger | `en/c_away.mp3` |
 | 천사들의 노래가 | `ko/c_angels.mp3` | Angels We Have Heard on High | `en/c_angels.mp3` |
-| 오 거룩한 밤 | `ko/c_holynight.mp3` | O Holy Night | `en/c_holynight.mp3` |
+| 오 거룩한 밤 | `ko/c_holynight.mp3` | Holy Night | `en/c_holynight.mp3` |
 | 지붕 위에 | `ko/c_housetop.mp3` | Up on the Housetop | `en/c_housetop.mp3` |
 | 창밖을 보라 | `ko/c_window.mp3` | Look Out the Window | `en/c_window.mp3` |
 | 꼬마 눈사람 | `ko/c_snowman.mp3` | - | - |
