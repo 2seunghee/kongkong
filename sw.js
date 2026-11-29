@@ -1,7 +1,7 @@
 // Keeps the whole app available offline.
 // Pictures and sounds live in one long-lived cache, each stored under its content hash, so an update only downloads
 // the files that actually changed. The page shell lives in a small cache named after the build.
-const VERSION = 'kongkong-d1bf8b93f4';
+const VERSION = 'kongkong-5472638fb8';
 const STORE = 'kongkong-files';
 const SONGS = 'kongkong-songs';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
@@ -75,7 +75,7 @@ self.addEventListener('fetch', event => {
     if (path.startsWith('assets/songs/')) {
       event.respondWith((async () => {
         const cache = await caches.open(SONGS), key = new URL(path, scope).href;
-        try { const res = await fetchWithLimit(key, 8000); if (res.ok) { await cache.put(key, res.clone()); return res; } } catch (e) {}
+        try { const res = await fetchWithLimit(key, 8000); if (res.ok) { event.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch (e) {}
         return (await cache.match(key)) || fetch(req);
       })());
       return;

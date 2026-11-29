@@ -1029,10 +1029,14 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
   const sungUrl = (key, l) => 'assets/songs/' + l + '/' + key + '.mp3';
   const SUNG_MIN = 6000;      // bytes; the stand-in file is far smaller than any real recording
   const probed = new Map();
-  // is there a real recording in this slot?
+  // is there a real recording in this slot? Only the size is asked for (the songs are large); offline, the saved copy answers.
   const hasSung = (key, l) => {
     const url = sungUrl(key, l);
-    if (!probed.has(url)) probed.set(url, fetch(url).then(r => r.ok ? r.blob() : null).then(b => !!b && b.size > SUNG_MIN, () => false));
+    if (!probed.has(url)) probed.set(url, (async () => {
+      try { const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' }); if (r.ok) { const n = +r.headers.get('content-length'); if (n) return n > SUNG_MIN; } } catch (e) {}
+      try { const c = await caches.match(new URL(url, location.href).href); if (c) return (await c.blob()).size > SUNG_MIN; } catch (e) {}
+      try { const r = await fetch(url); return r.ok && (await r.blob()).size > SUNG_MIN; } catch (e) { return false; }
+    })());
     return probed.get(url);
   };
   // address of the recording to play for this song in the current language (the other language as a second choice), or null
@@ -1040,11 +1044,20 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     for (const l of (lang === 'en' ? ['en', 'ko'] : ['ko', 'en']).filter(l => s.langs.includes(l))) if (await hasSung(s.k, l)) return sungUrl(s.k, l);
     return null;
   }
-  // a whole song is large once decoded, so it is not kept in memory after it has started
-  function playSung(url, onEnd, fallback) { const h = playClip(url, onEnd, fallback); loadClip(url).then(() => clips.delete(url), () => {}); return h; }
+  // a song plays as a stream, so it starts right away and is not held decoded in memory
+  function playSung(url, onEnd, fallback) {
+    let over = false; const a = new Audio(U(url)); a.preload = 'auto';
+    const fail = () => { if (over) return; over = true; if (fallback) fallback(); };
+    a.addEventListener('ended', () => { if (!over) { over = true; if (onEnd) onEnd(); } });
+    a.addEventListener('error', fail);
+    const p = a.play(); if (p && p.catch) p.catch(fail);
+    return { stop() { over = true; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} } };
+  }
   // while online, fetch every slot once in the background so the songs are saved for offline use
   if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(() => setTimeout(async () => {
-    if (!navigator.onLine) return;
+    // the songs are large: not on mobile data or with data saver on
+    const net = navigator.connection || {};
+    if (!navigator.onLine || net.saveData || net.type === 'cellular') return;
     for (const s of SONGS) for (const l of s.langs) { try { await fetch(sungUrl(s.k, l)); } catch (e) {} }
   }, 6000), () => {});
   function songs(ctx) {
