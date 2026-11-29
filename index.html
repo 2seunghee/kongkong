@@ -334,7 +334,10 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .cake .candle.front { bottom: 39.5%; height: 17.5%; z-index: 4; }
 .cake .candle .wax { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cake .flame { position: absolute; left: 50%; bottom: 93%; height: 52%; width: auto; transform-origin: 50% 100%; filter: drop-shadow(0 0 8px rgba(255, 190, 40, .8));
-  transform: translateX(-50%) skewX(calc(var(--blow, 0) * -34deg)) scaleY(calc(1 - var(--blow, 0) * .45)); animation: flick .34s ease-in-out infinite alternate; }
+  transform: translateX(-50%) skewX(calc(var(--blow, 0) * -34deg)) scale(calc(1 - var(--waver, 0) * .22), calc(1 - var(--blow, 0) * .3 - var(--waver, 0) * .32)); opacity: calc(1 - var(--waver, 0) * .25);
+  animation: flick .34s ease-in-out infinite alternate; transition: transform .12s linear, opacity .12s linear; }
+.cake.wavering .flame { animation: flick .34s ease-in-out infinite alternate, waver .11s ease-in-out infinite alternate; }
+@keyframes waver { from { rotate: -11deg; } to { rotate: 11deg; } }
 @keyframes flick { from { filter: drop-shadow(0 0 6px rgba(255, 190, 40, .7)) brightness(1); margin-bottom: 0; } to { filter: drop-shadow(0 0 11px rgba(255, 190, 40, .9)) brightness(1.12); margin-bottom: 1.5%; } }
 .cake .candle.out .flame { display: none; }
 .cake .smoke { position: absolute; left: 50%; bottom: 96%; height: 70%; width: auto; pointer-events: none; animation: smoke 1s ease-out forwards; }
@@ -1585,7 +1588,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     const img = (src, cls) => { const im = document.createElement('img'); im.className = cls; im.src = U(src); im.alt = ''; im.draggable = false; return im; };
     function bake(keepLook) {
       if (cake) cake.remove();
-      if (!keepLook || !look) look = { n: 1 + Math.floor(Math.random() * CAKES), shift: Math.floor(Math.random() * CANDLES), jit: Array.from({ length: 5 }, () => [Math.random() * 5 - 2.5, Math.random() * 2.6 - 1.3, Math.random() * 10 - 5]) };
+      if (!keepLook || !look) look = { n: 1 + Math.floor(Math.random() * CAKES), shift: Math.floor(Math.random() * CANDLES), flip: Math.random() < 0.5 ? 0 : 1, jit: Array.from({ length: 5 }, () => [Math.random() * 5 - 2.5, Math.random() * 2.6 - 1.3, Math.random() * 10 - 5]) };
       cake = el('div', 'cake'); cake.append(img('assets/c_k_cake_' + look.n + '.png', 'cakepic'));
       // candles stand in a row on the top of the cake
       candles = [];
@@ -1594,7 +1597,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
         const [jx, jy, jr] = look.jit[i];
         c.style.left = (50 + (i - (count - 1) / 2) * 13 + jx) + '%';      // evenly spaced and centred, then nudged a little
         c.style.setProperty('--up', jy + '%'); c.style.setProperty('--tilt', jr + 'deg');
-        if (count === 1 || i % 2) c.classList.add('front');      // every other candle stands nearer the front edge
+        if (count === 1 || i % 2 === look.flip) c.classList.add('front');      // every other candle stands nearer the front edge; which ones changes with the cake
         c.append(img('assets/c_d_candle_' + (1 + (i + look.shift) % CANDLES) + '.png', 'wax'), img('assets/c_d_flame.png', 'flame'));
         c.addEventListener('pointerdown', e => { e.stopPropagation(); if (!c.classList.contains('out')) { puff([c]); check(); } });      // a touch puts one candle out, with or without a microphone
         candles.push(c); cake.append(c);
@@ -1642,7 +1645,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
           // the room's usual level is followed slowly; breath stands far above it and is much stronger low down than higher up (music is not)
           if (low < base + 0.08) base += (low - base) * 0.05;
           const x = Math.max(0, Math.min(1, (low - base - 0.26) / Math.max(0.2, 0.74 - base))) * (low > mid * 1.6 ? 1 : 0);
-          if (cake) cake.style.setProperty('--blow', x.toFixed(2));
+          const weak = x > 0 ? 1 : Math.max(0, Math.min(1, (low - base - 0.07) / 0.19)) * (low > mid * 1.15 ? 1 : 0);      // 0..1 below the level that counts as a blow
+          if (cake) { cake.style.setProperty('--blow', x.toFixed(2)); cake.style.setProperty('--waver', weak.toFixed(2)); cake.classList.toggle('wavering', weak > 0.12); }
           if (rest > 0) { rest--; frames = 0; peak = 0; return; }
           if (x > 0.12) { frames++; peak = Math.max(peak, x); quiet = 0; if (frames >= 16) { blow(peak); frames = 0; peak = 0; } }
           else if (frames && ++quiet > 2) { if (frames >= 6) blow(peak); frames = 0; peak = 0; }      // at least about a third of a second of steady breath
