@@ -327,8 +327,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .mandarin { position: relative; width: min(78vw, 52vh); aspect-ratio: 1 / 1; --ink: #4a3728; filter: brightness(var(--glow, 1)); }
 .mflesh, .mpeel, .mwedge, .mflap, .mfront, .mback { position: absolute; inset: 0; }
 .mflesh { transform: rotate(var(--tilt, 0deg)); background: url(assets/c_m_flesh.png) center / 100% 100% no-repeat; }
-.mpeel { transition: transform .6s cubic-bezier(.3, .8, .3, 1); }
-.mwedge { perspective: 900px; perspective-origin: 50% 100%; pointer-events: none; }
+.mwedge { perspective: 2600px; perspective-origin: 50% 100%; pointer-events: none; }
 .mflap { transform-origin: 50% 100%; transform-style: preserve-3d; }
 .mfront, .mback { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .mfront i { position: absolute; inset: 0; background: url(assets/c_m_peel.png) center / 100% 100% no-repeat; }
@@ -338,7 +337,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .mstem { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); background: url(assets/c_m_stem.png) center / contain no-repeat; z-index: 2; pointer-events: none; }
 .mslice { position: absolute; left: 50%; top: 50%; width: 34%; height: auto; pointer-events: none; z-index: 4; animation: mslice 1s ease-out forwards; }
 @keyframes mslice { from { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } to { transform: translate(-50%, -50%) rotate(var(--a)) translateY(-95%) scale(1); opacity: 0; } }
-.mhint { position: absolute; left: 50%; top: 72%; font-size: 2.4rem; transform: translateX(-50%); pointer-events: none; z-index: 3; animation: mhint 1s ease-in-out infinite; }
+.mhint { position: absolute; left: 50%; top: 54%; font-size: 2.4rem; transform: translateX(-50%); pointer-events: none; z-index: 3; animation: mhint 1s ease-in-out infinite; }
 @keyframes mhint { 0%, 100% { margin-top: 0; opacity: 1; } 60% { margin-top: 16%; opacity: .5; } }
 .mandarin.happy { animation: bounce .5s 3; }
 .mandarin.eaten { animation: munch .9s ease-in-out forwards; }
@@ -1568,8 +1567,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
   }
 
   /* ---------- 12. tangerine: pull the peel off piece by piece ---------- */
-  // Seen from above: the fruit in the middle, the peel as wedges round it. The wedge at the bottom is pulled down with a finger;
-  // it lifts from the middle and folds outwards. Pulled all the way, it comes off and the fruit turns to bring the next wedge down.
+  // Seen from above: the fruit in the middle, the peel as wedges round it. A finger pulls from the middle outwards in any direction;
+  // the wedge on that side lifts from the middle and folds outwards. Pulled all the way, it comes off. The fruit itself stays still.
   function peel(ctx) {
     const S = ctx.stage; S.classList.add('g-peel');
     const say = el('div', 'say', ''), box = el('div', 'mbox'); S.append(say, box);
@@ -1581,9 +1580,10 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     pts.push((50 + 50 * Math.sin((TURN / 2 + 0.6) * Math.PI / 180)).toFixed(2) + '% ' + (50 + 50 * Math.cos((TURN / 2 + 0.6) * Math.PI / 180)).toFixed(2) + '%');
     const WEDGE = 'polygon(' + pts.join(', ') + ')';
     let fruit = null, ring = null, flaps = [], at = 0, busy = false, done = false, drag = null, p = 0, lastTick = 0, hint = null;
-    const set = v => { p = v; flaps[at].style.transform = 'rotateX(' + (-v * 172) + 'deg)'; };
+    const set = v => { p = v; if (at !== null && flaps[at]) flaps[at].style.transform = 'rotateX(' + (-v * 172) + 'deg)'; };
+    const left = () => flaps.filter(Boolean).length;
     function fresh() {
-      box.textContent = ''; flaps = []; at = 0; busy = false; done = false; drag = null; p = 0;
+      box.textContent = ''; flaps = []; at = null; busy = false; done = false; drag = null; p = 0;
       fruit = el('div', 'mandarin'); fruit.style.setProperty('--tilt', (Math.random() * 40 - 20) + 'deg'); fruit.style.setProperty('--glow', (0.92 + Math.random() * 0.16).toFixed(2));
       ring = el('div', 'mpeel');
       for (let i = 0; i < N; i++) {
@@ -1597,15 +1597,15 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       tell('껍질을 쭉 당겨 봐!');
     }
     function finish() {
-      busy = true; const flap = flaps[at]; flap.style.transition = 'transform .18s ease-out'; set(1); sfx.pop();
+      busy = true; const i = at, flap = flaps[i]; flap.style.transition = 'transform .18s ease-out'; set(1); sfx.pop();
+      flaps[i] = null; at = null;
       ctx.later(() => { flap.classList.add('off'); }, 190);
       ctx.later(() => {
-        flap.parentNode.remove(); at++;
-        if (at === 1) { const st = fruit.querySelector('.mstem'); if (st) st.remove(); }
-        if (at >= N) return win();
-        ring.style.transform = 'rotate(' + (-at * TURN) + 'deg)'; tone(520, 0.12, 'sine', 0.08); tone(660, 0.12, 'sine', 0.08, 0.1);
-        ctx.later(() => { busy = false; }, 620);
-      }, 620);
+        flap.parentNode.remove();
+        const st = fruit.querySelector('.mstem'); if (st) st.remove();
+        if (!left()) return win();
+        tone(520, 0.12, 'sine', 0.08); tone(660, 0.12, 'sine', 0.08, 0.1); busy = false;
+      }, 520);
     }
     function win() {
       const mine = fruit; fruit.classList.add('happy'); sfx.yay(); tell('잘했어요!'); burst(S, ...center(S, fruit), ['🍊', '✨', '💛', '🧡']);
@@ -1615,19 +1615,29 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     box.addEventListener('pointerdown', e => {
       if (done) { sfx.pop(); return fresh(); }
       if (busy || !fruit) return;
-      drag = { y: e.clientY }; try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      drag = { x: e.clientX, y: e.clientY }; at = null; p = 0; try { box.setPointerCapture(e.pointerId); } catch (err) {}
       if (hint) { hint.remove(); hint = null; }
-      flaps[at].style.transition = '';
     });
     box.addEventListener('pointermove', e => {
       if (!drag || busy) return;
-      const r = fruit.getBoundingClientRect(); set(Math.max(0, Math.min(1, (e.clientY - drag.y) / (r.height * 0.55))));
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, r = fruit.getBoundingClientRect();
+      if (at === null) {
+        // the first clear movement decides which wedge: the one still on the fruit that lies nearest to that direction
+        if (Math.hypot(dx, dy) < 12) return;
+        const ang = ((Math.atan2(-dx, dy) * 180 / Math.PI) + 360) % 360; let best = null, gap = 999;
+        flaps.forEach((fl, i) => { if (!fl) return; const d = Math.abs(((ang - i * TURN + 540) % 360) - 180); if (d < gap) { gap = d; best = i; } });
+        if (best === null || gap > TURN) return;      // nothing left on that side
+        at = best; flaps[at].style.transition = '';
+      }
+      // how far the finger has gone along that wedge's own direction
+      const a = at * TURN * Math.PI / 180, along = -dx * Math.sin(a) + dy * Math.cos(a);
+      set(Math.max(0, Math.min(1, along / (r.height * 0.4))));
       if (Math.abs(p - lastTick) > 0.07) { lastTick = p; tone(260 + p * 260, 0.035, 'sawtooth', 0.03); }      // a little rasp as the peel tears
     });
     const drop = () => {
-      if (!drag) return; drag = null; if (busy) return;
-      if (p >= 0.75) return finish();
-      const flap = flaps[at]; flap.style.transition = 'transform .25s ease-out'; set(0);      // not far enough: it settles back
+      if (!drag) return; drag = null; if (busy || at === null) return;
+      if (p >= 0.7) return finish();
+      const flap = flaps[at]; flap.style.transition = 'transform .25s ease-out'; set(0); at = null;      // not far enough: it settles back
     };
     box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
     fresh();
