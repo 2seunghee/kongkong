@@ -1170,8 +1170,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
   const XMAS = [
     ['santa', '산타 할아버지', 1, ['c_santa', 's_jinglebells', 'c_housetop', 'c_dearsanta', 'c_stnicholas'], 'ho'], ['tree', '크리스마스트리', 2, ['c_tree', 'c_deck', 'c_feliz', 'c_window', 'c_polka'], 'jingle'],
     ['gift', '선물', 2, ['c_wish', 'c_santa', 'c_away', 'c_drummer', 'c_happymerry'], 'jingle'], ['snowman', '눈사람', 4, ['c_deck', 's_jinglebells', 'c_snowman', 'c_white', 'c_lovewinter', 'c_sleighride'], 'jingle'],
-    ['reindeer', '루돌프', 2, ['c_rudolph', 's_jinglebells', 'c_sleighride'], 'jingle'], ['bell', '종', 2, ['c_joy', 's_jinglebells', 'c_hark', 'c_angels', 'c_tanil', 'c_silverbell'], 'ding'],
-    ['star', '별', 2, ['c_silent', 'c_joy', 'c_firstnoel', 'c_holynight', 'c_ocome', 'c_blessing'], 'ding'], ['mrsclaus', '산타 할머니', 1, ['c_wish', 'c_santa', 'c_away', 'c_housetop', 'c_dearsanta'], 'ho']
+    ['reindeer', '루돌프', 2, ['c_rudolph', 's_jinglebells', 'c_sleighride'], 'jingle'], ['bell', '종', 2, ['c_joy', 's_jinglebells', 'c_hark', 'c_angels', 'c_tanil', 'c_silverbell', 'c_polka'], 'ding'],
+    ['star', '별', 2, ['c_silent', 'c_joy', 'c_firstnoel', 'c_holynight', 'c_ocome', 'c_blessing', 'c_silverbell', 'c_happymerry'], 'ding'], ['mrsclaus', '산타 할머니', 1, ['c_wish', 'c_santa', 'c_away', 'c_housetop', 'c_dearsanta'], 'ho']
   ].map(([id, n, ni, carol, fx]) => ({ id, n, ni, carol, fx }));
   const xfx = {
     jingle() { for (let i = 0; i < 6; i++) { tone(2600 + (i % 2) * 500, 0.07, 'triangle', 0.12, i * 0.09); tone(3900, 0.05, 'sine', 0.06, i * 0.09 + 0.02); } },
@@ -1187,7 +1187,10 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     let shout = null, mine = [], sung = null;
     const close = () => { mine.forEach(clearTimeout); mine = []; if (sung) { sung.stop(); sung = null; } if (shout) { shout.remove(); shout = null; } };
     ctx.cleanup.push(close);
-    SONGS.forEach(c => { c.url = null; findSung(c).then(u => { c.url = u; }); });
+    // which language versions of each carol have a recording
+    SONGS.forEach(c => { c.have = []; c.langs.forEach(l => hasSung(c.k, l).then(ok => { if (ok && !c.have.includes(l)) c.have.push(l); })); });
+    // Korean or English by the chosen language; with both languages on, either version at random
+    const carolLang = c => { const h = c.have || []; return !h.length ? null : lang === 'both' ? pick(h) : h.includes(lang) ? lang : h[0]; };
     XMAS.forEach((x, i) => {
       const b = el('button', 'card animal'); b.type = 'button'; b.style.background = 'var(' + (i % 2 ? '--t5' : '--t8') + ')'; b.setAttribute('aria-label', T(x.n));
       const art = () => 'assets/c_x_' + x.id + '.png';
@@ -1196,9 +1199,10 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       b.addEventListener('pointerdown', () => {
         if (shout) return;
         const big = picEl(art()); big.classList.add('move' + (1 + Math.floor(Math.random() * 7))); perform(big, true);
-        const carol = pick(x.carol.map(k => CAROLS[k]).filter(c => c.url || c.m));      // only carols that can be heard right now
+        const pool = x.carol.map(k => CAROLS[k]), recorded = pool.filter(c => (c.have || []).length);
+        const carol = pick(recorded.length ? recorded : pool.filter(c => c.m)), sungIn = carolLang(carol), url = sungIn && sungUrl(carol.k, sungIn);      // recordings first, a plain melody only when a picture has none
         shout = el('button', 'shout tapclose in' + (1 + Math.floor(Math.random() * 5))); shout.type = 'button';
-        shout.append(big, el('span', 'snd', x.n), el('span', 'nm', '🎵 ' + T(carol.n)));
+        shout.append(big, el('span', 'snd', x.n), el('span', 'nm', '🎵 ' + (sungIn ? carol[sungIn] : T(carol.n))));
         shout.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.boop(); close(); });
         S.append(shout);
         voice('x_' + x.id, () => { if (shout) xfx[x.fx](); });
@@ -1220,10 +1224,10 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
           mine.push(setTimeout(finish, (t + 0.6) * 1000));
         };
         const start = 2.6 + twice() / 1000;
-        if (carol.url) {
+        if (url) {
           mine.push(setTimeout(() => {
             if (!shout) return;
-            sung = playSung(carol.url, () => mine.push(setTimeout(finish, 500)), () => melody(0.2));
+            sung = playSung(url, () => mine.push(setTimeout(finish, 500)), () => melody(0.2));
             mine.push(setInterval(() => { if (shout) { pulse(big, 380); sparkle(); } }, 560));
           }, start * 1000));
         } else melody(start);
