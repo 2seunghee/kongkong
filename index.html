@@ -335,7 +335,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .cake .tier.high { left: 22%; right: 22%; bottom: 38%; height: 28%; background: var(--sponge2); }
 .cake .icing { position: absolute; left: -3px; right: -3px; top: -3px; height: 30%; background: var(--icing); border: 3px solid var(--ink); border-radius: 14px 14px 0 0; display: flex; align-items: flex-start; justify-content: space-evenly; }
 .cake .icing i { display: block; width: 11%; margin-top: 60%; margin-top: calc(100% * 0); position: relative; top: 85%; background: var(--icing); border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 999px 999px; }
-.cake .deco { position: absolute; transform: translate(-50%, -62%); font-size: 0; z-index: 2; }
+.cake .deco { position: absolute; transform: translate(-50%, -50%); font-size: 0; z-index: 2; }
 .cake .deco .em { font-size: 2.4rem; height: auto; width: 2.9rem; line-height: 1; }
 .cake .deco span.em { width: auto; }
 .cake .sprinkle { position: absolute; width: 3.2%; height: 1.1%; border-radius: 999px; z-index: 1; }
@@ -1566,7 +1566,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     sponge: ['#f6b8c8', '#8a5a3c', '#f7e3b0', '#b9dba0', '#b7a4e6', '#ffd66b', '#f4a261'],      // strawberry, chocolate, vanilla, green tea, blueberry, lemon, caramel
     icing: ['#ffffff', '#ffd9e3', '#6b4226', '#fff3c4', '#d8f3ff'],
     candle: ['#ff6b81', '#4dabf7', '#51cf66', '#ffa94d', '#b197fc'],
-    sets: [['🍓', '🍒', '🫐'], ['🍊', '🥝', '🍓'], ['🍪', '🍩', '🍬'], ['🍫', '🍫', '🍒'], ['🍭', '🍬', '🧁'], ['🍓', '🍫', '🍪'], ['🫐', '🍋', '🍊']]
+    toppings: ['🍓', '🍒', '🫐', '🍊', '🥝', '🍋', '🍪', '🍩', '🍬', '🍫', '🍭', '🧁']
   };
   function birthday(ctx) {
     const S = ctx.stage; S.classList.add('g-bday');
@@ -1598,15 +1598,13 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     /* cake */
     function bake(keepLook) {
       if (cake) cake.remove();
-      if (!keepLook || !look) look = { sponge: pick(CAKE.sponge), top: pick(CAKE.sponge), icing: pick(CAKE.icing), set: pick(CAKE.sets), two: Math.random() < 0.6, seed: Math.random() };
-      cake = el('div', 'cake' + (look.two ? ' two' : '')); cake.style.setProperty('--sponge', look.sponge); cake.style.setProperty('--sponge2', look.top); cake.style.setProperty('--icing', look.icing);
+      if (!keepLook || !look) look = { sponge: pick(CAKE.sponge), icing: pick(CAKE.icing), topping: pick(CAKE.toppings), seed: Math.random() };
+      cake = el('div', 'cake'); cake.style.setProperty('--sponge', look.sponge); cake.style.setProperty('--icing', look.icing);
       const tier = cls => { const t = el('div', 'tier ' + cls), ic = el('div', 'icing'); for (let i = 0; i < 7; i++) { const d = el('i', ''); d.style.height = (40 + ((look.seed * 97 * (i + 3)) % 1) * 90) + '%'; ic.append(d); } t.append(ic); return t; };
-      cake.append(el('div', 'plate'), tier('low')); if (look.two) cake.append(tier('high'));
-      // toppings round the rim and on the side
-      const topY = look.two ? 33 : 52, half = look.two ? 24 : 36;
-      for (let i = 0; i < 5; i++) { const d = el('span', 'deco'); d.append(el('span', 'em', look.set[i % look.set.length])); d.style.left = (50 - half + (2 * half) * (i + 0.5) / 5) + '%'; d.style.top = (topY + (i % 2 ? 1.5 : 0)) + '%'; cake.append(d); }
-      if (look.two) for (let i = 0; i < 4; i++) { const d = el('span', 'deco'); d.append(el('span', 'em', look.set[(i + 1) % look.set.length])); d.style.left = (16 + i * 22.5) + '%'; d.style.top = '60%'; cake.append(d); }
-      for (let i = 0; i < 14; i++) { const p = el('i', 'sprinkle'); p.style.left = (14 + ((look.seed * 131 * (i + 1)) % 1) * 72) + '%'; p.style.top = (70 + ((look.seed * 71 * (i + 2)) % 1) * 18) + '%'; p.style.background = CAKE.candle[i % 5]; p.style.transform = 'rotate(' + (i * 47) + 'deg)'; cake.append(p); }
+      cake.append(el('div', 'plate'), tier('low'));
+      // one kind of topping, in a row on the side of the cake
+      const topY = 52, half = 36;
+      for (let i = 0; i < 4; i++) { const d = el('span', 'deco'); d.append(el('span', 'em', look.topping)); d.style.left = (20 + i * 20) + '%'; d.style.top = '85%'; cake.append(d); }
       // candles
       candles = [];
       for (let i = 0; i < count; i++) {
