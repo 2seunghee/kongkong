@@ -340,6 +340,10 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .mflap.off { animation: peeloff .45s ease-in forwards; }
 @keyframes peeloff { to { transform: rotateX(-172deg) translateY(-70%); opacity: 0; } }
 .mstem { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); background: url(assets/c_m_stem.png) center / contain no-repeat; z-index: 2; pointer-events: none; }
+.msegs { position: absolute; inset: 0; transform: rotate(var(--tilt, 0deg)); }
+.mseg { position: absolute; inset: 0; background: url(assets/c_m_flesh.png) center / 100% 100% no-repeat; filter: brightness(1.2) saturate(.95) hue-rotate(6deg); transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), opacity .25s; }
+.msegs.apart .mseg { transform: translate(var(--x), var(--y)); }
+.msegs.apart .mseg.gone { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; transform-origin: calc(50% + var(--x) * 2) calc(50% + var(--y) * 2); }
 .mslice { position: absolute; left: 50%; top: 50%; width: 34%; height: auto; pointer-events: none; z-index: 4; animation: mslice 1s ease-out forwards; }
 @keyframes mslice { from { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } to { transform: translate(-50%, -50%) rotate(var(--a)) translateY(-95%) scale(1); opacity: 0; } }
 .mhint { position: absolute; left: 50%; top: 54%; font-size: 2.4rem; transform: translateX(-50%); pointer-events: none; z-index: 3; animation: mhint 1s ease-in-out infinite; }
@@ -1650,7 +1654,25 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     };
     function win() {
       const mine = fruit; fruit.classList.add('happy'); sfx.yay(); burst(S, ...center(S, fruit), ['🍊', '✨', '💛', '🧡']);
-      const nyam = () => { if (fruit === mine) { tell('냠냠!'); fruit.classList.add('eaten'); sfx.pop(); done = true; for (let k = 0; k < 6; k++) { const sl = document.createElement('img'); sl.className = 'mslice'; sl.src = U('assets/c_m_slice.png'); sl.alt = ''; sl.style.setProperty('--a', (k * 60 + 30) + 'deg'); fruit.append(sl); setTimeout(() => sl.remove(), 1050); } } };
+      const nyam = () => {
+        if (fruit !== mine) return;
+        tell('냠냠!'); fruit.classList.remove('happy'); done = true;      // a touch now brings a new one
+        const flesh = fruit.querySelector('.mflesh'), segs = el('div', 'msegs'), N = 8, order = [];
+        for (let k = 0; k < N; k++) {
+          // one segment: the slice of the picture between two of its dividing lines (they lie every 45 degrees)
+          const a0 = k * 45, a1 = a0 + 45, mid = (a0 + 22.5) * Math.PI / 180, pts = ['50% 50%'];
+          for (let a = a0; a <= a1; a += 5) pts.push((50 + 50 * Math.sin(a * Math.PI / 180)).toFixed(2) + '% ' + (50 - 50 * Math.cos(a * Math.PI / 180)).toFixed(2) + '%');
+          const g = el('i', 'mseg'); g.style.clipPath = 'polygon(' + pts.join(', ') + ')';
+          g.style.setProperty('--x', (Math.sin(mid) * 8).toFixed(1) + '%'); g.style.setProperty('--y', (-Math.cos(mid) * 8).toFixed(1) + '%');
+          segs.append(g); order.push(g);
+        }
+        flesh.replaceWith(segs); sfx.pop();
+        ctx.later(() => { if (fruit === mine) segs.classList.add('apart'); }, 30);
+        // eaten one by one, in a random order
+        order.sort(() => Math.random() - 0.5).forEach((g, k) => ctx.later(() => {
+          if (fruit !== mine) return; g.classList.add('gone'); tone(520 + k * 45, 0.07, 'triangle', 0.14); tone(300, 0.05, 'sine', 0.1, 0.05);
+        }, 800 + k * 330));
+      };
       thenSay('잘했어요!', () => { if (fruit === mine) thenSay('맛있는 귤!', nyam); });      // a touch now brings a new one
     }
     box.addEventListener('pointerdown', e => {
