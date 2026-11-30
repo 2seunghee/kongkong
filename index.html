@@ -286,7 +286,8 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 /* 6 shapes */
 .holes, .tray { position: absolute; left: 0; right: 0; display: flex; justify-content: space-evenly; align-items: center; }
 .holes { top: 8%; } .tray { bottom: 10%; }
-.hole, .piece { width: min(26vw, 22vh, 150px); aspect-ratio: 1; max-width: 100%; }
+.hole, .piece { width: min(calc(82vw / var(--n, 3)), 22vh, 150px); aspect-ratio: 1; max-width: 100%; }
+.shapelevel { position: absolute; left: 12px; top: 8px; font-size: 1.3rem; letter-spacing: 2px; pointer-events: none; }
 .hole svg, .piece svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .hole svg { fill: var(--hole); stroke: var(--line); stroke-width: 3; stroke-dasharray: 7 6; }
 .piece { touch-action: none; position: relative; z-index: 2; }
@@ -1114,10 +1115,21 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
   ];
   const svg = s => '<svg viewBox="0 0 100 100" aria-hidden="true">' + s.d + '</svg>';
   function shapes(ctx) {
-    const S = ctx.stage, holes = el('div', 'holes'), tray = el('div', 'tray'); S.append(holes, tray);
+    const S = ctx.stage, holes = el('div', 'holes'), tray = el('div', 'tray'), badge = el('div', 'shapelevel'); S.append(holes, tray, badge);
+    // Three shapes to begin with. A round finished quickly and without many slips moves up to four, then five; a round that takes very long moves back down.
+    const QUICK = { 3: 15, 4: 22 }, SLOW = { 4: 60, 5: 75 };      // seconds, counted from the first touch of a round
+    let n = 3; try { n = Math.min(5, Math.max(3, +localStorage.getItem('kk-shapes') || 3)); } catch (e) {}
     function round() {
-      holes.innerHTML = ''; tray.innerHTML = '';
-      const set = shuffle(SHAPES).slice(0, 3), cols = shuffle(COLORS); let left = 3;
+      holes.innerHTML = ''; tray.innerHTML = ''; S.style.setProperty('--n', n); badge.textContent = '⭐'.repeat(n - 2);
+      const set = shuffle(SHAPES).slice(0, n), cols = shuffle(COLORS); let left = n, began = 0, slips = 0;
+      const finish = () => {
+        const took = (performance.now() - began) / 1000; let up = false;
+        if (n < 5 && took <= QUICK[n] && slips <= 2) { n++; up = true; } else if (n > 3 && took > SLOW[n]) n--;
+        try { localStorage.setItem('kk-shapes', n); } catch (e) {}
+        sfx.yay(); voice('p_allmatched');
+        if (up) ctx.later(() => { const r = S.getBoundingClientRect(); [0.25, 0.5, 0.75].forEach((x, i) => ctx.later(() => burst(S, r.width * x, r.height * 0.45, ['⭐', '🌟', '✨']), i * 180)); [523, 659, 784, 1047, 1319].forEach((fq, i) => tone(fq, 0.2, 'triangle', 0.18, i * 0.09)); }, 900);
+        ctx.later(round, up ? 3200 : 2600);
+      };
       set.forEach(s => { const h = el('div', 'hole'); h.innerHTML = svg(s); h.dataset.k = s.k; holes.append(h); });
       shuffle(set.map((s, i) => [s, cols[i]])).forEach(([s, c]) => {
         const p = el('button', 'piece'); p.type = 'button'; p.innerHTML = svg(s); p.firstChild.style.fill = c.hex; p.setAttribute('aria-label', T(s.n));
@@ -1132,10 +1144,10 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
           p.style.transition = 'transform .35s'; p.style.transform = 'translate(' + tx + 'px,' + ty + 'px)'; p.classList.remove('drag');
           sfx.pop(); voice('sh_' + (s.k === 'tri' ? 'triangle' : s.k));
           ctx.later(() => burst(S, ...center(S, p)), 350);
-          if (--left === 0) ctx.later(() => { sfx.yay(); voice('p_allmatched'); ctx.later(round, 2600); }, 1100);
+          if (--left === 0) ctx.later(finish, 1100);
         };
         p.addEventListener('pointerdown', e => {
-          if (done) return; audio(); drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+          if (done) return; audio(); drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; if (!began) began = performance.now();
           try { p.setPointerCapture(e.pointerId); } catch (err) {}
           p.style.transition = 'none'; p.classList.add('drag');
         });
@@ -1144,10 +1156,10 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
           if (!drag) return; drag = false;
           const [tx, ty, size] = target(), moved = Math.hypot(dx, dy), miss = Math.hypot(tx - dx, ty - dy);
           if (moved < 12 || miss < size * 0.65) fit();
-          else { p.style.transition = 'transform .3s'; p.style.transform = ''; p.classList.remove('drag'); dx = dy = 0; sfx.boop(); }
+          else { p.style.transition = 'transform .3s'; p.style.transform = ''; p.classList.remove('drag'); dx = dy = 0; sfx.boop(); slips++; }
         };
         p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up);
-        p.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !done) { e.preventDefault(); dx = dy = 0; fit(); } });
+        p.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !done) { e.preventDefault(); dx = dy = 0; if (!began) began = performance.now(); fit(); } });
       });
     }
     round();
