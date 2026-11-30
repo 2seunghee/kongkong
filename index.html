@@ -1801,14 +1801,16 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       } catch (e) {}
     }
     async function sing() {
-      hush(); const mine = cake;
+      hush(); const alive = () => S.classList.contains('g-bday');
+      const again = () => { if (alive()) tune.push(setTimeout(sing, 1500)); };
       const have = []; for (const l of song.langs) if (await hasSung(song.k, l)) have.push(l);
-      if (mine !== cake || !S.isConnected) return;
+      if (!alive()) return;
       const melody = () => {
         const beat = 60 / song.bpm; let t = 0.2;
         notes(song.m).forEach(([fq, len]) => { tune.push(setTimeout(() => { tone(fq, Math.min(len * beat * 0.95, 1.4), 'triangle', 0.2); tone(fq * 2, 0.25, 'sine', 0.05); }, t * 1000)); t += len * beat; });
+        tune.push(setTimeout(again, t * 1000));
       };
-      if (have.length) { const l = lang === 'both' ? pick(have) : have.includes(lang) ? lang : have[0]; sung = playSung(sungUrl(song.k, l), null, melody); tapSong(sung); }
+      if (have.length) { const l = lang === 'both' ? pick(have) : have.includes(lang) ? lang : have[0]; sung = playSung(sungUrl(song.k, l), again, melody); tapSong(sung); }
       else melody();
     }
 
@@ -1845,7 +1847,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       const r = S.getBoundingClientRect(); [0.25, 0.5, 0.75].forEach((x, i) => ctx.later(() => burst(S, r.width * x, r.height * 0.35, ['🎉', '🎊', '🎈', '✨', '💖']), i * 250));
       ctx.later(() => { if (done && S.isConnected) say.textContent = T('케이크를 누르면 새 케이크!'); }, 2600);
     }
-    function fresh() { bake(false); tell(hasMic ? '후~ 불어 봐!' : '초를 눌러서 꺼 봐!'); sing(); }
+    function fresh() { bake(false); tell(hasMic ? '후~ 불어 봐!' : '초를 눌러서 꺼 봐!'); }      // the song carries on
     const setCount = n => { count = Math.min(5, Math.max(1, n)); try { localStorage.setItem('kk-candles', count); } catch (e) {} sfx.pop(); bake(true); };
     less.addEventListener('pointerdown', () => setCount(count - 1)); more.addEventListener('pointerdown', () => setCount(count + 1));
 
