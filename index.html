@@ -331,11 +331,11 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
 .mbox { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
 .mandarin { position: relative; width: min(78vw, 52vh); aspect-ratio: 1 / 1; --ink: #4a3728; filter: brightness(var(--glow, 1)); }
 .mflesh, .mpeel, .mwedge, .mflap, .mfront, .mback { position: absolute; inset: 0; }
-.mflesh { transform: rotate(var(--tilt, 0deg)); background: url(assets/c_m_flesh.png) center / 100% 100% no-repeat; }
-.mwedge { perspective: 2600px; perspective-origin: 50% 100%; pointer-events: none; }
+.mflesh { transform: rotate(var(--tilt, 0deg)); background: url(assets/c_m_flesh.png) center / 100% 100% no-repeat; filter: brightness(1.2) saturate(.95) hue-rotate(6deg); }
+.mwedge { perspective: 2600px; perspective-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 0 1.5px #4a3728) drop-shadow(0 0 1px #4a3728) drop-shadow(0 3px 4px rgba(60, 35, 10, .35)); }
 .mflap { transform-origin: 50% 100%; transform-style: preserve-3d; }
 .mfront, .mback { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.mfront i { position: absolute; inset: 0; background: url(assets/c_m_peel.png) center / 100% 100% no-repeat; }
+.mfront i { position: absolute; inset: 0; background: url(assets/c_m_peel.png) center / 100% 100% no-repeat; filter: saturate(1.35) brightness(.84) hue-rotate(-9deg); }
 .mback { transform: rotateX(180deg); background: url(assets/c_m_pith.png) center / 100% 100% no-repeat; }
 .mflap.off { animation: peeloff .45s ease-in forwards; }
 @keyframes peeloff { to { transform: rotateX(-172deg) translateY(-70%); opacity: 0; } }
