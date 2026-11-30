@@ -1295,7 +1295,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
         // teeth showing when the picture has such a frame, an open mouth otherwise
         ctx.later(() => { if (pic === me) me.classList.add(me.classList.contains('hasteeth') ? 'teeth' : 'aah'); }, 480);
         tell('치카치카!'); [.55, .85, 1.15, 1.45, 1.75].forEach(t => tone(900, 0.08, 'triangle', 0.08, t));
-        ctx.later(() => { me.classList.remove('aah', 'teeth'); if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.yay(); tell('이가 반짝반짝!'); busy = false; }, 2400);
+        ctx.later(() => { me.classList.remove('aah', 'teeth'); if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.yay(); tell('이가 반짝반짝!'); busy = false; }, 2400 + twice());
       } },
       { e: '🍚', n: '밥 먹기', c: '--t2', run() { busy = false; tray.hidden = !tray.hidden; if (!tray.hidden) { sfx.pop(); tell('뭘 먹을까?'); } } },
       { e: '🛏️', n: '코 자기', c: '--t4', run() {
@@ -1643,10 +1643,15 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
         tone(520, 0.12, 'sine', 0.08); tone(660, 0.12, 'sine', 0.08, 0.1); busy = false;
       }, 520);
     }
+    // say a line, and go on once it has been spoken to the end and has been on screen for a moment
+    const thenSay = (t, next) => {
+      say.textContent = T(t); let spoken = false, shown = false; const go = () => { if (spoken && shown) ctx.later(next, 250); };
+      voice(LINES[t], () => { spoken = true; go(); }); ctx.later(() => { shown = true; go(); }, 1100);
+    };
     function win() {
-      const mine = fruit; fruit.classList.add('happy'); sfx.yay(); tell('잘했어요!'); burst(S, ...center(S, fruit), ['🍊', '✨', '💛', '🧡']);
-      ctx.later(() => { if (fruit === mine) tell('맛있는 귤!'); }, 1500);
-      ctx.later(() => { if (fruit === mine) { tell('냠냠!'); fruit.classList.add('eaten'); sfx.pop(); done = true; for (let k = 0; k < 6; k++) { const sl = document.createElement('img'); sl.className = 'mslice'; sl.src = U('assets/c_m_slice.png'); sl.alt = ''; sl.style.setProperty('--a', (k * 60 + 30) + 'deg'); fruit.append(sl); setTimeout(() => sl.remove(), 1050); } } }, 3000);      // a touch now brings a new one
+      const mine = fruit; fruit.classList.add('happy'); sfx.yay(); burst(S, ...center(S, fruit), ['🍊', '✨', '💛', '🧡']);
+      const nyam = () => { if (fruit === mine) { tell('냠냠!'); fruit.classList.add('eaten'); sfx.pop(); done = true; for (let k = 0; k < 6; k++) { const sl = document.createElement('img'); sl.className = 'mslice'; sl.src = U('assets/c_m_slice.png'); sl.alt = ''; sl.style.setProperty('--a', (k * 60 + 30) + 'deg'); fruit.append(sl); setTimeout(() => sl.remove(), 1050); } } };
+      thenSay('잘했어요!', () => { if (fruit === mine) thenSay('맛있는 귤!', nyam); });      // a touch now brings a new one
     }
     box.addEventListener('pointerdown', e => {
       if (done) { sfx.pop(); return fresh(); }
