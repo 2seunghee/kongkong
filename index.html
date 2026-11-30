@@ -1003,6 +1003,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       b.addEventListener('pointerdown', () => {
         if (b.classList.contains('open')) return;
         const it = pick(pool); inn.innerHTML = '';
+        if (cry) { cry.stop(); cry = null; }      // the animal in the other box stops calling
         if (it.card) { const im = el('img'); im.src = urlOf(pick(it.card.photos)); im.alt = ''; inn.append(im); }
         else { const pic = picEl(it.a ? artOf(it.a) : it.src); inn.append(pic); if (pic.classList.contains('frames')) perform(pic, true); }
         b.classList.add('open'); sfx.pop(); burst(S, ...center(S, b));
@@ -1150,6 +1151,8 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     const mouthXY = () => { const a = S.getBoundingClientRect(), r = pic.getBoundingClientRect(); return [r.left - a.left + r.width * mouth[0], r.top - a.top + r.height * mouth[1]]; };
     const closeTray = () => { tray.hidden = true; };
     function show(i, dir, quiet) {
+      if (crying) { crying.stop(); crying = null; }      // the animal that is leaving stops calling
+      rest();
       at = (i + pets.length) % pets.length; const p = pets[at];
       if (zzz) { zzz.remove(); zzz = null; S.classList.remove('asleep'); }
       busy = false; closeTray();
@@ -1175,14 +1178,31 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
       () => { move('hop'); flick('eyes-shut', 800); burst(S, ...center(S, pic), ['💕', '💖', '💗']); sfx.yay(); tell('사랑해!'); },
       () => { move('peek'); ctx.later(() => sfx.pop(), 750); tell('까꿍!'); },
       () => { move('jump'); const me = pic; let n = 0; const wag = () => { me.classList.toggle('wag'); if (++n < 8) ctx.later(wag, 140); else me.classList.remove('wag'); }; wag(); sfx.yay(); tell('신난다!'); },
-      () => {      // its own voice
-        const a = ANIMALS.find(x => x.id === pets[at].id) || (PET_CRY[pets[at].id] && { snds: PET_CRY[pets[at].id] }), me = pic; if (!a) return REACT[0]();
-        const [file, word] = pick(a.snds); say.textContent = T(word); move('hop'); me.classList.add('aah');
-        if (crying) crying.stop(); const shut = () => me.classList.remove('aah');
-        crying = playClip('assets/' + file + '.mp3', shut, shut); ctx.later(shut, 2200);
-      }
+      () => { const word = cryNow(); if (word === null) return REACT[0](); say.textContent = T(word); move('hop'); }      // its own voice
     ];
+    // the animal's own recorded call, with its mouth open while it lasts; returns the sound word, or null when it has no call
+    function cryNow() {
+      const a = ANIMALS.find(x => x.id === pets[at].id) || (PET_CRY[pets[at].id] && { snds: PET_CRY[pets[at].id] }), me = pic; if (!a) return null;
+      const [file, word] = pick(a.snds); me.classList.add('aah');
+      if (crying) crying.stop(); const shut = () => me.classList.remove('aah');
+      crying = playClip('assets/' + file + '.mp3', shut, shut); ctx.later(shut, 2200);
+      return word;
+    }
+    // Left alone, the animal does something sweet every few seconds and calls in its own voice. What is written on the screen stays as it is.
+    let idleAt = 0;
+    function rest() { idleAt = performance.now() + 4500 + Math.random() * 3500; }
+    rest();
+    ctx.every(() => {
+      if (performance.now() < idleAt || busy || zzz || !pic || downX !== null || S.querySelector('.morsel')) return;
+      rest();
+      const act = pick(['hop', 'tickle', 'spin', 'jump', 'peek', 'wag', 'wag', 'smile']), me = pic;
+      if (act === 'wag') { let n = 0; const wag = () => { me.classList.toggle('wag'); if (++n < 8) ctx.later(wag, 140); else me.classList.remove('wag'); }; wag(); }
+      else if (act === 'smile') { flick('eyes-shut', 900); move('hop'); }
+      else move(act);
+      if (Math.random() < 0.75) ctx.later(() => { if (pic === me && !busy && !zzz) cryNow(); }, act === 'peek' ? 800 : 150);
+    }, 400);
     const hello = () => {
+      rest();
       if (zzz) return wake(); if (busy) return;
       let i; do { i = Math.floor(Math.random() * REACT.length); } while (i === lastReact);
       lastReact = i; REACT[i]();
@@ -1200,7 +1220,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     const glide2 = (m, dx, dy, scale, ms, more) => m.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, Object.assign({ transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(' + scale + ')' }, more || {})], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
     // the food has been let go: it flies in an arc to the mouth, and the animal's taste decides what happens
     function feed(ch, m, from) {
-      busy = true;
+      busy = true; rest();
       const me = pic, p = pets[at], to = mouthXY(), likes = (p.taste[ch] || 'yes') !== 'no';
       const over = () => { if (pic === me) busy = false; };
       const r = me.getBoundingClientRect(), end = likes ? to : [to[0], to[1] + r.height * 0.2];      // refused food stops short of the mouth
@@ -1276,7 +1296,7 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
     ACTS.forEach(a => {
       const b = el('button', 'act'); b.type = 'button'; b.style.background = 'var(' + a.c + ')';
       b.append(el('span', 'em', a.e), el('span', '', a.n));
-      b.addEventListener('pointerdown', () => { if (zzz) return wake(); if (busy) return; busy = true; a.run(b); });
+      b.addEventListener('pointerdown', () => { rest(); if (zzz) return wake(); if (busy) return; busy = true; a.run(b); });
       acts.append(b);
     });
     show(Math.max(0, pets.findIndex(p => favs.has('a:' + p.id))), 1, true);
