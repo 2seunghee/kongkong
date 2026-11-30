@@ -1801,36 +1801,31 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
         // on the call volume, which ignores the media volume (even at zero)
         stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
         if (!S.isConnected || !S.classList.contains('g-bday')) { stream.getTracks().forEach(t => t.stop()); return; }
-        const a = audio(), an = a.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.5;
+        const a = audio(), an = a.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.5;
         a.createMediaStreamSource(stream).connect(an);
-        const buf = new Uint8Array(an.frequencyBinCount), hz = a.sampleRate / an.fftSize, hi = Math.max(3, Math.round(260 / hz));
+        const buf = new Uint8Array(an.frequencyBinCount), hz = a.sampleRate / an.fftSize;
+        const l0 = Math.max(2, Math.round(60 / hz)), l1 = Math.round(320 / hz), m0 = Math.round(500 / hz), m1 = Math.round(3000 / hz);
+        let baseLow = 0.3, baseMid = 0.3;
         hasMic = true; micBtn.hidden = true; if (!done) say.textContent = T('후~ 불어 봐!');
         ctx.every(() => {
           an.getByteFrequencyData(buf);
-          // A breath from a little way off is a soft hiss across the whole range rather than a low rumble, so the whole 80-2000 Hz band is listened to.
-          const from = Math.max(1, Math.round(80 / hz)), to = Math.round(2000 / hz);
-          let m = 0; for (let i = from; i <= to; i++) m += buf[i]; m /= (to - from + 1) * 255;
-          // The room's usual level is followed: quickly downwards, slowly upwards.
-          base += (m - base) * (m < base ? 0.2 : 0.006);
-          // The song: its level on the way out (held for a moment, since the microphone hears it a little late) plus the learned difference
-          // between that and what the microphone picks up of it. Anything up to that is the song, not breath.
-          let ref = 0; if (refAn) { refAn.getByteFrequencyData(refBuf); for (let i = from; i <= to; i++) ref += refBuf[i]; ref /= (to - from + 1) * 255; }
-          refHold = Math.max(ref, refHold * 0.93);
-          const playing = refHold > 0.08;
-          if (playing) { const d = m - refHold; leak += (d - leak) * (d > leak ? 0.05 : 0.004); }
-          const learning = playing && performance.now() - songAt < 3000;      // first moments of a song: still finding out how loud it comes back
+          // Breath on a microphone is wind: a rush of very low rumble (below about 300 Hz). Voices and music have little down there and sit higher up.
+          // So, as wind-noise and breath-pop detectors do, the rise of the low band is weighed against the rise of the voice band:
+          // breath lifts the low band far more; talking, singing and the song from the speaker lift the voice band more and are cancelled out.
+          let low = 0; for (let i = l0; i <= l1; i++) low += buf[i]; low /= (l1 - l0 + 1) * 255;
+          let mid = 0; for (let i = m0; i <= m1; i++) mid += buf[i]; mid /= (m1 - m0 + 1) * 255;
+          // each band's usual level is followed: quickly downwards, slowly upwards
+          baseLow += (low - baseLow) * (low < baseLow ? 0.25 : 0.01); baseMid += (mid - baseMid) * (mid < baseMid ? 0.25 : 0.01);
+          const upLow = Math.max(0, low - baseLow), upMid = Math.max(0, mid - baseMid);
           // the app's own spoken lines: while one is playing, and for a moment after, nothing is counted
           if (loudness() > 0.006) talking = 10; else if (talking > 0) talking--;
-          const floor = Math.max(base, playing ? refHold + leak + 0.06 : 0);
-          let peak = 0; for (let i = from; i <= to; i++) if (buf[i] > peak) peak = buf[i];
-          const tonal = peak / 255 - m > 0.27;      // one tone standing far above the rest: a voice, not breath
-          const over = Math.max(0, m - floor - 0.004) * (tonal ? 0.3 : 1);
-          // Microphones differ a lot, so strength is measured against the strongest breath heard lately, within limits that keep a far-off breath counting.
+          const over = Math.max(0, upLow - upMid * 0.7 - 0.03);      // about 2 dB of low rumble beyond what the voice band explains
+          // strength is measured against the strongest breath heard lately; a rise of about 10 dB always counts as full strength
           top = Math.max(top * 0.998, over);
-          const v = talking ? 0 : Math.min(1, over / Math.min(0.035, Math.max(0.012, top * 0.18)));      // strength of the breath, 0..1
+          const v = talking ? 0 : Math.min(1, over / Math.min(0.14, Math.max(0.04, top * 0.45)));      // strength of the breath, 0..1
           // Every breath first makes the flames shake and shrink. They go out one at a time as the breath is kept up:
           // a hard breath takes about a third of a second per candle, a gentle one a second, a faint one only shakes them.
-          effort = v > 0.04 && !learning ? effort + 0.55 + v * 1.1 : Math.max(0, effort - 0.1);
+          effort = v > 0.08 ? effort + 0.4 + v * 1.2 : Math.max(0, effort - 0.15);
           if (effort >= NEED) { const l = lit(); if (l.length) { puff([pick(l)]); check(); } effort -= NEED; }
           const strain = Math.min(1, effort / NEED);
           if (cake) {
@@ -1840,11 +1835,12 @@ img.em { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; vert
           }
           gauge.style.setProperty('--v', v.toFixed(2)); gauge.hidden = false;
           if (!diag.hidden) {
-            const now = performance.now(); hist.push([now, m, over, v, peak / 255 - m, ref]); while (hist.length && now - hist[0][0] > 5000) hist.shift();
+            const now = performance.now(); hist.push([now, upLow, upMid, over, v]); while (hist.length && now - hist[0][0] > 5000) hist.shift();
             const mx = k => Math.max(...hist.map(h => h[k])).toFixed(2);
-            diag.textContent = 'mic ' + m.toFixed(2) + ' (5s max ' + mx(1) + ')  room ' + base.toFixed(2) + '\n' + 'song ' + (refAn ? ref.toFixed(2) + ' (max ' + mx(5) + ')' : 'no tap') + '  echo ' + leak.toFixed(2) + '  floor ' + floor.toFixed(2)
-              + '\n' + 'over ' + over.toFixed(2) + ' (max ' + mx(2) + ')  tone ' + (peak / 255 - m).toFixed(2) + ' (max ' + mx(4) + ')' + (tonal ? ' VOICE' : '')
-              + '\n' + 'strength ' + v.toFixed(2) + ' (max ' + mx(3) + ')  effort ' + effort.toFixed(1) + '/' + NEED + (talking ? '  TALK' : '') + (learning ? '  LEARN' : '');
+            diag.textContent = 'low ' + low.toFixed(2) + ' base ' + baseLow.toFixed(2) + ' rise ' + upLow.toFixed(2) + ' (5s max ' + mx(1) + ')'
+              + '\n' + 'mid ' + mid.toFixed(2) + ' base ' + baseMid.toFixed(2) + ' rise ' + upMid.toFixed(2) + ' (max ' + mx(2) + ')'
+              + '\n' + 'over ' + over.toFixed(2) + ' (max ' + mx(3) + ')  top ' + top.toFixed(2)
+              + '\n' + 'strength ' + v.toFixed(2) + ' (max ' + mx(4) + ')  effort ' + effort.toFixed(1) + '/' + NEED + (talking ? '  TALK' : '');
           }
         }, 50);
       } catch (e) {
