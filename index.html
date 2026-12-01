@@ -658,7 +658,20 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     pop() { tone(520, 0.08, 'triangle', 0.25); tone(880, 0.1, 'sine', 0.15, 0.05); },
     yay() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.2, i * 0.11)); },
     boop() { tone(300, 0.14, 'sine', 0.18); },
-    soft() { tone(440, 0.3, 'sine', 0.1); tone(330, 0.4, 'sine', 0.1, 0.25); }
+    soft() { tone(440, 0.3, 'sine', 0.1); tone(330, 0.4, 'sine', 0.1, 0.25); },
+    sparkle() {
+      const a = audio(); if (!a) return;
+      const ring = (fr, vol, when, dur) => {
+        try {
+          const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
+          o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+        } catch (e) {}
+      };
+      [2093, 2637, 3136, 3951, 4699].forEach((fr, i) => { ring(fr, 0.05, i * 0.045, 0.22); ring(fr * 2.01, 0.015, i * 0.045, 0.12); });      // glints going up
+      const t0 = 0.26; [[1568, 0.16, 1.6], [1568 * 2.76, 0.06, 0.9], [1568 * 5.4, 0.03, 0.5], [1568 * 1.003, 0.08, 1.4]].forEach(([fr, v, d]) => ring(fr, v, t0, d));      // the ding
+      hiss(0.5, 0.025, t0, 7000, 9000);      // a little shimmer on top
+    }
   };
   function burst(stage, x, y, chars = ['⭐', '✨', '🌟', '💛']) {
     for (let i = 0; i < 10; i++) {
@@ -1208,6 +1221,31 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     };
     if (im.complete && im.naturalWidth) go(); else { im.addEventListener('load', go); im.addEventListener('error', () => res(fall)); }
   });
+  const TEETH = new Map();
+  function teethOf(im) {
+    if (!im || !im.complete || !im.naturalWidth) return null;
+    if (TEETH.has(im.src)) return TEETH.get(im.src);
+    let out = null;
+    try {
+      const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.drawImage(im, 0, 0, N, N);
+      const d = x.getImageData(0, 0, N, N).data, seen = new Uint8Array(N * N); let best = [];
+      for (let i = 0; i < N * N; i++) {
+        if (seen[i] || d[i * 4 + 3] <= 160) continue;
+        const pts = [], q = [i]; seen[i] = 1;
+        while (q.length) { const k = q.pop(); pts.push(k); const kx = k % N, ky = (k - kx) / N;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = kx + dx, ny = ky + dy, j = ny * N + nx; if (nx >= 0 && ny >= 0 && nx < N && ny < N && !seen[j] && d[j * 4 + 3] > 160) { seen[j] = 1; q.push(j); } }); }
+        if (pts.length > best.length) best = pts;
+      }
+      if (best.length) {
+        const box = pts => { let x0 = N, x1 = 0, y0 = N, y1 = 0, sy = 0; pts.forEach(k => { const kx = k % N, ky = (k - kx) / N; x0 = Math.min(x0, kx); x1 = Math.max(x1, kx); y0 = Math.min(y0, ky); y1 = Math.max(y1, ky); sy += ky; }); return { x0, x1, y0, y1, cy: sy / pts.length }; };
+        const white = best.filter(k => d[k * 4] > 210 && d[k * 4 + 1] > 210 && d[k * 4 + 2] > 205);
+        // when nearly the whole mouth piece is pale, the white is fur, not teeth: then the middle of the piece, a little narrower
+        const b = white.length > 6 && white.length < best.length * 0.6 ? box(white) : (() => { const p = box(best), m = (p.x1 - p.x0) * 0.15; return { x0: p.x0 + m, x1: p.x1 - m, cy: (p.y0 + p.y1) / 2 }; })();
+        out = { cx: (b.x0 + b.x1 + 1) / 2 / N, cy: (b.cy + 0.5) / N, half: Math.max(0.04, (b.x1 - b.x0 + 1) / 2 / N) };
+      }
+    } catch (e) {}
+    TEETH.set(im.src, out); return out;
+  }
   function routine(ctx) {
     const S = ctx.stage; S.classList.add('g-care');
     // dogs and cats: one of the many pictures, chosen anew every time the game opens
@@ -1463,17 +1501,24 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
         S.classList.add('bathing'); sfx.pop(); tell('쓱싹쓱싹! 문질러 주세요');
       } },
       { id: 'brush', e: '🪥', n: '양치', c: '--t3', run(btn, pet) {
-        closeTray(); const me = pic, from = center(S, btn), to = mouthXY(), p = morsel('🪥', from);
-        const size = p.getBoundingClientRect().height || 60;
-        const dx = to[0] - from[0] - size * 0.28, dy = to[1] - from[1] + size * 0.3, w = me.getBoundingClientRect().width * 0.07;
-        const at = (ox, r) => 'translate(calc(-50% + ' + (dx + ox) + 'px), calc(-50% + ' + dy + 'px)) rotate(' + r + 'deg)';
+        closeTray(); const me = pic;
+        ['hop', 'nope', 'tickle', 'spin', 'peek', 'jump', 'snuggle', 'slideL', 'slideR'].forEach(c => me.classList.remove(c));      // measure the animal standing still
+        const from = center(S, btn), p = morsel('🪥', from); p.classList.add('brushing');
+        const a = S.getBoundingClientRect(), r = me.getBoundingClientRect(), th = teethOf(me.querySelector('img.fe'));
+        const to = th ? [r.left - a.left + r.width * th.cx, r.top - a.top + r.height * th.cy] : mouthXY(), w = th ? r.width * th.half * 0.85 : r.width * 0.07;
+        // the bristles, not the middle of the picture, go onto the teeth
+        const ib = (p.querySelector('img') || p).getBoundingClientRect(), pb = p.getBoundingClientRect();
+        const bx = ib.left - pb.left + ib.width * 0.69 - pb.width / 2, by = ib.top - pb.top + ib.height * 0.27 - pb.height / 2;
+        p.style.transformOrigin = (50 + bx / pb.width * 100) + '% ' + (50 + by / pb.height * 100) + '%';
+        const dx = to[0] - from[0] - bx, dy = to[1] - from[1] - by;
+        const at = (ox, rr) => 'translate(calc(-50% + ' + (dx + ox) + 'px), calc(-50% + ' + dy + 'px)) rotate(' + (rr * 0.5) + 'deg)';
         p.animate([{ transform: 'translate(-50%, -50%)', offset: 0 }, { transform: at(-w, -8), offset: .25 }, { transform: at(w, 8), offset: .4 }, { transform: at(-w, -8), offset: .55 }, { transform: at(w, 8), offset: .7 },
           { transform: at(-w, -8), offset: .85 }, { transform: at(0, 0), opacity: 1, offset: .94 }, { transform: at(0, 0), opacity: 0, offset: 1 }], { duration: 2300, fill: 'forwards' });
         ctx.later(() => p.remove(), 2350);
         // teeth showing when the picture has such a frame, an open mouth otherwise
         ctx.later(() => { if (pic === me) me.classList.add(me.classList.contains('hasteeth') ? 'teeth' : 'aah'); }, 480);
         tell('치카치카!'); [.55, .85, 1.15, 1.45, 1.75].forEach(t => tone(900, 0.08, 'triangle', 0.08, t));
-        ctx.later(() => { me.classList.remove('aah', 'teeth'); pet.brushed = true; if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.yay(); tell('이가 반짝반짝!'); busy = false; }, 2400 + twice());
+        ctx.later(() => { me.classList.remove('aah', 'teeth'); pet.brushed = true; if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.sparkle(); tell('이가 반짝반짝!'); busy = false; }, 2400 + twice());
       } },
       { id: 'eat', e: '🍚', n: '밥 먹기', c: '--t2', run() { busy = false; tray.hidden = !tray.hidden; if (!tray.hidden) { sfx.pop(); tell('뭘 먹을까?'); } } },
       { id: 'sleep', e: '🛏️', n: '코 자기', c: '--t4', run() {
