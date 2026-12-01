@@ -1203,7 +1203,8 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     S.append(box, dots, say, dark, bottom);
     let at = 0, pic = null, mouth = [0.5, 0.62], busy = false, zzz = null;
     const LINES = { '안녕!': 't_hello', '치카치카!': 't_brush', '이가 반짝반짝!': 't_sparkle', '아~ 해 봐요!': 't_open', '냠냠! 맛있다!': 't_yum', '쿨쿨… 잘 자요': 't_night', '잘 잤다! 좋은 아침!': 't_morning', '뭘 먹을까?': 't_pickfood', '싫어 싫어!': 't_nope', '조금만 먹을래': 't_little', '위로 휙 던져 주세요': 't_toss', '간지러워! 히히': 't_tickle', '빙글빙글!': 't_spin', '사랑해!': 't_love', '까꿍!': 'p_peekaboo', '신난다!': 't_happy' };
-    const tell = t => { say.textContent = T(t); voice(LINES[t]); };
+    let cryAfter = null, touchN = 0;      // what to do once the spoken line is over: the animal's own call
+    const tell = t => { say.textContent = T(t); const then = cryAfter; cryAfter = null; voice(LINES[t], then || undefined); };
     const move = cls => { ['slideL', 'slideR', 'hop', 'nope', 'tickle', 'spin', 'peek', 'jump'].forEach(c => pic.classList.remove(c)); void pic.offsetWidth; pic.classList.add(cls); };
     const mouthXY = () => { const a = S.getBoundingClientRect(), r = pic.getBoundingClientRect(); return [r.left - a.left + r.width * mouth[0], r.top - a.top + r.height * mouth[1]]; };
     const closeTray = () => { tray.hidden = true; };
@@ -1219,7 +1220,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
       mouth = [0.5, 0.62]; const mine = pic; mouthOf(pic).then(m => { if (pic === mine) mouth = m; });
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k === at));
       tray.textContent = ''; p.foods.forEach(([ch]) => tray.append(foodBtn(ch)));
-      say.textContent = T(p.n); if (!quiet) { sfx.pop(); voice('a_' + p.id); }
+      say.textContent = T(p.n); if (!quiet) { sfx.pop(); const n = ++touchN; voice('a_' + p.id, () => { if (pic === shown && n === touchN && !busy && !zzz) cryNow(); }); }      // its name, then its call
     }
     function wake() {
       if (!zzz) return; zzz.remove(); zzz = null; S.classList.remove('asleep'); pic.classList.remove('eyes-shut');
@@ -1247,7 +1248,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     }
     // Left alone, the animal does something sweet every few seconds and calls in its own voice. What is written on the screen stays as it is.
     let idleAt = 0;
-    function rest() { idleAt = performance.now() + 4500 + Math.random() * 3500; }
+    function rest() { idleAt = performance.now() + 3500 + Math.random() * 2500; }
     rest();
     ctx.every(() => {
       if (performance.now() < idleAt || busy || zzz || !pic || downX !== null || S.querySelector('.morsel')) return;
@@ -1256,13 +1257,16 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
       if (act === 'wag') { let n = 0; const wag = () => { me.classList.toggle('wag'); if (++n < 8) ctx.later(wag, 140); else me.classList.remove('wag'); }; wag(); }
       else if (act === 'smile') { flick('eyes-shut', 900); move('hop'); }
       else move(act);
-      if (Math.random() < 0.75) ctx.later(() => { if (pic === me && !busy && !zzz) cryNow(); }, act === 'peek' ? 800 : 150);
+      ctx.later(() => { if (pic === me && !busy && !zzz) cryNow(); }, act === 'peek' ? 800 : 150);
     }, 400);
     const hello = () => {
       rest();
       if (zzz) return wake(); if (busy) return;
       let i; do { i = Math.floor(Math.random() * REACT.length); } while (i === lastReact);
-      lastReact = i; REACT[i]();
+      // every touch ends in the animal's own call: straight after the spoken line, so the two never talk over each other
+      if (crying) { crying.stop(); crying = null; }
+      const me = pic, n = ++touchN; cryAfter = () => { if (pic === me && n === touchN && !busy && !zzz) cryNow(); };
+      lastReact = i; REACT[i](); cryAfter = null;
     };
     const turn = d => { if (busy && !zzz) return; show(at + d, d); };
     // a sideways drag turns to the next animal, a tap says hello
