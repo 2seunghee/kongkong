@@ -433,7 +433,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .g-care .act { padding: 10px 2px; font-size: 1rem; border-radius: 20px; }
 .g-care .act .em { font-size: clamp(1.8rem, 9vw, 3.2rem); }
 .act.nudge { animation: bounce .5s 3; box-shadow: 0 0 0 4px var(--fg); }
-.mud { position: absolute; height: auto; opacity: .88; translate: -50% -50%; pointer-events: none; z-index: 2; }
+.mud { position: absolute; height: auto; opacity: .8; translate: -50% -50%; pointer-events: none; z-index: 2; }
 .foam { position: absolute; height: auto; translate: -50% -50%; pointer-events: none; z-index: 3; animation: foamin .22s ease-out; transition: opacity .7s, translate .9s ease-in; }
 .foam.off { opacity: 0; translate: -50% 160%; }
 @keyframes foamin { from { scale: .2; opacity: 0; } }
@@ -1242,7 +1242,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     // a few smudges on an animal that has not been washed yet
     function muddy(node) {
       node.querySelectorAll('.mud').forEach(m => m.remove());
-      [[37, 60], [63, 67], [50, 80]].forEach(([x, y]) => { const m = bathPic('mud', 'mud'); m.style.left = (x + Math.random() * 6 - 3) + '%'; m.style.top = (y + Math.random() * 6 - 3) + '%'; m.style.width = (15 + Math.random() * 5) + '%'; m.style.rotate = (Math.random() * 360) + 'deg'; node.append(m); });
+      [[34, 66, 24], [66, 62, 22], [50, 82, 25], [36, 48, 16]].forEach(([x, y, w]) => { const m = bathPic('mud', 'mud'); m.style.left = (x + Math.random() * 6 - 3) + '%'; m.style.top = (y + Math.random() * 6 - 3) + '%'; m.style.width = (w + Math.random() * 4) + '%'; m.style.rotate = (Math.random() * 360) + 'deg'; node.append(m); });
     }
     // ---- the bath: every rub leaves foam, and when the animal is all foamy the shower rinses it clean ----
     let bath = null; const NEEDFOAM = 16;
