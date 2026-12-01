@@ -1990,12 +1990,12 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     const hush = () => { tune.forEach(clearTimeout); tune = []; if (sung) { sung.stop(); sung = null; } };
     ctx.cleanup.push(hush);
     // the app's own sound, measured on its way out, so the microphone's share of it can be told apart from breath
-    let refAn = null, refBuf = null, songAt = 0;
+    let refAn = null, refBuf = null, songAt = 0, duck = null;
     function tapSong(h) {
       try {
         const a = audio(); if (!a || !h || !h.el) return;
-        if (!refAn) { refAn = a.createAnalyser(); refAn.fftSize = 1024; refAn.smoothingTimeConstant = 0.5; refBuf = new Uint8Array(refAn.frequencyBinCount); }
-        const src = a.createMediaElementSource(h.el); src.connect(refAn); src.connect(a.destination); songAt = performance.now();
+        if (!refAn) { refAn = a.createAnalyser(); refAn.fftSize = 2048; refAn.smoothingTimeConstant = 0.5; refBuf = new Uint8Array(refAn.frequencyBinCount); duck = a.createGain(); duck.connect(refAn); duck.connect(a.destination); }
+        const src = a.createMediaElementSource(h.el); src.connect(duck); songAt = performance.now();
       } catch (e) {}
     }
     async function sing() {
@@ -2008,7 +2008,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
         notes(song.m).forEach(([fq, len]) => { tune.push(setTimeout(() => { tone(fq, Math.min(len * beat * 0.95, 1.4), 'triangle', 0.2); tone(fq * 2, 0.25, 'sine', 0.05); }, t * 1000)); t += len * beat; });
         tune.push(setTimeout(again, t * 1000));
       };
-      if (have.length) { const l = lang === 'both' ? pick(have) : have.includes(lang) ? lang : have[0]; sung = playSung(sungUrl(song.k, l), again, melody); tapSong(sung); }
+      if (have.length) { const l = lang === 'both' ? pick(have) : have.includes(lang) ? lang : have[0]; sung = playSung(sungUrl(song.k, l), again, melody); tapSong(sung); if (duck && probe !== 'blow') duck.gain.value = 1; }
       else melody();
     }
 
@@ -2050,9 +2050,10 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     less.addEventListener('pointerdown', () => setCount(count - 1)); more.addEventListener('pointerdown', () => setCount(count + 1));
 
     /* blowing: breath on the microphone is a rush of low rumble; how strong it is decides how many candles go out */
-    let stream = null, base = 0.1, effort = 0, top = 0.1, tick = 0, refHold = 0, leak = -0.2, talking = 0;
+    let stream = null, base = 0.1, effort = 0, top = 0.1, tick = 0, talking = 0;
+    let couple = 0.12, backoff = 600, pending = 0, probe = 'idle', probeAt = 0, probeLow = 0, probeRef = 0, quietAt = 0, coolTill = 0, falseN = 0;      // telling breath from the song
     ctx.cleanup.push(() => { if (stream) stream.getTracks().forEach(t => t.stop()); });
-    const NEED = 3.2;      // how much kept-up breath one candle takes (a small child's faint breath has to be enough)
+    const NEED = 5;      // how much kept-up breath one candle takes (a small child's breath still has to be enough)
     async function listen(asked) {
       if (stream) return;
       try {
@@ -2065,7 +2066,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
         a.createMediaStreamSource(stream).connect(an);
         const buf = new Uint8Array(an.frequencyBinCount), hz = a.sampleRate / an.fftSize;
         const l0 = Math.max(2, Math.round(60 / hz)), l1 = Math.round(320 / hz), m0 = Math.round(500 / hz), m1 = Math.round(3000 / hz);
-        let baseLow = 0.3, baseMid = 0.3;
+        let baseLow = 0.3, baseMid = 0.3, warm = 25, hits = [];
         hasMic = true; micBtn.hidden = true; if (!done) say.textContent = T('후~ 불어 봐!');
         ctx.every(() => {
           an.getByteFrequencyData(buf);
@@ -2075,17 +2076,32 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
           let low = 0; for (let i = l0; i <= l1; i++) low += buf[i]; low /= (l1 - l0 + 1) * 255;
           let mid = 0; for (let i = m0; i <= m1; i++) mid += buf[i]; mid /= (m1 - m0 + 1) * 255;
           // each band's usual level is followed: quickly downwards, slowly upwards
-          baseLow += (low - baseLow) * (low < baseLow ? 0.25 : 0.01); baseMid += (mid - baseMid) * (mid < baseMid ? 0.25 : 0.01);
+          if (warm > 0) { warm--; baseLow += (low - baseLow) * 0.3; baseMid += (mid - baseMid) * 0.3; }
+          else { baseLow += (low - baseLow) * (low < baseLow ? 0.25 : 0.01); baseMid += (mid - baseMid) * (mid < baseMid ? 0.25 : 0.01); }
           const upLow = Math.max(0, low - baseLow), upMid = Math.max(0, mid - baseMid);
           // the app's own spoken lines: while one is playing, and for a moment after, nothing is counted
           if (loudness() > 0.006) talking = 10; else if (talking > 0) talking--;
-          const over = Math.max(0, upLow - upMid * 0.7 - 0.03);      // about 2 dB of low rumble beyond what the voice band explains
-          // strength is measured against the strongest breath heard lately; a rise of about 10 dB always counts as full strength
+          // the song as it leaves for the speaker, in the same bands
+          let rLow = 0, rMid = 0;
+          if (refAn && sung) { refAn.getByteFrequencyData(refBuf); for (let i = l0; i <= l1; i++) rLow += refBuf[i]; rLow /= (l1 - l0 + 1) * 255; for (let i = m0; i <= m1; i++) rMid += refBuf[i]; rMid /= (m1 - m0 + 1) * 255; }
+          const now0 = performance.now(), songOn = rLow + rMid > 0.03; couple = Math.max(0.12, couple * 0.9995); if (probe === 'idle' && now0 - coolTill > 10000) backoff = 600;
+          // the part of the low rumble the song explains (couple = how much of the song's low end reaches the microphone, learnt from false alarms)
+          const over = Math.max(0, upLow - couple * rLow - upMid * 0.7 - 0.03);
           top = Math.max(top * 0.998, over);
-          const v = talking ? 0 : Math.min(1, over / Math.min(0.14, Math.max(0.04, top * 0.45)));      // strength of the breath, 0..1
+          const raw = talking || warm > 0 ? 0 : Math.min(1, over / Math.min(0.16, Math.max(0.06, top * 0.5)));      // strength of what sounds like breath, 0..1
+          // while the song plays, breath has to prove itself: the song is turned down and the microphone listens again
+          const now = performance.now(), setDuck = g => { if (duck) duck.gain.setTargetAtTime(g, audio().currentTime, 0.03); };
+          if (probe === 'idle' && raw > 0.08 && songOn && now > coolTill) { hits = []; pending = 0; probe = 'test'; probeAt = now; probeLow = upLow; probeRef = rLow; setDuck(0.1); }
+          if (probe === 'test') { hits.push(raw > 0.08); if (hits.length > 4) hits.shift(); if (raw > 0.08) pending += 0.4 + raw * 1.2; }
+          if (probe === 'test' && now - probeAt > 520) {
+            if (hits.filter(Boolean).length >= 3) { probe = 'blow'; quietAt = now; backoff = 600; effort += pending; pending = 0; }
+            else { pending = 0; probe = 'idle'; setDuck(1); coolTill = now + backoff; backoff = Math.min(5000, backoff * 2); if (probeRef > 0.02) couple = Math.min(0.3, Math.max(couple, probeLow / probeRef)); falseN++; }      // it was the song
+          }
+          else if (probe === 'blow') { if (raw > 0.05) quietAt = now; else if (now - quietAt > 700) { probe = 'idle'; setDuck(1); } }
+          const v = probe === 'test' ? 0 : raw;
           // Every breath first makes the flames shake and shrink. They go out one at a time as the breath is kept up:
-          // a hard breath takes about a third of a second per candle, a gentle one a second, a faint one only shakes them.
-          effort = v > 0.08 ? effort + 0.4 + v * 1.2 : Math.max(0, effort - 0.15);
+          // a hard breath takes about half a second per candle, a gentle one over a second, a faint one only shakes them.
+          effort = v > 0.08 ? effort + 0.4 + v * 1.2 : Math.max(0, effort - 0.2);
           if (effort >= NEED) { const l = lit(); if (l.length) { puff([pick(l)]); check(); } effort -= NEED; }
           const strain = Math.min(1, effort / NEED);
           if (cake) {
@@ -2100,7 +2116,8 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
             diag.textContent = 'low ' + low.toFixed(2) + ' base ' + baseLow.toFixed(2) + ' rise ' + upLow.toFixed(2) + ' (5s max ' + mx(1) + ')'
               + '\n' + 'mid ' + mid.toFixed(2) + ' base ' + baseMid.toFixed(2) + ' rise ' + upMid.toFixed(2) + ' (max ' + mx(2) + ')'
               + '\n' + 'over ' + over.toFixed(2) + ' (max ' + mx(3) + ')  top ' + top.toFixed(2)
-              + '\n' + 'strength ' + v.toFixed(2) + ' (max ' + mx(4) + ')  effort ' + effort.toFixed(1) + '/' + NEED + (talking ? '  TALK' : '');
+              + '\n' + 'strength ' + v.toFixed(2) + ' (max ' + mx(4) + ')  effort ' + effort.toFixed(1) + '/' + NEED + (talking ? '  TALK' : '')
+              + '\n' + 'song low ' + rLow.toFixed(2) + ' mid ' + rMid.toFixed(2) + '  couple ' + couple.toFixed(2) + '  ' + probe + '  false ' + falseN;
           }
         }, 50);
       } catch (e) {
