@@ -1217,7 +1217,8 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
       wrap.textContent = ''; pic = picEl(p.src); wrap.append(pic); pic.classList.add(dir < 0 ? 'slideL' : 'slideR');
       const base = p.src.replace('.png', ''), teeth = new Image(); teeth.className = 'fr fe'; teeth.alt = ''; teeth.draggable = false;
       const shown = pic; teeth.onload = () => { shown.querySelector('.fbody').append(teeth); shown.classList.add('hasteeth'); }; teeth.src = U(base + '_e.png');
-      mouth = [0.5, 0.62]; const mine = pic; mouthOf(pic).then(m => { if (pic === mine) mouth = m; });
+      mouth = [0.5, 0.62]; const mine = pic;
+      mouthOf(pic).then(m => { if (pic !== mine) return; mouth = m; mine.style.translate = (Math.max(-0.12, Math.min(0.12, 0.5 - m[0])) * 100).toFixed(1) + '%'; });      // the face goes to the middle of the screen
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k === at));
       tray.textContent = ''; p.foods.forEach(([ch]) => tray.append(foodBtn(ch)));
       say.textContent = T(p.n); if (!quiet) { sfx.pop(); const n = ++touchN; voice('a_' + p.id, () => { if (pic === shown && n === touchN && !busy && !zzz) cryNow(); }); }      // its name, then its call
