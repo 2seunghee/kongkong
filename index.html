@@ -469,8 +469,8 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .dlamp .l1 { top: 24.1%; } .dlamp .l2 { top: 45.4%; } .dlamp .l3 { top: 66.4%; }
 .dlamp.red .l1 { background: none; box-shadow: 0 0 10px 4px rgba(255, 70, 60, .9); }
 .dlamp.green .l3 { background: none; box-shadow: 0 0 10px 4px rgba(70, 230, 110, .9); }
-.dhill { position: absolute; top: var(--hz); height: auto; translate: -50% -86%; pointer-events: none; opacity: .9; }
-.dhill.a { left: 24%; width: 13%; } .dhill.b { left: 79%; width: 9%; }
+.dhill { position: absolute; top: var(--hz); height: auto; translate: -50% -80%; pointer-events: none; opacity: .7; filter: saturate(.75); }
+.dhill.a { left: 27%; width: 24%; } .dhill.b { left: 76%; width: 18%; } .dhill.c { left: 60%; width: 12%; opacity: .55; }
 .drive .dname { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 62%; padding: 3px 16px 4px; border-radius: 999px; background: rgba(255, 255, 255, .93); color: #3b2a1e; border: 2.5px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); text-shadow: none; }
 .drive .dsay { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 80%; top: 6.5%; padding: 8px 18px 9px; border-radius: 24px; background: rgba(255, 255, 255, .95); color: #3b2a1e; border: 3px solid #4a3728; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); text-shadow: none; z-index: 6; }
 .drive .dsay:empty { display: none; }
@@ -2448,7 +2448,7 @@ span.dsickmark { width: auto !important; }
       const frameName = v.id in FRAME ? FRAME[v.id] : 'car', groundName = v.id === 'tractor' ? 'dirt' : GROUND[kind];
       D.classList.add(frameName ? 'framed' : 'open'); if (frameName) D.classList.add('f-' + frameName);
       if (kind !== 'space') move.append(dimg('d_sun', 'dsun'));
-      if (kind === 'road' || kind === 'rail') move.append(dimg('d_mountain', 'dhill a'), dimg('d_mountain', 'dhill b'));
+      if (kind === 'road' || kind === 'rail') ground.before(dimg('d_mountain', 'dhill a'), dimg('d_mountain', 'dhill b'), dimg('d_mountain', 'dhill c'));      // before the ground, so the ground lies in front of their foot
       const back = el('span', 'shoutback dback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('그림 고르기'));
       const port = el('div', 'dport'); port.append(world); D.append(port);
       if (['ambulance', 'police', 'fire'].includes(v.id)) { const both = v.id === 'police'; D.append(el('div', both ? 'dlights' : 'dlights red'), dimg('d_siren_red', 'dsiren r'), dimg(both ? 'd_siren_blue' : 'd_siren_red', 'dsiren b')); }
