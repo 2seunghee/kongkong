@@ -405,6 +405,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .pet .pic { height: min(100%, 78vw); aspect-ratio: 1 / 1; width: auto; max-width: 100%; }
 .pet .pic.slideR { animation: petInR .35s ease-out; }
 .pet .pic.slideL { animation: petInL .35s ease-out; }
+.pet .pic.still, .pet .pic.still .fbody { animation: none !important; }
 .pet .pic.hop { animation: bounce .45s; }
 .pet .pic.snuggle { animation: snuggle 1.1s ease-in-out; }
 @keyframes snuggle { 0%, 100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-6deg) scale(1.03, .97); } 65% { transform: rotate(4deg) scale(.98, 1.02); } }
@@ -1502,7 +1503,8 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
       } },
       { id: 'brush', e: '🪥', n: '양치', c: '--t3', run(btn, pet) {
         closeTray(); const me = pic;
-        ['hop', 'nope', 'tickle', 'spin', 'peek', 'jump', 'snuggle', 'slideL', 'slideR'].forEach(c => me.classList.remove(c));      // measure the animal standing still
+        ['hop', 'nope', 'tickle', 'spin', 'peek', 'jump', 'snuggle', 'slideL', 'slideR', 'idle-hop', 'idle-tilt'].forEach(c => me.classList.remove(c)); me.classList.add('still');      // the animal holds still for the brush
+        tell('치카치카!');      // the words first: a line more or less of text moves the animal, and the brush is placed after that
         const from = center(S, btn), p = morsel('🪥', from); p.classList.add('brushing');
         const a = S.getBoundingClientRect(), r = me.getBoundingClientRect(), th = teethOf(me.querySelector('img.fe'));
         const to = th ? [r.left - a.left + r.width * th.cx, r.top - a.top + r.height * th.cy] : mouthXY(), w = th ? r.width * th.half * 0.85 : r.width * 0.07;
@@ -1517,8 +1519,8 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
         ctx.later(() => p.remove(), 2350);
         // teeth showing when the picture has such a frame, an open mouth otherwise
         ctx.later(() => { if (pic === me) me.classList.add(me.classList.contains('hasteeth') ? 'teeth' : 'aah'); }, 480);
-        tell('치카치카!'); [.55, .85, 1.15, 1.45, 1.75].forEach(t => tone(900, 0.08, 'triangle', 0.08, t));
-        ctx.later(() => { me.classList.remove('aah', 'teeth'); pet.brushed = true; if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.sparkle(); tell('이가 반짝반짝!'); busy = false; }, 2400 + twice());
+        [.55, .85, 1.15, 1.45, 1.75].forEach(t => tone(900, 0.08, 'triangle', 0.08, t));
+        ctx.later(() => { me.classList.remove('aah', 'teeth', 'still'); pet.brushed = true; if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.sparkle(); tell('이가 반짝반짝!'); busy = false; }, 2400 + twice());
       } },
       { id: 'eat', e: '🍚', n: '밥 먹기', c: '--t2', run() { busy = false; tray.hidden = !tray.hidden; if (!tray.hidden) { sfx.pop(); tell('뭘 먹을까?'); } } },
       { id: 'sleep', e: '🛏️', n: '코 자기', c: '--t4', run() {
@@ -1773,8 +1775,9 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     const snow = el('div', 'snow');
     for (let i = 0; i < 14; i++) { const f = el('span', '', '❄'); f.style.left = (i * 7.3 + Math.random() * 4) + '%'; f.style.animationDuration = (5 + Math.random() * 5) + 's'; f.style.animationDelay = (-Math.random() * 8) + 's'; f.style.fontSize = (0.9 + Math.random() * 1.1) + 'rem'; snow.append(f); }
     S.append(snow);
-    let shout = null, mine = [], sung = null;
-    const close = () => { mine.forEach(clearTimeout); mine = []; if (sung) { sung.stop(); sung = null; } if (shout) { shout.remove(); shout = null; } };
+    let shout = null, mine = [], sung = null, run = 0;
+    const away = () => { if (shout) { shout.remove(); shout = null; } };      // the big picture goes; what is playing carries on
+    const close = () => { run++; mine.forEach(clearTimeout); mine = []; if (sung) { sung.stop(); sung = null; } away(); };
     ctx.cleanup.push(close);
     // which language versions of each carol have a recording
     SONGS.forEach(c => { c.have = []; c.langs.forEach(l => hasSung(c.k, l).then(ok => { if (ok && !c.have.includes(l)) c.have.push(l); })); });
@@ -1787,14 +1790,15 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
       b.append(im, el('span', 'nm', x.n));
       b.addEventListener('pointerdown', () => {
         if (shout) return;
+        close(); const my = run;      // a new picture: the carol before it stops, this one's begins
         const big = picEl(art()); big.classList.add('move' + (1 + Math.floor(Math.random() * 7))); perform(big, true);
         const pool = x.carol.map(k => CAROLS[k]), recorded = pool.filter(c => (c.have || []).length);
         const carol = pick(recorded.length ? recorded : pool.filter(c => c.m)), sungIn = carolLang(carol), url = sungIn && sungUrl(carol.k, sungIn);      // recordings first, a plain melody only when a picture has none
         shout = el('button', 'shout tapclose in' + (1 + Math.floor(Math.random() * 5))); shout.type = 'button';
         shout.append(big, el('span', 'snd', x.n), el('span', 'nm', '🎵 ' + (sungIn ? carol[sungIn] : T(carol.n))));
-        shout.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.boop(); close(); });
+        shout.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.boop(); away(); });
         S.append(shout);
-        voice('x_' + x.id, () => { if (shout) xfx[x.fx](); });
+        voice('x_' + x.id, () => { if (run === my) xfx[x.fx](); });
         const sparkle = () => {
             if (shout) { const r = S.getBoundingClientRect(), bit = el('span', 'bit', pick(['❄', '⭐', '🎵', '✨'])); bit.style.left = (r.width * (0.2 + Math.random() * 0.6)) + 'px'; bit.style.top = (r.height * 0.3) + 'px'; bit.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); bit.style.setProperty('--dy', '-120px'); bit.style.setProperty('--r', '30deg'); S.append(bit); setTimeout(() => bit.remove(), 950); }
         };
@@ -1815,7 +1819,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
         const start = 2.6 + twice() / 1000;
         if (url) {
           mine.push(setTimeout(() => {
-            if (!shout) return;
+            if (run !== my) return;
             sung = playSung(url, () => mine.push(setTimeout(finish, 500)), () => melody(0.2));
             mine.push(setInterval(() => { if (shout) { pulse(big, 380); sparkle(); } }, 560));
           }, start * 1000));
@@ -1850,7 +1854,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
       const pot = img('assets/c_m_basket.png', '');
       tree.append(img('assets/c_m_tree.png', 'treepic')); basket.append(pot, count);
       F.append(tree, basket); box.append(F);
-      const SPOTS = [[26, 30], [52, 20], [76, 32], [37, 54], [66, 55]]; let left = SPOTS.length;
+      const SPOTS = shuffle([[26, 30], [52, 20], [76, 32], [37, 54], [66, 55]]).slice(0, 1 + Math.floor(Math.random() * 5)); let left = SPOTS.length;      // one to five fruits
       SPOTS.forEach(([x, y], i) => {
         const b = el('button', 'tfruit'); b.type = 'button'; b.setAttribute('aria-label', T('귤'));
         b.style.left = (x + Math.random() * 6 - 3) + '%'; b.style.top = (y + Math.random() * 6 - 3) + '%'; b.style.animationDelay = (-i * 0.37) + 's';
