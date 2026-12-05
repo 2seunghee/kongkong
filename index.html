@@ -826,7 +826,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["탈것: 뒤로 가면 안내 목소리와 엔진 소리가 바로 멈춰요","감귤농장: 귤을 다 먹을 때까지 기다렸다가 새 귤이 저절로 나와요","생일 축하: 축하 장면이 끝난 뒤에 새 케이크가 나와요","배: 등대, 항구, 바닷가에 도착했을 때 안내 목소리가 나와요","탈것: 집과 나무가 지평선 너머에서 지붕부터 올라와요"],"en":["Vehicles: going back stops the voice and the engine noise at once","Tangerine farm: the tangerine is eaten to the end, then a new one comes by itself","Birthday: the new cake comes after the cheer is over","Boat: the voice announces the lighthouse, the harbor and the beach","Vehicles: houses and trees rise over the horizon, roof first"]};
+  const NEWS = {"ko":["택시: 경적이 계속 울리지 않고 가끔만 울려요","탈것: 뒤로 가면 안내 목소리와 엔진 소리가 바로 멈춰요","감귤농장: 귤을 다 먹을 때까지 기다렸다가 새 귤이 저절로 나와요","생일 축하: 축하 장면이 끝난 뒤에 새 케이크가 나와요"],"en":["Taxi: the horn sounds only now and then, not all the time","Vehicles: going back stops the voice and the engine at once","Tangerine farm: a new tangerine comes by itself once this one is eaten","Birthday: the new cake comes after the cheering is over"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2698,7 +2698,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       let loop = null, loopG = null, hornBuf = null, hornTill = 0;
       const mt = [];
       const loud = (to, secs) => { if (!loopG) return; const a = audio(), t = a.currentTime; loopG.gain.cancelScheduledValues(t); loopG.gain.setValueAtTime(loopG.gain.value, t); loopG.gain.linearRampToValueAtTime(to, t + secs); };
-      const SOMETIMES = ['car', 'bicycle'].includes(v.id);      // a horn or a bell: only now and then
+      const SOMETIMES = ['car', 'taxi', 'bicycle'].includes(v.id);      // a horn or a bell: only now and then
       const me = ride = { stop() { alive = false; clearInterval(sp); mt.forEach(clearTimeout); try { if (loop) loop.stop(); } catch (e) {} if (speaking) { speaking.stop(); speaking = null; } quietLong(); D.remove(); } };
       loadClip('assets/v_' + v.id + '.mp3').then(buf => {
         if (ride !== me) return; if (kind === 'sea') { hornBuf = buf; return; }      // a ship is quiet until its horn is sounded
