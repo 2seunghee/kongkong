@@ -488,6 +488,9 @@ span.dsickmark { width: auto !important; }
 .ddest.glued .danimal { font-size: 28px; }
 .dpass .danimal, .danimal.dfly { width: min(15vw, 8vh); font-size: min(15vw, 8vh); }
 .ddest.glued .danimal.dwell { width: 50%; }
+.drive .dname { animation: dwordsout .6s ease-in 2.8s forwards; }
+.drive .dsay.bounce { animation: bounce .35s, dwordsout .5s ease-in var(--hold, 2.1s) forwards; }
+@keyframes dwordsout { to { opacity: 0; visibility: hidden; } }
 /* 12 tangerine farm */
 .mbox { position: relative; }
 .farm { position: absolute; inset: 0; }
@@ -2520,7 +2523,7 @@ span.dsickmark { width: auto !important; }
         // crossroads with a light: only for the ordinary road vehicles (the ones with sirens do not wait)
         const lights = kind === 'road' && v.id !== 'tractor' && !MISSION[v.id]; let cross = null, nextCross = 5 + Math.random() * 3;
         const capL = el('div', 'dsay', ''); if (lights) D.append(capL);
-        const sayL = t => { capL.textContent = T(t); capL.classList.remove('bounce'); void capL.offsetWidth; capL.classList.add('bounce'); voice(LLINES[t]); };
+        const sayL = t => { capL.textContent = T(t); capL.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); capL.classList.remove('bounce'); void capL.offsetWidth; capL.classList.add('bounce'); voice(LLINES[t]); };
         const wait = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
         const step = now => {
           if (!alive) return; requestAnimationFrame(step);
@@ -2586,7 +2589,7 @@ span.dsickmark { width: auto !important; }
       const steps = MISSION[v.id]; if (!steps || !G) return;
       const after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
       const cap = el('div', 'dsay', ''); D.append(cap);
-      const tellD = t => { cap.textContent = T(t); cap.classList.remove('bounce'); void cap.offsetWidth; cap.classList.add('bounce'); voice(MLINES[t]); };
+      const tellD = t => { cap.textContent = T(t); cap.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); cap.classList.remove('bounce'); void cap.offsetWidth; cap.classList.add('bounce'); voice(MLINES[t]); };
       const pass = el('div', 'dpass', ''); D.append(pass);      // who is riding along
       // the poorly friend: one of the animals, eyes shut, a plaster on the head and a thermometer in the mouth; well again without them
       const PATIENTS = ANIMALS.filter(a => ['dog', 'cat', 'panda', 'bear', 'rabbit', 'sheep', 'goat', 'pig', 'chick', 'duck', 'elephant', 'lion', 'horse', 'donkey', 'frog', 'polarbear'].includes(a.id) && ASSETS.includes('assets/c_' + a.id + '_1.png'));
