@@ -466,6 +466,11 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .drive .dname { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 62%; padding: 3px 16px 4px; border-radius: 999px; background: rgba(255, 255, 255, .93); color: #3b2a1e; border: 2.5px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); text-shadow: none; }
 .drive .dsay { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 80%; top: 6.5%; padding: 8px 18px 9px; border-radius: 24px; background: rgba(255, 255, 255, .95); color: #3b2a1e; border: 3px solid #4a3728; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); text-shadow: none; z-index: 6; }
 .drive .dsay:empty { display: none; }
+.ddest.glued { left: 0; animation: none; }
+.ddest.glued .dpic, .ddest.glued img.dpic { width: 100%; height: auto; font-size: inherit; }
+.ddest.glued img.dextra { width: 62%; }
+.ddest.glued .dlabel { font-size: 7px; line-height: 1.2; border-width: 1px; padding: 1px 5px; margin-top: -1px; }
+.ddest.glued .dwell { left: -30%; width: 50%; }
 /* 12 tangerine farm */
 .mbox { position: relative; }
 .farm { position: absolute; inset: 0; }
@@ -2438,7 +2443,7 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
       const sp = onGround ? 0 : setInterval(spawn, kind === 'space' ? 260 : 750); if (!onGround) spawn();
       // On the ground they stand still on it: each has its place beside the way (x, as a share of the strip's width) and its distance (y), and is
       // drawn where the ground itself is drawn at that distance. So nothing slides sideways: it only comes nearer.
-      let alive = true;
+      let alive = true, G = null;
       if (onGround) {
         const SIN = Math.sin(84 * Math.PI / 180), COS = Math.cos(84 * Math.PI / 180);
         // [picture, place across, width] in the order they stand along the way
@@ -2463,6 +2468,8 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
           it.e.style.transform = 'translate(' + (geo.cx + it.x * geo.W * sc) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + sc + ')';
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
+        let keepClear = 0;
+        G = { put, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
         // the way is already lined when the ride begins
         for (let y = geo.far - geo.gap; y > 0; y -= geo.gap) { const r = ROWS[k++ % ROWS.length]; put(r[0], r[1], r[2], y); }
         // crossroads with a light: only for the ordinary road vehicles (the ones with sirens do not wait)
@@ -2476,7 +2483,8 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
           if (!D.classList.contains('stopped')) {
             const d = geo.v * dt; driven += dt; sinceRow += d;
             for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.y += d; if (it.y - (it.len || 0) > geo.far * 1.02 || at(it.y - (it.len || 0))[1] > geo.view * 4) { it.e.remove(); items.splice(i, 1); if (cross && (it === cross.band)) cross = null; } }
-            if (sinceRow >= geo.gap) { sinceRow -= geo.gap; if (!(cross && cross.band.y < geo.gap * 1.5)) { const r = ROWS[k++ % ROWS.length]; put(r[0], r[1], r[2], 0); } }
+            items.forEach(it => { if (it.arrive && it.y >= geo.stopY * (it.k || 1)) { const fn = it.arrive; it.arrive = null; fn(); } });      // the place the vehicle was driving to
+            if (sinceRow >= geo.gap) { sinceRow -= geo.gap; if (!(cross && cross.band.y < geo.gap * 1.5)) { const r = ROWS[k++ % ROWS.length]; if (keepClear > 0 && r[1] > 0) keepClear--; else put(r[0], r[1], r[2], 0); } }
             if (lights && !cross && driven > nextCross) {
               // the crossing road, flat on the ground, and the light at its near right corner
               const band = put(el('div', 'dcross'), 0, 0, 0); band.len = geo.W * 0.34;
@@ -2529,7 +2537,7 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
       D.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) lean(e); });
       back.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.boop(); close(); cards.forEach(c => { if (c === card || ++c._skip >= 3) fill(c); }); });
       // ---- work to do ----
-      const steps = MISSION[v.id]; if (!steps) return;
+      const steps = MISSION[v.id]; if (!steps || !G) return;
       const after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
       const cap = el('div', 'dsay', ''); D.append(cap);
       const tellD = t => { cap.textContent = T(t); cap.classList.remove('bounce'); void cap.offsetWidth; cap.classList.add('bounce'); voice(MLINES[t]); };
@@ -2541,11 +2549,11 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
         const r = S.getBoundingClientRect(), dest = el('div', 'ddest'), pic = thing(st.pic); dest.append(pic);
         let extra = null; if (st.extra) { extra = thing(st.extra); extra.classList.add('dextra'); dest.append(extra); }
         if (st.label) dest.append(el('span', 'dlabel', st.label));
-        dest.style.setProperty('--dx', (r.width * 0.2) + 'px'); dest.style.setProperty('--dy', (r.height * 0.13) + 'px'); objs.append(dest);
-        after(3200, () => {      // there: everything stands still
+        dest.classList.add('glued'); const small = !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
+        G.clear(); const spot = G.put(dest, small ? 0.21 : 0.33, small ? 0.2 : 0.36, 0); spot.k = small ? 0.9 : 0.74; spot.arrive = () => {      // there: everything stands still
           D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); tellD(st.line);
           const mid = () => { const a = D.getBoundingClientRect(), b = dest.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, a]; };
-          const intoCar = (node, then) => { node.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(-' + (r.width * 0.2) + 'px, ' + (r.height * 0.32) + 'px) scale(.3)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); after(900, then); };
+          const intoCar = (node, then) => { node.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(-120%, 60%) scale(.3)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); after(900, then); };
           const outOfCar = then => { const [x, y, a] = mid(), p = pass.getBoundingClientRect(), fly = thing(pass._ch); fly.classList.add('dfly'); fly.style.left = (p.left - a.left + p.width / 2) + 'px'; fly.style.top = (p.top - a.top + p.height / 2) + 'px'; D.append(fly); pass.textContent = ''; pass._ch = null;
             fly.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, { transform: 'translate(calc(-50% + ' + (x - (p.left - a.left + p.width / 2)) + 'px), calc(-50% + ' + (y - (p.top - a.top + p.height / 2)) + 'px)) scale(.5)', opacity: 0 }], { duration: 1000, easing: 'ease-in-out', fill: 'forwards' }); after(1000, () => { fly.remove(); then(); }); };
           const cheer = chars => { const [x, y] = mid(); burst(D, x, y, chars); sfx.yay(); };
@@ -2565,12 +2573,8 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
             after(2600, () => intoCar(pic, () => { pass._ch = st.pic; pass.append(thing(st.pic)); })); stay = 4400;
           }
           if (st.drop && pass._ch) after(900, () => outOfCar(() => { if (st.well) { const ok = dimg(st.well, 'dwell'); dest.append(ok); } cheer(st.drop); }));
-          after(stay, () => {      // and off again
-            D.classList.remove('stopped'); cap.textContent = '';
-            dest.animate([{ transform: 'translate(calc(-50% + var(--dx)), calc(-100% + var(--dy))) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + var(--dx) * 4.5), calc(-100% + var(--dy) * 2.2)) scale(2.6)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
-            after(900, () => dest.remove()); go(4200);
-          });
-        });
+          after(stay, () => { D.classList.remove('stopped'); cap.textContent = ''; go(4200); });      // and off again: it is left behind beside the road
+        };
       });
       go(3000);
     }
