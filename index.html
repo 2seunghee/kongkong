@@ -826,7 +826,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["탈것: 차를 돌릴 때 창밖으로 풍경이 지나가요","탈것: 집과 건물이 길과 똑같은 빠르기로 커져요","배: 친구를 섬, 등대, 항구, 바닷가에 내려 줘요","배: 뱃고동은 화면을 누를 때만 울려요","태운 친구들 얼굴이 나란히 보이고 옆에 모두 몇 명인지 나와요"],"en":["Vehicles: scenery passes the window while the car turns round","Vehicles: houses and buildings grow exactly as the road does","Boat: friends get off at the island, the lighthouse, the harbor or the beach","Boat: the horn sounds only when you press the screen","The friends you carried show side by side, with the total next to them"]};
+  const NEWS = {"ko":["사거리: 가로질러 가는 차가 앞을 보고 달려요","탈것: 차를 돌릴 때 창밖으로 풍경이 지나가요","탈것: 집과 건물이 길과 똑같은 빠르기로 커져요","배: 친구를 섬, 등대, 항구, 바닷가에 내려 줘요","배: 뱃고동은 화면을 누를 때만 울려요"],"en":["Crossroads: the car driving across faces the way it goes","Vehicles: scenery passes the window while the car turns round","Vehicles: houses and buildings grow exactly as the road does","Boat: friends get off at the island, the lighthouse, the harbor or the beach","Boat: the horn sounds only when you press the screen"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2672,7 +2672,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
               wait(900, () => {      // someone else has the green light and drives across
                 const other = dimg('v_' + pick(['car', 'taxi', 'bus', 'truck'].filter(x => x !== v.id)), 'dcrosser'), a = at(c.band.y), b = at(c.band.y + c.band.len);
                 other.style.top = ((a[1] + b[1]) / 2) + 'px'; other.style.width = Math.min(geo.W * 0.3 * (a[0] + b[0]) / 2, D.offsetHeight * 0.34) + 'px'; objs.append(other);
-                const far0 = objs.offsetWidth; other.animate([{ transform: 'translate(' + (geo.mid - far0 * 0.5) + 'px, -78%)' }, { transform: 'translate(' + (geo.mid + far0 * 0.5) + 'px, -78%)' }], { duration: 2000, easing: 'linear', fill: 'forwards' });
+                const far0 = objs.offsetWidth, toRight = Math.random() < 0.5, x1 = geo.mid - far0 * 0.5 - other.offsetWidth, x2 = geo.mid + far0 * 0.5, turn = toRight ? ' scaleX(-1)' : '';
+                other.animate([{ transform: 'translate(' + (toRight ? x1 : x2) + 'px, -78%)' + turn }, { transform: 'translate(' + (toRight ? x2 : x1) + 'px, -78%)' + turn }], { duration: 2000, easing: 'linear', fill: 'forwards' });
                 setTimeout(() => other.remove(), 2050);
               });
               wait(3300, () => { c.lamp.e.classList.remove('red'); c.lamp.e.classList.add('green'); c.state = 'green'; tone(880, 0.12, 'sine', 0.14); tone(1320, 0.18, 'sine', 0.12, 0.12); sayL('초록불! 출발!'); });
