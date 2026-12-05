@@ -71,6 +71,7 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
 #menu { overflow-y: auto; }
 .move { display: flex; flex-direction: column; gap: 4px; background: var(--fg); color: var(--bg); border-radius: 18px; padding: 12px 16px; text-decoration: none; font-size: .92rem; line-height: 1.4; }
 .move b { font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
+#update-news { display: flex; flex-direction: column; gap: 1px; font-size: .88rem; line-height: 1.35; opacity: .92; }
 button.move { width: 100%; text-align: left; cursor: pointer; background: var(--t5); color: var(--on-tile); }
 .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .guide { width: 68px; height: 68px; flex: none; padding: 0; background: none; border: 0; }
@@ -717,7 +718,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 <body>
 <main id="menu" class="screen">
   <a class="move" id="move-banner" href="https://2seunghee.github.io/kongkong/" target="_blank" rel="noopener"><span data-t="📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.">📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.</span><b data-t="여기를 눌러 새 주소로 가기 →">여기를 눌러 새 주소로 가기 →</b></a>
-  <button type="button" class="move" id="update-banner" hidden><b data-t="🎁 새 버전이 준비됐어요. 눌러서 적용하기">🎁 새 버전이 준비됐어요. 눌러서 적용하기</b></button>
+  <button type="button" class="move" id="update-banner" hidden><b data-t="🎁 새 버전이 준비됐어요. 눌러서 적용하기">🎁 새 버전이 준비됐어요. 눌러서 적용하기</b><span id="update-news" hidden></span></button>
   <div class="brand">
     <button type="button" class="guide" id="guide-home" aria-label="안내 친구"></button>
     <h1 data-t="콩콩 놀이터">콩콩 놀이터</h1>
@@ -790,6 +791,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     // does not say so, which would turn a deliberately light page dark again when the phone is in dark mode.
   };
   applyTheme();
+  // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
+  const NEWS = {"ko":["로켓은 우주에 가면 조용해져요","자동차 빵빵, 자전거 따르릉은 가끔만 나요","운전석 아래로 길이 비쳐 보이지 않아요","배가 부두에서 친구를 태워 섬에 가요","버스·택시·기차도 친구를 태우고 내려 줘요"],"en":["The rocket goes quiet once it is in space","The car horn and the bicycle bell sound only now and then","The road no longer shows through under the dashboard","The boat takes a friend from the pier to the island","The bus, the taxi and the train carry friends too"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -3045,7 +3048,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     if (!('serviceWorker' in navigator)) return set("이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.");
     const sw = navigator.serviceWorker, hadOne = !!sw.controller;
     const READY = "✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.", UPDATING = "⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.", SAVING = "⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.", FAILED = "내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.";
-    const offer = () => { if (hadOne) banner.hidden = false; set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요."); };
+    const news = $('#update-news');
+    const tellNews = () => fetch('whatsnew.json?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(n => {
+      const lines = n && (lang === 'en' ? n.en : n.ko); if (!Array.isArray(lines) || !lines.length) return;
+      news.textContent = ''; lines.slice(0, 6).forEach(t => { const d = document.createElement('span'); d.textContent = '· ' + String(t).slice(0, 80); news.append(d); }); news.hidden = false;
+    }).catch(() => {});
+    const offer = () => { if (hadOne) { banner.hidden = false; tellNews(); } set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요."); };
     sw.addEventListener('controllerchange', offer);
     // the worker reports how far the download is, so a long first download does not look stuck
     sw.addEventListener('message', e => {
