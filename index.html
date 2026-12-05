@@ -2672,7 +2672,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
               wait(900, () => {      // someone else has the green light and drives across
                 const other = dimg('v_' + pick(['car', 'taxi', 'bus', 'truck'].filter(x => x !== v.id)), 'dcrosser'), a = at(c.band.y), b = at(c.band.y + c.band.len);
                 other.style.top = ((a[1] + b[1]) / 2) + 'px'; other.style.width = Math.min(geo.W * 0.3 * (a[0] + b[0]) / 2, D.offsetHeight * 0.34) + 'px'; objs.append(other);
-                const far0 = objs.offsetWidth, toRight = Math.random() < 0.5, x1 = geo.mid - far0 * 0.5 - other.offsetWidth, x2 = geo.mid + far0 * 0.5, turn = toRight ? ' scaleX(-1)' : '';
+                const far0 = objs.offsetWidth, toRight = false, x1 = geo.mid - far0 * 0.5 - other.offsetWidth, x2 = geo.mid + far0 * 0.5, turn = toRight ? ' scaleX(-1)' : '';
                 other.animate([{ transform: 'translate(' + (toRight ? x1 : x2) + 'px, -78%)' + turn }, { transform: 'translate(' + (toRight ? x2 : x1) + 'px, -78%)' + turn }], { duration: 2000, easing: 'linear', fill: 'forwards' });
                 setTimeout(() => other.remove(), 2050);
               });
