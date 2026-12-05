@@ -370,6 +370,8 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .droof { position: absolute; left: -4%; right: -4%; top: -3%; height: 8%; background: #2f333d; border-radius: 0 0 50% 50% / 0 0 100% 100%; z-index: 3; }
 .h-bars .droof { display: none; }
 .dlights { position: absolute; left: 0; right: 0; top: 0; height: 100%; z-index: 2; pointer-events: none; animation: dlights .7s steps(1) infinite; }
+@keyframes dlightsred { 0% { background: linear-gradient(90deg, rgba(229, 72, 77, .28), transparent 45%); } 50% { background: linear-gradient(270deg, rgba(229, 72, 77, .28), transparent 45%); } }
+.dlights.red { animation-name: dlightsred; }
 @keyframes dlights { 0% { background: linear-gradient(90deg, rgba(229, 72, 77, .28), transparent 45%); } 50% { background: linear-gradient(270deg, rgba(62, 99, 221, .28), transparent 45%); } }
 .ddash { position: absolute; left: -6%; right: -6%; bottom: -2%; height: 36%; background: linear-gradient(#4a4f5c, #2f333d); border-top: 5px solid #23262d; border-radius: 50% 50% 0 0 / 30% 30% 0 0; z-index: 3; display: flex; justify-content: space-between; padding: 6% 16% 0; box-sizing: border-box; }
 .dgauge { width: 17%; aspect-ratio: 1; height: auto; align-self: flex-start; border-radius: 50%; background: #f4f6fa; border: 4px solid #23262d; position: relative; box-sizing: border-box; }
@@ -2446,7 +2448,7 @@ span.dsickmark { width: auto !important; }
       if (kind === 'road' || kind === 'rail') move.append(dimg('d_mountain', 'dhill a'), dimg('d_mountain', 'dhill b'));
       const back = el('span', 'shoutback dback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('그림 고르기'));
       const port = el('div', 'dport'); port.append(world); D.append(port);
-      if (['ambulance', 'police', 'fire'].includes(v.id)) D.append(el('div', 'dlights'), dimg('d_siren_red', 'dsiren r'), dimg('d_siren_blue', 'dsiren b'));
+      if (['ambulance', 'police', 'fire'].includes(v.id)) { const both = v.id === 'police'; D.append(el('div', both ? 'dlights' : 'dlights red'), dimg('d_siren_red', 'dsiren r'), dimg(both ? 'd_siren_blue' : 'd_siren_red', 'dsiren b')); }
       if (frameName) D.append(dimg('d_frame_' + frameName, 'dframe'));
       back.textContent = ''; back.classList.add('art'); back.append(dimg('d_back', ''));
       D.append(el('div', 'droof'), dash, wheel, el('div', 'dname', T(v.n).replace('\n', ' · ')), back); S.append(D);
@@ -2504,7 +2506,10 @@ span.dsickmark { width: auto !important; }
             // where the road itself passes through, as wide as it is at the far and the near edge of the crossing
             st.setProperty('--cx', geo.cx + 'px'); st.setProperty('--g1', (geo.W * 0.152 * a[0]) + 'px'); st.setProperty('--g2', (geo.W * 0.152 * b[0]) + 'px'); st.setProperty('--t', Math.max(1, (b[1] - a[1]) * 0.07) + 'px'); return;
           }
-          const [sc, sy] = at(it.y); it.e.style.width = (it.w * geo.W) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
+          const [s0, sy] = at(it.y); it.e.style.width = (it.w * geo.W) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
+          // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
+          const near = it.y / geo.far, sc = it.end ? s0 * (0.22 + 0.78 * Math.min(1, near / 0.5)) : s0;
+          it.e.style.opacity = Math.min(1, 0.15 + near / (it.end ? 0.2 : 0.12));
           it.e.style.transform = 'translate(' + (geo.cx + it.x * geo.W * sc) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')';
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
@@ -2610,7 +2615,7 @@ span.dsickmark { width: auto !important; }
         if (st.label) dest.append(el('span', 'dlabel', st.label));
         dest.classList.add('glued'); const small = !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
         const end = !!st.label;      // a station or the hospital: where the road goes to
-        if (!end) G.clear(); const spot = G.put(dest, end ? 0 : small ? 0.21 : 0.33, end ? 0.5 : small ? 0.2 : 0.36, 0); spot.k = end ? 0.7 : small ? 0.9 : 0.74; spot.arrive = () => {      // there: everything stands still
+        if (!end) G.clear(); const spot = G.put(dest, end ? 0 : small ? 0.21 : 0.33, end ? 0.5 : small ? 0.2 : 0.36, 0); spot.k = end ? 0.7 : small ? 0.9 : 0.74; spot.end = end; spot.arrive = () => {      // there: everything stands still
           D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); tellD(st.line);
           const mid = () => { const a = D.getBoundingClientRect(), b = dest.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, a]; };
           const intoCar = (node, then) => { node.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(-120%, 60%) scale(.3)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); after(900, then); };
