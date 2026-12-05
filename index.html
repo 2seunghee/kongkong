@@ -460,13 +460,28 @@ img.dobj { width: clamp(52px, 17vw, 96px); height: auto; }
 img.dwater { width: min(16vw, 9vh); height: auto; }
 .dwell { position: absolute; left: -18%; bottom: 8%; width: 46%; height: auto; animation: bounce .5s 3; }
 .dthing { position: absolute; left: 0; top: 0; height: auto; transform-origin: 50% 100%; pointer-events: none; will-change: transform; }
-.dcross { position: absolute; left: 0; right: 0; width: auto; z-index: 1; transform: none !important; --cx: 50%; --g1: 20px; --g2: 40px; --t: 2px;
+.dcross { position: absolute; left: 0; right: 0; width: auto; z-index: 1; transform: none !important; --c1: 50%; --c2: 50%; --g1: 20px; --g2: 40px; --t: 2px;
   background:
-    linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--cx) - var(--g1)), transparent 0, transparent calc(var(--cx) + var(--g1)), #f3ece4 0) top / 100% var(--t) no-repeat,
-    linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--cx) - var(--g2)), transparent 0, transparent calc(var(--cx) + var(--g2)), #f3ece4 0) bottom / 100% calc(var(--t) * 1.6) no-repeat,
-    linear-gradient(90deg, transparent 0, transparent calc(var(--cx) - (var(--g1) + var(--g2)) / 2), #9d8c83 0, #9d8c83 calc(var(--cx) + (var(--g1) + var(--g2)) / 2), transparent 0) center / 100% calc(var(--t) * 1.4) no-repeat,
+    linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--c1) - var(--g1)), transparent 0, transparent calc(var(--c1) + var(--g1)), #f3ece4 0) top / 100% var(--t) no-repeat,
+    linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--c2) - var(--g2)), transparent 0, transparent calc(var(--c2) + var(--g2)), #f3ece4 0) bottom / 100% calc(var(--t) * 1.6) no-repeat,
+    linear-gradient(90deg, transparent 0, transparent calc((var(--c1) + var(--c2)) / 2 - (var(--g1) + var(--g2)) / 2), #9d8c83 0, #9d8c83 calc((var(--c1) + var(--c2)) / 2 + (var(--g1) + var(--g2)) / 2), transparent 0) center / 100% calc(var(--t) * 1.4) no-repeat,
     repeating-linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--t) * 7), transparent 0, transparent calc(var(--t) * 13)) center / 100% calc(var(--t) * 1.1) no-repeat,
     #9d8c83; }
+.dpan { position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; pointer-events: none; isolation: isolate; }
+.dpansky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--hz) - 1%); background: linear-gradient(#7cc6ff, #e4f5ff); z-index: -2; }
+.dpanland { position: absolute; left: 0; right: 0; top: calc(var(--hz) - 1%); bottom: 0; background: #8ccf7e; z-index: -2; }
+.dpanit { position: absolute; top: calc(var(--hz) - 1%); height: auto; max-width: none; translate: -50% -93%; }
+.drive.sirened.framed .dframe { top: 10.5%; }
+.drive.sirened.framed .dsiren { top: auto; bottom: 88.6%; width: min(19%, 10.5vh); z-index: 3; }
+.drive.sirened.framed .dsiren.r { left: auto; right: 50.5%; } .drive.sirened.framed .dsiren.b { right: auto; left: 50.5%; }
+.drive.sirened.framed .dname, .drive.sirened.framed .dsay { top: 18.5%; }
+.drive.sirened.framed .dsun { top: 22%; }
+.drive.sirened.framed .dtally { top: 38%; }
+.dmeter { position: absolute; left: 63%; bottom: 85%; display: flex; align-items: center; gap: .4em; padding: .28em .65em .28em .5em; border-radius: .55em; background: #2b2f3a; border: 2.5px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); color: #ffd24a; font-family: var(--display); font-size: clamp(.8rem, 3.6vw, 1.25rem); line-height: 1; white-space: nowrap; pointer-events: none; }
+.dmeter b { font-weight: 400; min-width: 4.2em; text-align: right; }
+.dmlamp { width: .7em; height: .7em; border-radius: 50%; background: #e5484d; flex: none; }
+.dmeter.on .dmlamp { background: #4cd964; box-shadow: 0 0 6px #4cd964; }
+.dmeter.paid { color: #fff; animation: bounce .5s; }
 .dtally { position: absolute; right: 5%; top: 25.5%; z-index: 6; display: flex; align-items: center; gap: 5px; padding: 3px 13px 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, .93); border: 2.5px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); color: #3b2a1e; font-family: var(--display); font-size: clamp(1.05rem, 5.4vw, 1.6rem); line-height: 1; pointer-events: none; }
 .dtally b { font-weight: 400; }
 .dtally img, .dtally .danimal { width: 1.55em; height: auto; font-size: 1.55em; flex: none; }
@@ -474,9 +489,9 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .dtally.bounce { animation: bounce .4s; }
 .dtap { position: absolute; z-index: 6; width: min(17vw, 10vh); height: auto; font-size: min(15vw, 9vh); line-height: 1; translate: -30% 10%; pointer-events: none; animation: dtap .8s ease-in-out infinite; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); }
 @keyframes dtap { 50% { transform: translateY(-16%) scale(1.12); } }
-.dzebra, .dstopline { position: absolute; left: 0; right: 0; width: auto; z-index: 1; transform: none !important; --cx: 50%; --g1: 20px; --g2: 40px; }
-.dzebra { background: repeating-linear-gradient(90deg, #f6f1ea 0, #f6f1ea calc(var(--g2) * .1), transparent 0, transparent calc(var(--g2) * .2)); clip-path: polygon(calc(var(--cx) - var(--g1) * .9) 0, calc(var(--cx) + var(--g1) * .9) 0, calc(var(--cx) + var(--g2) * .9) 100%, calc(var(--cx) - var(--g2) * .9) 100%); }
-.dstopline { background: #f6f1ea; clip-path: polygon(calc(var(--cx) + var(--g1) * .04) 0, calc(var(--cx) + var(--g1) * .9) 0, calc(var(--cx) + var(--g2) * .9) 100%, calc(var(--cx) + var(--g2) * .04) 100%); }
+.dzebra, .dstopline { position: absolute; left: 0; right: 0; width: auto; z-index: 1; transform: none !important; --c1: 50%; --c2: 50%; --g1: 20px; --g2: 40px; }
+.dzebra { background: repeating-linear-gradient(90deg, #f6f1ea 0, #f6f1ea calc(var(--g2) * .1), transparent 0, transparent calc(var(--g2) * .2)); clip-path: polygon(calc(var(--c1) - var(--g1) * .9) 0, calc(var(--c1) + var(--g1) * .9) 0, calc(var(--c2) + var(--g2) * .9) 100%, calc(var(--c2) - var(--g2) * .9) 100%); }
+.dstopline { background: #f6f1ea; clip-path: polygon(calc(var(--c1) + var(--g1) * .04) 0, calc(var(--c1) + var(--g1) * .9) 0, calc(var(--c2) + var(--g2) * .9) 100%, calc(var(--c2) + var(--g2) * .04) 100%); }
 .dcrosser { position: absolute; left: 0; height: auto; z-index: 9; pointer-events: none; }
 .dlamp img { display: block; width: 100%; height: auto; }
 .dlamp i { position: absolute; left: 52.6%; width: 17%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: rgba(20, 16, 14, .78); }
@@ -799,7 +814,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["탈것: 불 끄기, 도둑 잡기, 친구 태우기는 화면을 눌러야 해요","탈것: 끈 불, 잡은 도둑, 태운 친구 수를 세어 보여 줘요","로켓은 우주에 가면 조용해져요","자동차 빵빵, 자전거 따르릉은 가끔만 나요"],"en":["Vehicles: tap the screen to put out the fire, catch the thief or pick up a friend","Vehicles: a count of fires put out, thieves caught and friends carried","The rocket goes quiet once it is in space","The car horn and the bicycle bell sound only now and then"]};
+  const NEWS = {"ko":["택시: 친구를 태우면 미터기 요금이 올라가요","경찰차·소방차·구급차: 사이렌이 지붕 위에 크게 놓였어요","탈것: 마주 오는 차가 자기 차선으로만 달려요","탈것: 집과 건물이 다가올수록 고르게 커져요","탈것: 차를 돌릴 때 창밖 풍경이 계속 보여요"],"en":["Taxi: the meter counts up while a friend rides along","Police car, fire engine, ambulance: the sirens stand on the roof","Vehicles: oncoming cars keep to their own lane","Vehicles: houses and buildings grow evenly as you drive up","Vehicles: scenery sweeps past while the car turns round"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2533,7 +2548,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const back = el('span', 'shoutback dback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('그림 고르기'));
       const port = el('div', 'dport'); port.append(world); if (sun) port.append(sun); D.append(port);
       if (kind === 'sky') D.append(el('div', 'dcab'));      // the cabin below the windows
-      if (['ambulance', 'police', 'fire'].includes(v.id)) { const both = v.id === 'police'; D.append(el('div', both ? 'dlights' : 'dlights red'), dimg('d_siren_red', 'dsiren r'), dimg(both ? 'd_siren_blue' : 'd_siren_red', 'dsiren b')); }
+      if (['ambulance', 'police', 'fire'].includes(v.id)) { const both = v.id === 'police'; D.classList.add('sirened'); D.append(el('div', both ? 'dlights' : 'dlights red'), dimg('d_siren_red', 'dsiren r'), dimg(both ? 'd_siren_blue' : 'd_siren_red', 'dsiren b')); }
       if (frameName) D.append(dimg('d_frame_' + frameName, 'dframe'));
       back.textContent = ''; back.classList.add('art'); back.append(dimg('d_back', ''));
       D.append(el('div', 'droof'), dash, wheel, el('div', 'dname', T(v.n).replace('\n', ' · ')), back); S.append(D);
@@ -2583,7 +2598,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const measure = () => {
           const p = parseFloat(ground.style.perspective) || 300, W = tex.offsetWidth, far = p * 0.97 / SIN;
           tex.style.marginLeft = (-lane * W) + 'px';
-          geo = { p, W, far, cx: objs.offsetWidth / 2 - lane * W, v: W * 0.672 / (parseFloat(getComputedStyle(tin).animationDuration) || 1), gap: far / (kind === 'sea' ? 4.5 : 6), view: D.offsetHeight * 0.2 };
+          geo = { p, W, far, mid: objs.offsetWidth / 2, cx: objs.offsetWidth / 2 - lane * W, v: W * 0.672 / (parseFloat(getComputedStyle(tin).animationDuration) || 1), gap: far / (kind === 'sea' ? 4.5 : 6), view: D.offsetHeight * 0.2 };
           // how far along the ground the place is where the vehicle waits (a little before the dashboard)
           let lo = 0, hi = far; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; (m * COS * p / (p - m * SIN) < geo.view * 0.62 ? lo = m : hi = m); } geo.stopY = lo;
         };
@@ -2593,13 +2608,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           if (it.len) {
             const a = at(it.y), b = at(it.y + it.len), st = it.e.style; st.top = a[1] + 'px'; st.height = Math.max(1, b[1] - a[1]) + 'px';
             // where the road itself passes through, as wide as it is at the far and the near edge of the crossing
-            st.setProperty('--cx', geo.cx + 'px'); st.setProperty('--g1', (geo.W * 0.152 * a[0]) + 'px'); st.setProperty('--g2', (geo.W * 0.152 * b[0]) + 'px'); st.setProperty('--t', Math.max(1, (b[1] - a[1]) * 0.07) + 'px'); return;
+            st.setProperty('--c1', (geo.mid - lane * geo.W * a[0]) + 'px'); st.setProperty('--c2', (geo.mid - lane * geo.W * b[0]) + 'px'); st.setProperty('--g1', (geo.W * 0.152 * a[0]) + 'px'); st.setProperty('--g2', (geo.W * 0.152 * b[0]) + 'px'); st.setProperty('--t', Math.max(1, (b[1] - a[1]) * 0.07) + 'px'); return;
           }
           const [s0, sy] = at(it.y); it.e.style.width = (it.w * geo.W) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
           // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
-          const near = it.y / geo.far, sc = s0 * (0.06 + 0.94 * Math.min(1, near / (it.end ? 0.5 : 0.42)));
+          const near = it.y / geo.far, u = Math.max(0, 1 - it.y / (geo.stopY * (it.k || 1))), sc = s0 * Math.pow(0.22, Math.pow(u, 1.5));      // grows by the same share with every stretch of the way
           it.e.style.opacity = Math.min(1, 0.25 + near / 0.1);
-          it.e.style.transform = 'translate(' + (geo.cx + it.x * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')';
+          const xe = it.own ? it.x : it.x + lane * (it.x >= 0 ? 0.7 : 0.3);
+          it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')';
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
         let keepClear = 0;
@@ -2642,7 +2658,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
               wait(900, () => {      // someone else has the green light and drives across
                 const other = dimg('v_' + pick(['car', 'taxi', 'bus', 'truck'].filter(x => x !== v.id)), 'dcrosser'), a = at(c.band.y), b = at(c.band.y + c.band.len);
                 other.style.top = ((a[1] + b[1]) / 2) + 'px'; other.style.width = Math.min(geo.W * 0.3 * (a[0] + b[0]) / 2, D.offsetHeight * 0.34) + 'px'; objs.append(other);
-                const far0 = objs.offsetWidth; other.animate([{ transform: 'translate(' + (geo.cx - far0 * 0.5) + 'px, -78%)' }, { transform: 'translate(' + (geo.cx + far0 * 0.5) + 'px, -78%)' }], { duration: 2000, easing: 'linear', fill: 'forwards' });
+                const far0 = objs.offsetWidth; other.animate([{ transform: 'translate(' + (geo.mid - far0 * 0.5) + 'px, -78%)' }, { transform: 'translate(' + (geo.mid + far0 * 0.5) + 'px, -78%)' }], { duration: 2000, easing: 'linear', fill: 'forwards' });
                 setTimeout(() => other.remove(), 2050);
               });
               wait(3300, () => { c.lamp.e.classList.remove('red'); c.lamp.e.classList.add('green'); c.state = 'green'; tone(880, 0.12, 'sine', 0.14); tone(1320, 0.18, 'sine', 0.12, 0.12); sayL('초록불! 출발!'); });
@@ -2768,6 +2784,17 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
       const cap = el('div', 'dsay', ''); D.append(cap);
       const tellD = t => { cap.textContent = T(t); cap.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); cap.classList.remove('bounce'); void cap.offsetWidth; cap.classList.add('bounce'); voice(MLINES[t]); };
+      const pan = el('div', 'dpan'), panSky = el('div', 'dpansky'), panLand = el('div', 'dpanland');
+      { const cs = getComputedStyle(ground); panLand.style.backgroundColor = cs.backgroundColor; if (cs.backgroundImage !== 'none') panLand.style.backgroundImage = cs.backgroundImage;
+        const far = kind === 'sea' ? [['d_island', 9], ['d_sailboat', 4], ['d_island', 7], ['d_buoy', 1.4]] : [['d_mountain', 13], ['d_pine', 3.2], ['d_tree', 3.6], ['d_mountain', 9], ['d_house', 4.5], ['d_pine', 2.8], ['d_tree', 4]];
+        pan.append(panSky, panLand); for (let i = 0; i < 16; i++) { const r = far[i % far.length], e = dimg(r[0], 'dpanit'); e.style.left = (3 + i * 6.2 + (i % 3) * 0.9) + '%'; e.style.width = r[1] + '%'; if (r[0] === 'd_mountain') e.style.zIndex = -1; pan.append(e); } port.prepend(pan); }
+      // the taxi's meter: red lamp while empty, green and counting with a friend aboard
+      const meter = v.id === 'taxi' && !dash.hidden ? el('div', 'dmeter') : null; let fare = 0, fareT = 0;
+      const fareShow = () => { meter.lastChild.textContent = '₩ ' + fare.toLocaleString('en-US'); };
+      if (meter) { meter.append(el('i', 'dmlamp'), el('b', '', '')); fareShow(); dash.append(meter); }
+      const meterOn = () => { if (!meter) return; fare = 1000; fareShow(); meter.classList.remove('paid'); meter.classList.add('on'); clearInterval(fareT);
+        fareT = setInterval(() => { if (ride !== me) return clearInterval(fareT); if (D.classList.contains('stopped')) return; fare += 100; fareShow(); }, 550); };
+      const meterOff = () => { if (!meter || !meter.classList.contains('on')) return; clearInterval(fareT); meter.classList.remove('on'); meter.classList.add('paid'); tone(1320, 0.1, 'sine', 0.12); tone(1760, 0.16, 'sine', 0.1, 0.1); after(3000, () => { meter.classList.remove('paid'); fare = 0; fareShow(); }); };
       const pass = el('div', 'dpass', ''); D.append(pass);      // who is riding along
       if (D.classList.contains('f-car')) {      // in the back seat: seen in the mirror
         const fr = D.querySelector('.dframe'), layM = () => { if (!fr || !fr.offsetHeight) return; pass.style.left = (fr.offsetLeft + fr.offsetWidth * 0.5) + 'px'; pass.style.top = (fr.offsetTop + fr.offsetHeight * 0.262) + 'px'; pass.style.setProperty('--m', (fr.offsetHeight * 0.088) + 'px'); };
@@ -2825,18 +2852,19 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             after(700, () => { if (extra) extra.classList.add('out'); });
             after(2700, () => { if (extra) extra.remove(); cheer(['💧', '✨', '💧']); tellD(st.done); score(dimg('q_flame', '')); }); stay = 4600;
           } else if (st.act === 'board') {
-            after(lead, () => intoCar(pic, () => { pass._ch = st.pic; pass.append(thing(st.pic)); tone(660, 0.12, 'sine', 0.14); score(thing('q_rider')); }));
+            after(lead, () => intoCar(pic, () => { pass._ch = st.pic; pass.append(thing(st.pic)); tone(660, 0.12, 'sine', 0.14); score(thing('q_rider')); meterOn(); }));
           } else if (st.act === 'catch') {
             pic.classList.add('run');
             after(1500, () => { pic.classList.remove('run'); cheer(['⭐', '✨', '⭐']); tellD(st.done); score(dimg('q_thief', '')); });
             after(2600, () => intoCar(pic, () => { pass._ch = st.pic; pass.append(thing(st.pic)); })); stay = 4400;
           }
-          if (st.drop && pass._ch) after(lead, () => outOfCar(() => { if (st.well) { const ok = thing(st.well); ok.classList.add('dwell'); dest.append(ok); } cheer(st.drop); }));
+          if (st.drop && pass._ch) after(lead, () => outOfCar(() => { meterOff(); if (st.well) { const ok = thing(st.well); ok.classList.add('dwell'); dest.append(ok); } cheer(st.drop); }));
           after(stay, () => {
             cap.textContent = '';
             if (!end) { D.classList.remove('stopped'); G.hold = false; return go(4200); }
             // off on the next errand: turn round
             D.style.setProperty('--steer', '-200deg'); hiss(1.5, 0.07, 0, 500, 900);
+            pan.animate([{ translate: '-31% 0' }, { translate: '31% 0' }], { duration: 1700, easing: 'ease-in-out', fill: 'none' });
             const swingOut = world.animate([{ translate: '0% 0%' }, { translate: '118% 0%' }], { duration: 850, easing: 'ease-in', fill: 'forwards' });
             after(850, () => {
               G.drop(spot); G.flip(); swingOut.cancel();      // what was on the left is now on the right
