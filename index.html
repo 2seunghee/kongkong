@@ -567,11 +567,15 @@ div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; b
 .dcloudtop { position: absolute; left: 0; right: 0; top: var(--hz); height: 4.5%; translate: 0 -78%; background: repeat-x center bottom / auto 100%; display: none; pointer-events: none; }
 .drive.above .dcloudtop { display: block; }
 .dfog img { width: 105%; }
-.dwith { position: absolute; left: 62%; bottom: 0; width: 62%; height: auto; }
+.dwith { position: absolute; left: 50%; bottom: 0; width: 125%; max-width: none; height: auto; }
 .dwith.big { left: 80%; width: 320%; }
 .drive.k-sea .ddest.glued img.dwith.big { width: 300%; max-width: none; left: -100%; bottom: -98%; }
 .k-sea .ddest.glued > .danimal { z-index: 1; }
 .k-sea .ddest.glued .danimal.dwell { left: 20%; bottom: 24%; width: 36%; }
+.k-sea .ddest.glued.at-d_harbor > img.dpic { translate: -45% 0; }
+.k-sea .ddest.glued.at-d_harbor .danimal.dwell { left: 7%; bottom: 35%; width: 32%; }
+.k-sea .ddest.glued.at-d_beach > img.dpic { translate: -45% 0; }
+.k-sea .ddest.glued.at-d_beach .danimal.dwell { left: 14%; bottom: 20%; width: 30%; }
 .dblue { position: absolute; inset: 0; background: linear-gradient(#6fbcff 0, #d3ecff 47.2%, #8ccf7e 47.2%, #6fb565 100%); opacity: 0; transition: opacity 4.5s ease-in; pointer-events: none; }
 .drive.atpad .dblue { opacity: 1; transition: opacity 3.2s ease-out; }
 .k-space.aground:not(.launch) .dmove { animation: none; }
@@ -581,7 +585,11 @@ div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; b
 .dorb { position: absolute; left: 50%; top: 42%; width: 40%; height: auto; translate: -50% -50%; scale: .03; opacity: 0; transition: scale 6.8s ease-in, opacity 1.4s; pointer-events: none; line-height: 1; }
 span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .dorb.near { scale: 1.2; opacity: 1; }
+.drive .ddash.art.wide { background-size: 100% 100%, 100% 100%, 0 0; }
 @media (min-aspect-ratio: 1/1) {
+  .drive .ddash.art.wide { height: 46%; background-size: min(100%, calc((100vh - 88px) * 1.03)) 100%, min(100%, calc((100vh - 88px) * 1.03)) 100%, 100% 66%; }
+  .drive.h-rider .dwheel.art { width: calc((100vh - 88px) * .14); }
+  .drive.v-bicycle.h-rider .dwheel.art { width: calc((100vh - 88px) * .11); left: calc(50% - (100vh - 88px) * .148); bottom: 31%; }
   .drive .ddash.art.fit { left: 50%; right: auto; translate: -50% 0; height: 44%; width: auto; }
   .drive .ddash.art.p-rider_tractor { left: 50%; right: auto; height: 40%; }
   .drive .ddash.art.p-dash_jet, .drive .ddash.art.p-dash_heli { height: 38%; }
@@ -826,7 +834,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["택시: 경적이 계속 울리지 않고 가끔만 울려요","탈것: 뒤로 가면 안내 목소리와 엔진 소리가 바로 멈춰요","감귤농장: 귤을 다 먹을 때까지 기다렸다가 새 귤이 저절로 나와요","생일 축하: 축하 장면이 끝난 뒤에 새 케이크가 나와요"],"en":["Taxi: the horn sounds only now and then, not all the time","Vehicles: going back stops the voice and the engine at once","Tangerine farm: a new tangerine comes by itself once this one is eaten","Birthday: the new cake comes after the cheering is over"]};
+  const NEWS = {"ko":["택시: 경적이 계속 울리지 않고 가끔만 울려요","가로 화면: 계기판이 납작해지지 않고, 자전거·오토바이 버튼이 알맞은 크기예요","가로 화면: 태운 친구가 거울 안에 보여요","버스 정류장 표지판이 커졌어요","배: 항구와 바닷가에서 친구가 집과 모래성을 가리지 않아요"],"en":["Taxi: the horn sounds only now and then","Wide screens: the dashboard keeps its shape; the bicycle and motorcycle buttons are the right size","Wide screens: the friend you carry shows inside the mirror","The bus stop sign is bigger","Boat: at the harbor and the beach the friend no longer hides the house or the sandcastle"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2557,7 +2565,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       wheel.append(hornB);
       if (DASH[v.id]) {
         const url = U('assets/c_' + DASH[v.id] + '.png'); dash.classList.add('art'); const floor = 'assets/c_' + DASH[v.id].replace('d_dash_', 'd_under_') + '.png';
-        dash.style.backgroundImage = 'url("' + url + '")' + (ASSETS.includes(floor) ? ', url("' + U(floor) + '")' : '');
+        dash.style.backgroundImage = 'url("' + url + '")' + (ASSETS.includes(floor) ? ', url("' + U(floor) + '")' : FITTED.includes(DASH[v.id]) ? '' : ', none') + (FITTED.includes(DASH[v.id]) ? '' : ', linear-gradient(#454b58, #2b2f38)'); if (!FITTED.includes(DASH[v.id])) dash.classList.add('wide');
         if (FITTED.includes(DASH[v.id])) { dash.classList.add('fit', DASH[v.id].replace('d_', 'p-')); const probe = new Image(); probe.onload = () => { dash.style.aspectRatio = probe.naturalWidth + ' / ' + probe.naturalHeight; }; probe.src = url; }
       } else dash.hidden = true;
       hornB.style.backgroundImage = 'url("' + U('assets/c_d_horn.png') + '")'; if (v.id === 'bicycle') face.src = U('assets/c_d_bell.png');
@@ -2822,7 +2830,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const meterOff = () => { if (!meter || !meter.classList.contains('on')) return; clearInterval(fareT); meter.classList.remove('on'); meter.classList.add('paid'); tone(1320, 0.1, 'sine', 0.12); tone(1760, 0.16, 'sine', 0.1, 0.1); after(3000, () => { meter.classList.remove('paid'); fare = 0; fareShow(); }); };
       const pass = el('div', 'dpass', ''); D.append(pass);      // who is riding along
       if (D.classList.contains('f-car')) {      // in the back seat: seen in the mirror
-        const fr = D.querySelector('.dframe'), layM = () => { if (!fr || !fr.offsetHeight) return; pass.style.left = (fr.offsetLeft + fr.offsetWidth * 0.5) + 'px'; pass.style.top = (fr.offsetTop + fr.offsetHeight * 0.262) + 'px'; pass.style.setProperty('--m', (fr.offsetHeight * 0.088) + 'px'); };
+        const MIRY = 0.262, fr = D.querySelector('.dframe'), layM = () => { if (!fr || !fr.offsetHeight) return; pass.style.left = (fr.offsetLeft + fr.offsetWidth * 0.5) + 'px'; const k = fr.naturalWidth ? Math.max(fr.offsetWidth / fr.naturalWidth, fr.offsetHeight / fr.naturalHeight) * fr.naturalHeight : fr.offsetHeight; pass.style.top = (fr.offsetTop + k * MIRY) + 'px'; pass.style.setProperty('--m', (k * 0.088) + 'px'); };
         pass.classList.add('mirror'); layM(); if (fr) fr.addEventListener('load', layM); addEventListener('resize', layM); ctx.cleanup.push(() => removeEventListener('resize', layM)); mt.push(setTimeout(layM, 400));
       }
       // the poorly friend: one of the animals, eyes shut, a plaster on the head and a thermometer in the mouth; well again without them
@@ -2852,12 +2860,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         G.hold = true;
         const st = steps[at % steps.length]; at++;
         if (st.pic === 'q_rider' && PATIENTS.length) patient = artOf(pick(PATIENTS));
-        if (st.pic === 'q_sick' && PATIENTS.length) { patient = artOf(pick(PATIENTS)); wears = [pick(['q_plaster', 'q_icebag']), pick(['q_thermo', 'q_thermo', 'q_mask'])]; }
+        if (st.pic === 'q_sick' && PATIENTS.length) { const who = pick(PATIENTS); do { patient = artOf(who); } while (/^(dog|cat)$/.test(who.id) && /_1[4-7].png$/.test(patient)); wears = [pick(['q_plaster', 'q_icebag']), pick(['q_thermo', 'q_thermo', 'q_mask'])]; }
         const r = S.getBoundingClientRect(), dest = el('div', 'ddest'), pic = thing(st.pic); dest.append(pic);
         let extra = null; if (st.extra) { extra = thing(st.extra); extra.classList.add('dextra'); dest.append(extra); }
         if (st.label) dest.append(el('span', 'dlabel', st.label));
         if (st.withPic) dest.append(dimg(st.withPic, st.withBig ? 'dwith big' : 'dwith'));
-        dest.classList.add('glued'); const small = !st.big && !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
+        dest.classList.add('glued', 'at-' + st.pic); const small = !st.big && !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
         const end = !!st.end;      // a station or the hospital: where the road goes to
         if (!end) G.clear(); const atSea = kind === 'sea', spot = G.put(dest, end ? 0 : atSea ? (small ? 0.085 : 0.12) : small ? 0.21 : 0.33, end ? 0.5 : atSea ? (small ? 0.055 : 0.13) : small ? 0.2 : 0.36, 0); spot.k = end ? 0.7 : small ? 0.9 : 0.74; spot.end = end; spot.arrive = () => {      // there: everything stands still
           D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); tellD(st.line);
