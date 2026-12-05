@@ -594,6 +594,15 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
   document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault());
 
+  /* ---------- the visit: what was open and how far the shape game had got, kept for a short while ---------- */
+  const VISIT_MS = 20 * 60000;
+  const visit = { game: null, shapes: 3 };
+  try { const v = JSON.parse(localStorage.getItem('kk-visit') || 'null'); if (v && Date.now() - v.t < VISIT_MS) { visit.game = v.game || null; visit.shapes = Math.min(5, Math.max(3, +v.shapes || 3)); } localStorage.removeItem('kk-shapes'); } catch (e) {}
+  const keepVisit = () => { try { localStorage.setItem('kk-visit', JSON.stringify({ t: Date.now(), game: visit.game, shapes: visit.shapes })); } catch (e) {} };
+  setInterval(() => { if (!document.hidden) keepVisit(); }, 15000);
+  document.addEventListener('visibilitychange', keepVisit); addEventListener('pagehide', keepVisit);
+  document.addEventListener('pointerdown', () => audio(), true);      // sound wakes with the first touch, also after the page came back by itself
+
   /* ---------- sound ---------- */
   let ac;
   function audio() {
@@ -1159,14 +1168,14 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     const S = ctx.stage, holes = el('div', 'holes'), tray = el('div', 'tray'), badge = el('div', 'shapelevel'); S.append(holes, tray, badge);
     // Three shapes to begin with. A round finished quickly and without many slips moves up to four, then five; a round that takes very long moves back down.
     const QUICK = { 3: 15, 4: 22 }, SLOW = { 4: 60, 5: 75 };      // seconds, counted from the first touch of a round
-    let n = 3; try { n = Math.min(5, Math.max(3, +localStorage.getItem('kk-shapes') || 3)); } catch (e) {}
+    let n = visit.shapes;
     function round() {
       holes.innerHTML = ''; tray.innerHTML = ''; S.style.setProperty('--n', n); badge.textContent = '⭐'.repeat(n - 2);
       const set = shuffle(SHAPES).slice(0, n), cols = shuffle(COLORS); let left = n, began = 0, slips = 0;
       const finish = () => {
         const took = (performance.now() - began) / 1000; let up = false;
         if (n < 5 && took <= QUICK[n] && slips <= 2) { n++; up = true; } else if (n > 3 && took > SLOW[n]) n--;
-        try { localStorage.setItem('kk-shapes', n); } catch (e) {}
+        visit.shapes = n; keepVisit();
         sfx.yay(); voice('p_allmatched');
         if (up) ctx.later(() => { const r = S.getBoundingClientRect(); [0.25, 0.5, 0.75].forEach((x, i) => ctx.later(() => burst(S, r.width * x, r.height * 0.45, ['⭐', '🌟', '✨']), i * 180)); [523, 659, 784, 1047, 1319].forEach((fq, i) => tone(fq, 0.2, 'triangle', 0.18, i * 0.09)); }, 900);
         ctx.later(round, up ? 3200 : 2600);
@@ -2275,7 +2284,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
   }
   function arm() {
     clearTimeout(sleepT); sleepT = null;
-    if (minutes > 0) sleepT = setTimeout(() => { stop(); show(sleep); sfx.soft(); voice('p_sleepy'); sleepT = null; }, minutes * 60000);
+    if (minutes > 0) sleepT = setTimeout(() => { stop(); visit.game = null; keepVisit(); show(sleep); sfx.soft(); voice('p_sleepy'); sleepT = null; }, minutes * 60000);
   }
   // the game title shrinks to stay on one line, also after the screen is unfolded or turned
   const fitTitle = () => { const title = $('#game-title'); title.style.fontSize = ''; let px = parseFloat(getComputedStyle(title).fontSize) || 24; while (title.scrollWidth > title.clientWidth + 1 && px > 12) title.style.fontSize = (--px) + 'px'; };
@@ -2286,7 +2295,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     const c = { stage, timers: [], cleanup: [] };
     c.later = (f, ms) => { const t = setTimeout(f, ms); c.timers.push(t); return t; };
     c.every = (f, ms) => { const t = setInterval(f, ms); c.timers.push(t); return t; };
-    ctx = c; g.start(c); voice('g_' + g.id);
+    ctx = c; visit.game = g.id; keepVisit(); g.start(c); voice('g_' + g.id);
     if (g.id === 'peekaboo') ANIMALS.forEach(a => a.snds.forEach(([file]) => loadClip('assets/' + file + '.mp3')));
     ({ animals: ['a_'], peekaboo: ['a_', 'p_'], vehicles: ['v_'], xmas: ['x_'], balloons: ['col_', 'p_'], drawing: ['col_'], shapes: ['sh_', 'p_'], routine: ['t_'], family: ['f_'] }[g.id] || []).forEach(preloadVoice);
     if (!sleepT) arm();
@@ -2468,7 +2477,9 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     clearTimeout(sleepT); sleepT = null; paint();
   });
   paint();
-  hold($('#home'), () => { stop(); show(menu); });
+  hold($('#home'), () => { stop(); visit.game = null; keepVisit(); show(menu); });
+  // the page was put away and has come back within the same visit: straight back into the game that was open
+  { const g = GAMES.find(x => x.id === visit.game); if (g) { try { open(g); } catch (e) { visit.game = null; stop(); show(menu); } } }
   hold($('#wake'), () => { show(menu); });
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => audio(), true));
   const once = (node, cls, ms) => { node.classList.add(cls); setTimeout(() => node.classList.remove(cls), ms); };
