@@ -2469,7 +2469,7 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
         let keepClear = 0;
-        G = { put, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
+        G = { put, drop(it) { const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.e.remove(); }, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
         // the way is already lined when the ride begins
         for (let y = geo.far - geo.gap; y > 0; y -= geo.gap) { const r = ROWS[k++ % ROWS.length]; put(r[0], r[1], r[2], y); }
         // crossroads with a light: only for the ordinary road vehicles (the ones with sirens do not wait)
@@ -2550,7 +2550,8 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
         let extra = null; if (st.extra) { extra = thing(st.extra); extra.classList.add('dextra'); dest.append(extra); }
         if (st.label) dest.append(el('span', 'dlabel', st.label));
         dest.classList.add('glued'); const small = !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
-        G.clear(); const spot = G.put(dest, small ? 0.21 : 0.33, small ? 0.2 : 0.36, 0); spot.k = small ? 0.9 : 0.74; spot.arrive = () => {      // there: everything stands still
+        const end = !!st.label;      // a station or the hospital: where the road goes to
+        if (!end) G.clear(); const spot = G.put(dest, end ? 0 : small ? 0.21 : 0.33, end ? 0.5 : small ? 0.2 : 0.36, 0); spot.k = end ? 0.7 : small ? 0.9 : 0.74; spot.arrive = () => {      // there: everything stands still
           D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); tellD(st.line);
           const mid = () => { const a = D.getBoundingClientRect(), b = dest.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, a]; };
           const intoCar = (node, then) => { node.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(-120%, 60%) scale(.3)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); after(900, then); };
@@ -2573,7 +2574,12 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
             after(2600, () => intoCar(pic, () => { pass._ch = st.pic; pass.append(thing(st.pic)); })); stay = 4400;
           }
           if (st.drop && pass._ch) after(900, () => outOfCar(() => { if (st.well) { const ok = dimg(st.well, 'dwell'); dest.append(ok); } cheer(st.drop); }));
-          after(stay, () => { D.classList.remove('stopped'); cap.textContent = ''; go(4200); });      // and off again: it is left behind beside the road
+          after(stay, () => {
+            cap.textContent = '';
+            if (!end) { D.classList.remove('stopped'); return go(4200); }
+            dest.style.transition = 'opacity .6s'; dest.style.opacity = '0';      // off on the next errand: the way is open again
+            after(650, () => { G.drop(spot); D.classList.remove('stopped'); go(3600); });
+          });      // and off again: it is left behind beside the road
         };
       });
       go(3000);
