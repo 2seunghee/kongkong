@@ -826,7 +826,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["사거리: 가로질러 가는 차가 앞을 보고 달려요","탈것: 차를 돌릴 때 창밖으로 풍경이 지나가요","탈것: 집과 건물이 길과 똑같은 빠르기로 커져요","배: 친구를 섬, 등대, 항구, 바닷가에 내려 줘요","배: 뱃고동은 화면을 누를 때만 울려요"],"en":["Crossroads: the car driving across faces the way it goes","Vehicles: scenery passes the window while the car turns round","Vehicles: houses and buildings grow exactly as the road does","Boat: friends get off at the island, the lighthouse, the harbor or the beach","Boat: the horn sounds only when you press the screen"]};
+  const NEWS = {"ko":["탈것: 집과 나무가 지평선 너머에서 지붕부터 올라와요","사거리: 가로질러 가는 차가 앞을 보고 달려요","탈것: 차를 돌릴 때 창밖으로 풍경이 지나가요","탈것: 집과 건물이 길과 똑같은 빠르기로 커져요","배: 친구를 섬, 등대, 항구, 바닷가에 내려 줘요"],"en":["Vehicles: houses and trees rise over the horizon, roof first","Crossroads: the car driving across faces the way it goes","Vehicles: scenery passes the window while the car turns round","Vehicles: houses and buildings grow exactly as the road does","Boat: friends get off at the island, the lighthouse, the harbor or the beach"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2627,9 +2627,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const [s0, sy] = at(it.y); it.e.style.width = (it.w * geo.W) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
           // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
           const near = it.y / geo.far, sc = s0;      // as large as the road itself is at that distance; far away it comes out of the haze
-          it.e.style.opacity = Math.min(1, 0.08 + near / 0.16);
+          const rise = Math.max(0, 1 - near / 0.13);      // how much of it is still below the horizon
+          it.e.style.opacity = Math.min(1, 0.6 + near / 0.25); it.e.style.clipPath = rise > 0 ? 'inset(-300% -300% ' + (rise * 100).toFixed(1) + '% -300%)' : '';
           const xe = it.own ? it.x : it.x + lane * (it.x >= 0 ? 0.7 : 0.3);
-          it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')';
+          it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')' + (rise > 0 ? ' translateY(' + (rise * 100).toFixed(1) + '%)' : '');
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
         let keepClear = 0;
