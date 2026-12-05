@@ -328,6 +328,68 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .favchip .swatch { display: block; width: 48px; height: 48px; margin: 4px; border-radius: 50%; border: 3px solid #4a3728; box-sizing: border-box; }
 .favchip[aria-pressed="true"] { background: var(--t2); color: var(--on-tile); border-color: var(--fg); }
 .favchip[aria-pressed="true"]::after { content: "⭐"; position: absolute; top: 2px; right: 5px; font-size: .9rem; }
+/* driver's seat */
+.drive { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #bfe6ff; --hz: 46%; touch-action: none; animation: bounce .5s; }
+.dworld { position: absolute; inset: -14%; translate: var(--lane, 0%) var(--alt, 0%); transition: translate .7s ease-out; }
+.dmove { position: absolute; inset: 0; animation: dbump .5s ease-in-out infinite; }
+.dsky { position: absolute; left: 0; right: 0; top: 0; height: var(--hz); background: linear-gradient(#7cc6ff, #e4f5ff); }
+.dground { position: absolute; left: 0; right: 0; top: var(--hz); bottom: 0; background: #8ccf7e; overflow: hidden; }
+.dground::before { content: ''; position: absolute; inset: 0; background: #6b6f78; clip-path: polygon(47.5% 0, 52.5% 0, 88% 100%, 12% 100%); }
+.dline { position: absolute; left: 50%; top: 0; width: .6%; height: 2%; background: #fff; translate: -50% 0; animation: dline 1.8s cubic-bezier(.55, 0, 1, .55) infinite; }
+@keyframes dline { from { top: 0; width: .5%; height: 1.5%; opacity: .5; } to { top: 100%; width: 3.5%; height: 26%; opacity: 1; } }
+@keyframes dsleeper { from { top: 0; width: 5%; height: .8%; opacity: .5; } to { top: 100%; width: 80%; height: 9%; opacity: 1; } }
+.dobjs { position: absolute; left: 0; right: 0; top: var(--hz); height: 0; }
+.dobj { position: absolute; top: 0; font-size: clamp(1.6rem, 9vw, 3rem); line-height: 1; translate: -50% -88%; transform-origin: 50% 100%; animation: dcome 3s cubic-bezier(.6, 0, 1, .5) forwards; pointer-events: none; }
+@keyframes dcome { from { transform: translate(0, 0) scale(.12); opacity: .2; } 15% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(3.4); opacity: 1; } }
+@keyframes dbump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.35%); } }
+@keyframes drattle { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(.3%, .7%) rotate(.4deg); } 75% { transform: translate(-.3%, -.5%) rotate(-.4deg); } }
+@keyframes dfly { 0%, 100% { transform: translateY(-6%) rotate(-2.5deg); } 50% { transform: translateY(7%) rotate(2deg); } }
+@keyframes dhover { 0%, 100% { transform: translate(-1.5%, -8%) rotate(1.5deg); } 50% { transform: translate(1.5%, 8%) rotate(-1.5deg); } }
+@keyframes dbob { 0%, 100% { transform: translateY(-2.2%) rotate(-1.8deg); } 50% { transform: translateY(2.2%) rotate(1.8deg); } }
+.v-tractor .dmove { animation: drattle .2s linear infinite; }
+.k-rail .dmove { animation-duration: .36s; }
+.k-rail .dground { background: #a6cf86; }
+.k-rail .dground::before { background: #b9a27f; clip-path: polygon(46.5% 0, 53.5% 0, 96% 100%, 4% 100%); }
+.k-rail .dground::after { content: ''; position: absolute; inset: 0; z-index: 1; background: #50545c; clip-path: polygon(48.2% 0, 48.8% 0, 24% 100%, 17% 100%, 48.2% 0, 51.2% 0, 51.8% 0, 83% 100%, 76% 100%, 51.2% 0); }
+.k-rail .dline { background: #6b4f3a; animation-name: dsleeper; }
+.k-sea .dmove { animation: dbob 3.2s ease-in-out infinite; }
+.k-sea .dground { background: linear-gradient(#2f8fd6, #1f6fb5); }
+.k-sea .dground::before { display: none; }
+.k-sea .dline { background: rgba(255, 255, 255, .45); border-radius: 50%; animation-name: dsleeper; animation-duration: 2.6s; }
+.k-sky { --hz: 56%; }
+.k-sky .dmove { animation: dfly 7s ease-in-out infinite; }
+.v-helicopter .dmove { animation: dhover 5.5s ease-in-out infinite; }
+.k-sky .dground { background: linear-gradient(#9ed68a, #7fc06e); }
+.k-sky .dground::before, .k-sky .dline { display: none; }
+.k-sky .dobjs, .k-space .dobjs { top: 42%; }
+.k-space { background: #0b1030; }
+.k-space .dsky { height: 100%; background: radial-gradient(circle at 50% 42%, #2a2f6b, #0b1030 70%); }
+.k-space .dground { display: none; }
+.k-space .dmove { animation: drattle .14s linear infinite; }
+.k-space .dobj { animation-duration: 1.5s; font-size: clamp(1rem, 6vw, 2rem); }
+.droof { position: absolute; left: -4%; right: -4%; top: -3%; height: 8%; background: #2f333d; border-radius: 0 0 50% 50% / 0 0 100% 100%; z-index: 3; }
+.h-bars .droof { display: none; }
+.dlights { position: absolute; left: 0; right: 0; top: 0; height: 100%; z-index: 2; pointer-events: none; animation: dlights .7s steps(1) infinite; }
+@keyframes dlights { 0% { background: linear-gradient(90deg, rgba(229, 72, 77, .28), transparent 45%); } 50% { background: linear-gradient(270deg, rgba(62, 99, 221, .28), transparent 45%); } }
+.ddash { position: absolute; left: -6%; right: -6%; bottom: -2%; height: 36%; background: linear-gradient(#4a4f5c, #2f333d); border-top: 5px solid #23262d; border-radius: 50% 50% 0 0 / 30% 30% 0 0; z-index: 3; display: flex; justify-content: space-between; padding: 6% 16% 0; box-sizing: border-box; }
+.dgauge { width: 17%; aspect-ratio: 1; height: auto; align-self: flex-start; border-radius: 50%; background: #f4f6fa; border: 4px solid #23262d; position: relative; box-sizing: border-box; }
+.dgauge::after { content: ''; position: absolute; left: 50%; bottom: 50%; width: 7%; height: 42%; background: #e5484d; border-radius: 3px; translate: -50% 0; transform-origin: 50% 100%; animation: dneedle 2.3s ease-in-out infinite alternate; }
+.dgauge + .dgauge::after { animation-duration: 3.1s; animation-direction: alternate-reverse; }
+@keyframes dneedle { from { transform: rotate(-70deg); } to { transform: rotate(60deg); } }
+.dwheel { position: absolute; left: 50%; bottom: 1.5%; width: min(56%, 30vh); aspect-ratio: 1; translate: -50% 0; rotate: var(--steer, 0deg); transition: rotate .5s ease-out; box-sizing: border-box; border: min(4vw, 18px) solid #1d1f25; border-radius: 50%; z-index: 4;
+  background: linear-gradient(#1d1f25, #1d1f25) center / 100% 13% no-repeat, linear-gradient(#1d1f25, #1d1f25) 50% 100% / 13% 50% no-repeat; animation: dsteer 3.6s ease-in-out infinite; }
+@keyframes dsteer { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.dhorn { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f7c948; border: 4px solid #1d1f25; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.dhorn img { width: 82%; height: 82%; object-fit: contain; pointer-events: none; }
+.h-yoke .dwheel { border-top-color: transparent; }
+.h-helm .dwheel { border-color: #8a5a2b; background: repeating-conic-gradient(#8a5a2b 0 7deg, transparent 7deg 45deg); }
+.h-helm .dhorn { background: #c98d4b; border-color: #6b431c; }
+.h-bars .ddash { height: 16%; }
+.h-bars .dgauge { display: none; }
+.h-bars .dwheel { width: 84%; aspect-ratio: auto; height: 5.5%; bottom: 13%; border: 0; border-radius: 999px; background: linear-gradient(90deg, #e5484d 0 14%, #1d1f25 14% 86%, #e5484d 86%); }
+.h-bars .dhorn { width: auto; height: 420%; }
+.dname { position: absolute; left: 0; right: 0; top: 7%; text-align: center; font-family: var(--display); font-size: clamp(1.3rem, 6vw, 2rem); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 0 8px rgba(0, 0, 0, .3); z-index: 4; pointer-events: none; }
+.dback { z-index: 6; top: 9%; }
 /* 12 tangerine farm */
 .mbox { position: relative; }
 .farm { position: absolute; inset: 0; }
@@ -2232,9 +2294,62 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
     let shout = null, endT = null, k = 0;
     const cards = [];
     let player = null;
-    const close = () => { if (player) { player.stop(); player = null; } clearTimeout(endT); if (shout) { shout.remove(); shout = null; } };
+    let ride = null;
+    const close = () => { if (player) { player.stop(); player = null; } clearTimeout(endT); if (shout) { shout.remove(); shout = null; } if (ride) { ride.stop(); ride = null; } };
     ctx.cleanup.push(close);
     const pic = picEl;
+    // ---- the driver's seat ----
+    const KIND = { train: 'rail', airplane: 'sky', helicopter: 'sky', boat: 'sea', rocket: 'space' };      // everything else drives on a road
+    const HELM = { bicycle: 'bars', motorcycle: 'bars', airplane: 'yoke', helicopter: 'yoke', rocket: 'yoke', boat: 'helm' };
+    const SCENERY = { road: ['🌳', '🌲', '🏠', '🌳', '🏡', '🚏'], rail: ['🌲', '🌳', '⛰️', '🏠', '🌲'], sky: ['☁️', '☁️', '☁️', '🐦', '🎈'], sea: ['🏝️', '⛵', '🐬', '☁️', '⛵'], space: ['⭐', '✨', '🪐', '🌟', '☄️'] };
+    function cockpit(v, card) {
+      if (player) { player.stop(); player = null; } clearTimeout(endT); if (shout) { shout.remove(); shout = null; }
+      const kind = KIND[v.id] || 'road', D = el('div', 'drive k-' + kind + ' v-' + v.id + ' h-' + (HELM[v.id] || 'wheel'));
+      const world = el('div', 'dworld'), move = el('div', 'dmove'), ground = el('div', 'dground'), objs = el('div', 'dobjs');
+      for (let i = 0; i < 5; i++) { const d = el('i', 'dline'); d.style.animationDelay = (-i * 0.36) + 's'; ground.append(d); }
+      move.append(el('div', 'dsky'), ground, objs); world.append(move);
+      const dash = el('div', 'ddash'), wheel = el('div', 'dwheel'), hornB = el('div', 'dhorn'), face = document.createElement('img');
+      face.src = U(card._art); face.alt = ''; face.draggable = false; hornB.append(face); wheel.append(hornB);
+      dash.append(el('i', 'dgauge'), el('i', 'dgauge'));
+      const back = el('span', 'shoutback dback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('그림 고르기'));
+      D.append(world); if (['ambulance', 'police', 'fire'].includes(v.id)) D.append(el('div', 'dlights'));
+      D.append(el('div', 'droof'), dash, wheel, el('div', 'dname', T(v.n).replace('\n', ' · ')), back); S.append(D);
+      // things by the way: they start small at the far end and come past
+      const spawn = () => {
+        const r = S.getBoundingClientRect(), o = el('span', 'dobj', pick(SCENERY[kind])), side = Math.random() < 0.5 ? -1 : 1; let dx, dy;
+        if (kind === 'sky' || kind === 'space') { const a = Math.random() * Math.PI * 2; dx = Math.cos(a) * r.width * 0.8; dy = Math.sin(a) * r.height * 0.45; }
+        else { dx = side * r.width * (0.5 + Math.random() * 0.3); dy = r.height * (0.04 + Math.random() * 0.1); }
+        o.style.setProperty('--dx', dx + 'px'); o.style.setProperty('--dy', dy + 'px'); o.style.left = (50 + side * (2 + Math.random() * 5)) + '%';
+        objs.append(o); setTimeout(() => o.remove(), 3100);
+      };
+      const sp = setInterval(spawn, kind === 'space' ? 260 : 750); spawn();
+      // the vehicle's own sound, round and round
+      let loop = null;
+      const me = ride = { stop() { clearInterval(sp); try { if (loop) loop.stop(); } catch (e) {} D.remove(); } };
+      loadClip('assets/v_' + v.id + '.mp3').then(buf => {
+        if (ride !== me) return; const a = audio(), src = a.createBufferSource(), g = a.createGain();
+        src.buffer = buf; src.loop = true; g.gain.value = 0.7; src.connect(g); g.connect(a.destination); src.start(); loop = src;
+      }).catch(() => {});
+      // a touch: the horn, and the vehicle leans towards the finger
+      let lastHonk = 0, back0 = null;
+      const honk = () => {
+        const now = performance.now(); if (now - lastHonk < 450) return; lastHonk = now;
+        if (kind === 'rail') { glide('sine', [[0, 660], [0.5, 660]], 0.14, 0); glide('sine', [[0, 880], [0.5, 880]], 0.1, 0); }
+        else if (kind === 'sea') horn(110, 138, 0.6, 0, 0.14);
+        else if (v.id === 'bicycle') [0, 1, 2, 3].forEach(k => tone(2200 + (k % 2) * 300, 0.12, 'sine', 0.16, k * 0.08));
+        else if (kind === 'road') horn(420, 525, 0.22, 0);
+        else tone(1320, 0.25, 'sine', 0.15);
+      };
+      const lean = e => {
+        const r = D.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        D.style.setProperty('--steer', (x * 50).toFixed(1) + 'deg'); D.style.setProperty('--lane', (-x * 9).toFixed(1) + '%');
+        if (kind === 'sky' || kind === 'space') D.style.setProperty('--alt', (-y * 14).toFixed(1) + '%');
+        clearTimeout(back0); back0 = setTimeout(() => { D.style.setProperty('--steer', '0deg'); D.style.setProperty('--lane', '0%'); D.style.setProperty('--alt', '0%'); }, 900);
+      };
+      D.addEventListener('pointerdown', e => { honk(); lean(e); hornB.classList.remove('bounce'); void hornB.offsetWidth; hornB.classList.add('bounce'); });
+      D.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) lean(e); });
+      back.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.boop(); close(); cards.forEach(c => { if (c === card || ++c._skip >= 3) fill(c); }); });
+    }
     const fill = b => {
       const v = pickW(VEHICLES.filter(x => !cards.some(c => c._v === x)), x => favW('v:' + x.id)); b._v = v; b._art = 'assets/c_v_' + v.id + '.png'; b._skip = 0;
       b.innerHTML = ''; b.style.background = 'var(' + TINTS[k++ % TINTS.length] + ')';
@@ -2246,12 +2361,13 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
       b.addEventListener('pointerdown', () => {
         if (shout) return;
         const v = b._v, big = pic(b._art); big.classList.add('go-' + pick(MOVES[v.mv])); flicker(big, 'alt', 100 + Math.floor(Math.random() * 120)); perform(big, false);
-        shout = el('div', 'shout in' + (1 + Math.floor(Math.random() * 5))); shout.append(big, el('span', 'snd', T(v.s) + '!'), el('span', 'nm', v.n)); S.append(shout);
+        shout = el('div', 'shout tapclose in' + (1 + Math.floor(Math.random() * 5))); shout.append(big, el('span', 'snd', T(v.s) + '!'), el('span', 'nm', v.n)); S.append(shout);
+        shout.addEventListener('pointerdown', e => { e.stopPropagation(); cockpit(v, b); });
         // real recording where there is one; the synthesized sound is the fallback
         const rec = VREC.includes(v.id);
         if (!/go-(hover|bob|rattle|wheelie|hop)/.test(big.className)) big.style.animationDuration = ((rec ? 5600 : 4600) + twice()) / 1000 + 's';
         player = voice('v_' + v.id, () => { if (!shout) return; if (rec) player = playClip('assets/v_' + v.id + '.mp3', null, vfx[v.fx]); else vfx[v.fx](); });
-        endT = ctx.later(() => { close(); cards.forEach(c => { if (c === b || ++c._skip >= 3) fill(c); }); }, (rec ? 5900 : 4800) + twice());
+        endT = ctx.later(() => cockpit(v, b), (rec ? 5900 : 4800) + twice());
       });
       grid.append(b);
     }
