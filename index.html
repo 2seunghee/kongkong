@@ -500,7 +500,7 @@ span.dsickmark { width: auto !important; }
 .drive.v-bicycle.h-rider .dwheel.art { bottom: 22%; left: 30%; width: 15%; }
 .drive.h-yoke .dwheel.art { width: min(46%, 24vh); bottom: -5%; }
 .drive.h-yoke .dwheel.art .dhorn { width: 26%; top: 50%; }
-.k-sky .dworld { inset: -45% -14%; transition: translate 2.2s ease-in-out; }
+.k-sky .dworld { inset: -45% -14%; transition: translate 3.4s ease-in-out; }
 .k-sky.aground .dmove { animation: dbump .5s ease-in-out infinite; }
 .k-sky .dtex.strip { left: 34%; width: 32%; opacity: 0; transition: opacity 1.4s; }
 .k-sky.onstrip .dtex.strip { opacity: 1; }
@@ -508,11 +508,21 @@ span.dsickmark { width: auto !important; }
 .dap.a { left: 24%; width: 13%; } .dap.b { left: 74%; width: 20%; } .dap.c { left: 10%; width: 15%; } .dap.d { left: 60%; width: 7%; }
 .drive.atport .dap { opacity: 1; }
 .drive.passing .dap.a { transform: translateX(-380%) scale(3.4); } .drive.passing .dap.b { transform: translateX(300%) scale(3.4); } .drive.passing .dap.c { transform: translateX(-460%) scale(3.4); } .drive.passing .dap.d { transform: translateX(520%) scale(3.4); }
-.dpad { position: absolute; left: 50%; top: calc(var(--hz) + 4.2%); width: 52%; aspect-ratio: 3.5; height: auto; translate: -50% 0; transform-origin: 50% 0; transition: transform 2.3s ease-in-out, opacity 1.2s; pointer-events: none; z-index: 2; }
+.dpad { position: absolute; left: 50%; top: calc(var(--hz) + 8%); width: 82%; aspect-ratio: 3.5; height: auto; translate: -50% 0; transform-origin: 50% 0; transition: transform 4.2s ease-in-out, opacity 2.6s; pointer-events: none; z-index: 2; }
 div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: var(--display); color: #f4f1e8; font-size: clamp(1.4rem, 9vw, 3rem); line-height: 1; }
-.drive:not(.onpad) .dpad { transform: translateY(220%) scale(.35); opacity: 0; }
+.drive:not(.onpad) .dpad { transform: translateY(160%) scale(.45); opacity: 0; }
 .dcab { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(#5b6b82, #3a4352 40%, #2b313c); z-index: 3; pointer-events: none; }
 .drive.f-heli .dframe { height: 84%; }
+.dfog { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.1s; background: linear-gradient(rgba(255, 255, 255, .94), rgba(232, 242, 251, .97)); }
+.drive.infog .dfog { opacity: 1; }
+.dfog img { position: absolute; top: 0; width: 78%; height: auto; animation: dfogdown 1.5s linear infinite; }
+@keyframes dfogdown { from { transform: translateY(-110%) scale(1.1); } to { transform: translateY(330%) scale(1.7); } }
+.drive.sinking .dfog img { animation-direction: reverse; }
+.dsea { position: absolute; left: 0; right: 0; top: var(--hz); bottom: 0; background: linear-gradient(#fdfeff, #dfecf8 40%, #cfe1f2); display: none; pointer-events: none; }
+.dsea img { position: absolute; height: auto; }
+.drive.seacss .dsea { display: block; }
+.drive.seacss .dground { visibility: hidden; }
+.drive.above .dsky { background: linear-gradient(#3f8fe0, #b5dbff); }
 /* 12 tangerine farm */
 .mbox { position: relative; }
 .farm { position: absolute; inset: 0; }
@@ -2442,7 +2452,7 @@ div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; b
     const KIND = { train: 'rail', airplane: 'sky', helicopter: 'sky', boat: 'sea', rocket: 'space' };      // everything else drives on a road
     const HELM = { bus: 'big', truck: 'big', fire: 'big', tractor: 'big', bicycle: 'rider', motorcycle: 'rider', airplane: 'yoke', helicopter: 'yoke', rocket: 'stick', boat: 'helm', train: 'lever' };
     const HELMPIC = { wheel: 'd_wheel', big: 'd_wheel_bus', yoke: 'd_yoke_jet', helm: 'd_helm', lever: 'd_lever', stick: 'd_rocket' };      // the motorbike's and the bicycle's handlebars are part of their own picture
-    const SCENERY = { road: ['d_tree', 'd_pine', 'd_house', 'd_tree', 'd_sign', 'd_house', 'd_stop', 'd_light', 'd_mountain'], farm: ['d_tree', 'd_cow', 'd_pine', 'd_cow', 'd_house', 'd_mountain'], rail: ['d_pine', 'd_tree', 'd_pine', 'd_house', 'd_mountain', 'd_light'], sky: ['d_cloud', 'd_cloud', 'd_cloud', 'd_bird', 'd_balloon', 'd_cloud', 'd_plane_far'], sea: ['d_island', 'd_sailboat', 'd_dolphin', 'd_buoy', 'd_island', 'd_sailboat'], space: ['d_star', '✨', 'd_planet', 'd_comet', 'd_star', '✨', '✨'] };
+    const SCENERY = { road: ['d_tree', 'd_pine', 'd_house', 'd_tree', 'd_sign', 'd_house', 'd_stop', 'd_light', 'd_mountain'], farm: ['d_tree', 'd_cow', 'd_pine', 'd_cow', 'd_house', 'd_mountain'], rail: ['d_pine', 'd_tree', 'd_pine', 'd_house', 'd_mountain', 'd_light'], sky: ['d_cloud'], sea: ['d_island', 'd_sailboat', 'd_dolphin', 'd_buoy', 'd_island', 'd_sailboat'], space: ['d_star', '✨', 'd_planet', 'd_comet', 'd_star', '✨', '✨'] };
     const DASH = { car: 'd_dash_car', taxi: 'd_dash_car', ambulance: 'd_dash_car', police: 'd_dash_car', bus: 'd_dash_big', truck: 'd_dash_big', fire: 'd_dash_big', train: 'd_dash_train', boat: 'd_dash_boat', rocket: 'd_dash_rocket',
       airplane: 'd_dash_jet', helicopter: 'd_dash_heli', motorcycle: 'd_rider_moto', bicycle: 'd_rider_bike', tractor: 'd_rider_tractor' };
     const FITTED = ['d_dash_jet', 'd_dash_heli', 'd_rider_moto', 'd_rider_bike', 'd_rider_tractor'];      // shown in their own proportions, standing on the bottom edge
@@ -2595,7 +2605,7 @@ div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; b
         if (ride !== me) return; const a = audio(), src = a.createBufferSource(), g = a.createGain();
         src.buffer = buf; src.loop = true; g.gain.value = 0.7; src.connect(g); g.connect(a.destination); src.start(); loop = src;
       }).catch(() => {});
-      // ---- up and down again ----
+      // ---- up through the clouds and down again ----
       if (kind === 'sky') {
         const heli = v.id === 'helicopter', after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
         const has = name => ASSETS.includes('assets/c_' + name + '.png');
@@ -2606,6 +2616,19 @@ div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; b
         const pace = (node, r) => { if (node) node.getAnimations().forEach(a => { if (r <= 0) a.pause(); else { a.playbackRate = r; if (a.playState === 'paused') a.play(); } }); };
         const ramp = (node, from, to, ms) => { const n = Math.max(1, Math.round(ms / 120)); for (let i = 0; i <= n; i++) after(i * ms / n, () => pace(node, from + (to - from) * i / n)); };
         const field = ground.querySelector('.dtex.main .dtexin') || ground.querySelector('.dtexin');
+        // the cloud layer: while passing through it the window is full of cloud rushing by
+        const fog = el('div', 'dfog'); for (let i = 0; i < 7; i++) { const c = dimg(has('d_cloudbank') ? 'd_cloudbank' : 'd_cloud', ''); c.style.left = (-22 + (i * 37) % 78) + '%'; c.style.animationDelay = (-i * 0.23) + 's'; fog.append(c); } port.append(fog);
+        // above it: a floor of cloud where the land was
+        const landPic = field.style.backgroundImage, landSide = ground.style.background;
+        const sea = el('div', 'dsea'); for (let i = 0; i < 9; i++) { const c = dimg('d_cloud', ''); c.style.left = (i * 12.5 - 6) + '%'; c.style.top = ((i % 3) * 7 - 12) + '%'; c.style.width = (22 + (i % 2) * 8) + '%'; sea.append(c); } ground.after(sea);
+        const above = on => {      // swapped while the cloud hides everything
+          D.classList.toggle('above', on);
+          if (has('d_ground_clouds')) { field.style.backgroundImage = on ? 'url("' + U('assets/c_d_ground_clouds.png') + '")' : landPic; ground.style.background = on ? '#eef5fb' : landSide; }
+          else D.classList.toggle('seacss', on);
+        };
+        // through the layer: in (going up or down), swap, out
+        const through = (goingUp, then) => { D.classList.toggle('sinking', !goingUp); D.classList.add('infog'); hiss(3.4, 0.05, 0, 500, 900); after(1700, () => above(goingUp)); after(2800, () => D.classList.remove('infog')); after(3600, then); };
+        const HIGH = 16000;      // how long the flight above the clouds lasts
         if (!heli) {
           // the runway: a strip on the ground, there only near the airport
           const strip = el('div', 'dtex strip'), run = el('div', 'dtexin'); run.style.backgroundImage = 'url("' + U('assets/c_d_ground_' + (has('d_ground_runway') ? 'runway' : 'road') + '.png') + '")'; strip.append(run); ground.append(strip);
@@ -2613,22 +2636,29 @@ div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; b
           layS(); addEventListener('resize', layS); ctx.cleanup.push(() => removeEventListener('resize', layS));
           const tower = has('d_tower') ? dimg('d_tower', 'dap a') : el('span', 'dap a', '🗼'), hall = has('d_terminal') ? dimg('d_terminal', 'dap b') : el('span', 'dap b', '🏢');
           ground.before(tower, hall, dimg('d_hangar', 'dap c'), dimg('d_windsock', 'dap d'));
-          const taxi = () => { D.classList.add('aground', 'onstrip', 'atport'); D.classList.remove('passing'); alt(0); pace(field, 0); pace(run, 0.3); after(2600, go); };
-          const go = () => { sayF('이륙해요!'); D.classList.add('passing'); ramp(run, 0.3, 2.6, 3000); hiss(3.4, 0.1, 0, 300, 1600); after(3200, lift); };
-          const lift = () => { D.classList.remove('aground', 'onstrip', 'atport'); alt(17); pace(field, 1); after(2600, fly); };
-          const fly = () => { alt(2.5); sayF('하늘을 날아요!'); after(11000, down); };
-          const down = () => { sayF('착륙해요!'); alt(0); D.classList.remove('passing'); D.classList.add('onstrip'); pace(run, 1.8); after(3000, touch); };
-          const touch = () => { D.classList.add('aground'); pace(field, 0); tone(110, 0.2, 'sine', 0.18); hiss(0.5, 0.12, 0, 700, 300); ramp(run, 1.8, 0, 3200); after(3300, halt); };
-          const halt = () => { D.classList.add('atport'); sayF('도착했어요!'); sfx.yay(); after(3200, taxi); };
+          const taxi = () => { D.classList.add('aground', 'onstrip', 'atport'); D.classList.remove('passing'); alt(0); pace(field, 0); pace(run, 0.22); after(3600, go); };
+          const go = () => { sayF('이륙해요!'); D.classList.add('passing'); ramp(run, 0.22, 2.6, 5200); hiss(5.6, 0.1, 0, 300, 1600); after(5400, lift); };
+          const lift = () => { D.classList.remove('aground', 'onstrip', 'atport'); alt(17); pace(field, 1); after(3800, climb); };      // nose up: the ground drops away
+          const climb = () => { alt(7); after(3200, () => through(true, fly)); };      // the land below, smaller and smaller, then into the cloud
+          const fly = () => { alt(4); sayF('하늘을 날아요!'); after(HIGH, down); };
+          const down = () => { sayF('착륙해요!'); alt(1); through(false, under); };
+          const under = () => { alt(3); after(3600, final); };      // below the cloud: the land is back
+          const final = () => { alt(0); D.classList.remove('passing'); D.classList.add('onstrip'); pace(run, 1.8); after(4600, touch); };
+          const touch = () => { D.classList.add('aground'); pace(field, 0); tone(110, 0.2, 'sine', 0.18); hiss(0.5, 0.12, 0, 700, 300); ramp(run, 1.8, 0, 5200); after(5400, halt); };
+          const halt = () => { D.classList.add('atport'); sayF('도착했어요!'); sfx.yay(); after(3600, taxi); };
           after(60, taxi);
         } else {
           const pad = has('d_helipad') ? dimg('d_helipad', 'dpad') : el('div', 'dpad', 'H'); ground.after(pad);
-          const sit = () => { D.classList.add('aground', 'onpad'); alt(0); pace(field, 0); after(2600, up); };
-          const up = () => { sayF('이륙해요!'); D.classList.remove('onpad'); alt(10); after(2300, fly); };
-          const fly = () => { D.classList.remove('aground'); alt(3); pace(field, 1); sayF('하늘을 날아요!'); after(11000, down); };
-          const down = () => { sayF('착륙해요!'); D.classList.add('aground'); ramp(field, 1, 0, 2200); alt(8); after(2300, land); };
-          const land = () => { D.classList.add('onpad'); alt(0); after(2400, halt); };
-          const halt = () => { tone(110, 0.2, 'sine', 0.18); sayF('도착했어요!'); sfx.yay(); after(3000, sit); };
+          D.classList.add('onpad'); pad.style.transition = 'none'; void pad.offsetWidth; pad.style.transition = '';      // it is simply there at the start
+          const sit = () => { D.classList.add('aground', 'onpad'); alt(0); pace(field, 0); after(3200, up); };
+          const up = () => { sayF('이륙해요!'); D.classList.remove('onpad'); alt(9); after(4400, off); };      // straight up: the pad sinks away below
+          const off = () => { D.classList.remove('aground'); alt(6); pace(field, 1); after(3400, () => through(true, fly)); };
+          const fly = () => { alt(4); sayF('하늘을 날아요!'); after(HIGH, down); };
+          const down = () => { sayF('착륙해요!'); alt(1); through(false, under); };
+          const under = () => { alt(4); after(3400, slow); };
+          const slow = () => { D.classList.add('aground'); ramp(field, 1, 0, 3400); alt(8); after(3600, land); };
+          const land = () => { D.classList.add('onpad'); alt(0); after(4400, halt); };      // the pad comes up from below
+          const halt = () => { tone(110, 0.2, 'sine', 0.18); sayF('도착했어요!'); sfx.yay(); after(3400, sit); };
           after(60, sit);
         }
       }
