@@ -821,7 +821,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["택시: 친구를 태우면 미터기 요금이 올라가요","경찰차·소방차·구급차: 지붕 위에 차마다 다른 경광등이 생겼어요","탈것: 마주 오는 차가 자기 차선으로만 달려요","탈것: 집과 건물이 다가올수록 고르게 커져요","탈것: 차를 돌릴 때 창밖 풍경이 계속 보여요"],"en":["Taxi: the meter counts up while a friend rides along","Police car, fire engine, ambulance: each has its own light bar on the roof","Vehicles: oncoming cars keep to their own lane","Vehicles: houses and buildings grow evenly as you drive up","Vehicles: scenery sweeps past while the car turns round"]};
+  const NEWS = {"ko":["배: 뱃고동은 화면을 누를 때만 울려요","배: 친구를 섬에도, 부두에도 내려 줘요","배: 길에 놓는 고깔처럼 보이던 부표를 없앴어요","경찰차·소방차·구급차: 지붕 위에 차마다 다른 경광등이 생겼어요","택시: 친구를 태우면 미터기 요금이 올라가요"],"en":["Boat: the horn sounds only when you press the screen","Boat: friends get off at the island or at the pier","Boat: the buoys that looked like road cones are gone","Police car, fire engine, ambulance: each has its own light bar on the roof","Taxi: the meter counts up while a friend rides along"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2512,7 +2512,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const KIND = { train: 'rail', airplane: 'sky', helicopter: 'sky', boat: 'sea', rocket: 'space' };      // everything else drives on a road
     const HELM = { bus: 'big', truck: 'big', fire: 'big', tractor: 'big', bicycle: 'rider', motorcycle: 'rider', airplane: 'yoke', helicopter: 'yoke', rocket: 'stick', boat: 'helm', train: 'lever' };
     const HELMPIC = { wheel: 'd_wheel', big: 'd_wheel_bus', yoke: 'd_yoke_jet', helm: 'd_helm', lever: 'd_lever', stick: 'd_rocket' };      // the motorbike's and the bicycle's handlebars are part of their own picture
-    const SCENERY = { road: ['d_tree', 'd_pine', 'd_house', 'd_tree', 'd_sign', 'd_house', 'd_stop', 'd_light', 'd_mountain'], farm: ['d_tree', 'd_cow', 'd_pine', 'd_cow', 'd_house', 'd_mountain'], rail: ['d_pine', 'd_tree', 'd_pine', 'd_house', 'd_mountain', 'd_light'], sky: ['d_cloud'], sea: ['d_island', 'd_sailboat', 'd_dolphin', 'd_buoy', 'd_island', 'd_sailboat'], space: ['d_star', '✨', 'd_planet', 'd_comet', 'd_star', '✨', '✨'] };
+    const SCENERY = { road: ['d_tree', 'd_pine', 'd_house', 'd_tree', 'd_sign', 'd_house', 'd_stop', 'd_light', 'd_mountain'], farm: ['d_tree', 'd_cow', 'd_pine', 'd_cow', 'd_house', 'd_mountain'], rail: ['d_pine', 'd_tree', 'd_pine', 'd_house', 'd_mountain', 'd_light'], sky: ['d_cloud'], sea: ['d_island', 'd_sailboat', 'd_dolphin', 'd_island', 'd_sailboat'], space: ['d_star', '✨', 'd_planet', 'd_comet', 'd_star', '✨', '✨'] };
     const DASH = { car: 'd_dash_car', taxi: 'd_dash_car', ambulance: 'd_dash_car', police: 'd_dash_car', bus: 'd_dash_big', truck: 'd_dash_big', fire: 'd_dash_big', train: 'd_dash_train', boat: 'd_dash_boat', rocket: 'd_dash_rocket',
       airplane: 'd_dash_jet', helicopter: 'd_dash_heli', motorcycle: 'd_rider_moto', bicycle: 'd_rider_bike', tractor: 'd_rider_tractor' };
     const FITTED = ['d_dash_jet', 'd_dash_heli', 'd_rider_moto', 'd_rider_bike', 'd_rider_tractor'];      // shown in their own proportions, standing on the bottom edge
@@ -2528,7 +2528,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       police: [{ pic: 'q_thief', line: '도둑 잡아라!', act: 'catch', done: '도둑을 잡았어요!' }, { pic: 'q_policestation', label: '경찰서', end: true, line: '경찰서에 왔어요', drop: ['⭐', '✨'] }]
     };
     if (ASSETS.includes('assets/c_d_station.png')) MISSION.train = [{ pic: 'q_rider', withPic: 'd_station', withBig: true, line: '친구가 기차에 타요', act: 'board' }, { pic: 'd_station', big: true, label: '기차역', line: '기차역에 도착했어요', drop: ['💖', '✨'], well: 'q_rider' }];
-    if (ASSETS.includes('assets/c_d_pier.png')) MISSION.boat = [{ pic: 'q_rider', withPic: 'd_pier', withBig: true, line: '친구가 배에 타요', act: 'board' }, { pic: 'd_island', big: true, line: '섬에 도착했어요!', drop: ['💖', '✨', '🌴'], well: 'q_rider' }];
+    if (ASSETS.includes('assets/c_d_pier.png')) MISSION.boat = [{ pic: 'q_rider', withPic: 'd_pier', withBig: true, line: '친구가 배에 타요', act: 'board' }, { pic: 'd_island', big: true, line: '섬에 도착했어요!', drop: ['💖', '✨', '🌴'], well: 'q_rider' }, { pic: 'q_rider', withPic: 'd_pier', withBig: true, line: '친구가 배에 타요', act: 'board' }, { pic: 'd_pier', big: true, line: '친구가 내려요. 안녕!', drop: ['💖', '✨'], well: 'q_rider' }];
     const FLINES = { '이륙해요!': 'y_takeoff', '하늘을 날아요!': 'y_fly', '착륙해요!': 'y_land', '도착했어요!': 'y_arrive' };
     const LLINES = { '빨간불! 멈춰요': 'l_red', '초록불! 출발!': 'l_green' };
     const MLINES = { '친구가 버스에 타요': 'm_buson', '친구가 내려요. 안녕!': 'm_busoff', '손님을 태워요': 'm_taxion', '집에 도착했어요!': 'm_taxioff', '친구가 기차에 타요': 'm_trainon', '친구가 배에 타요': 'm_boaton', '섬에 도착했어요!': 'm_island', '기차역에 도착했어요': 'm_station', '불이 났어요! 물을 뿌려요!': 'm_fire', '불을 다 껐어요!': 'm_fireout', '소방서에 왔어요': 'm_firehome', '아픈 친구를 태워요': 'm_sick', '병원에 도착했어요': 'm_hospital', '도둑 잡아라!': 'm_thief', '도둑을 잡았어요!': 'm_caught', '경찰서에 왔어요': 'm_policehome' };
@@ -2598,7 +2598,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           road: [['d_tree', -0.3, 0.2], ['d_tree', 0.3, 0.2], ['d_house', -0.36, 0.3, 1], ['d_pine', 0.3, 0.17], ['d_pine', -0.3, 0.17], ['d_tree', 0.3, 0.2], ['d_tree', -0.3, 0.2], ['d_house', 0.36, 0.3], ['d_tree', 0.3, 0.2], ['d_stop', -0.2, 0.08], ['d_pine', -0.3, 0.17], ['d_pine', 0.3, 0.17]],
           farm: [['d_tree', -0.34, 0.2], ['d_cow', 0.36, 0.2], ['d_pine', -0.34, 0.17], ['d_tree', 0.34, 0.2], ['d_cow', -0.38, 0.2], ['d_house', 0.4, 0.3], ['d_tree', -0.34, 0.2], ['d_pine', 0.34, 0.17]],
           rail: [['d_pine', -0.3, 0.17], ['d_pine', 0.3, 0.17], ['d_tree', -0.3, 0.2], ['d_light', 0.2, 0.07], ['d_pine', 0.3, 0.17], ['d_house', -0.38, 0.3, 1], ['d_tree', 0.3, 0.2], ['d_pine', -0.3, 0.17]],
-          sea: [['d_buoy', 0.07, 0.035], ['d_island', -0.24, 0.13], ['d_buoy', -0.07, 0.035], ['d_sailboat', 0.22, 0.09], ['d_buoy', 0.07, 0.035], ['d_dolphin', -0.16, 0.06], ['d_buoy', -0.07, 0.035], ['d_island', 0.27, 0.13], ['d_sailboat', -0.22, 0.09]]
+          sea: [['d_dolphin', 0.13, 0.05], ['d_island', -0.24, 0.13], ['d_sailboat', 0.22, 0.09], ['d_dolphin', -0.16, 0.06], ['d_island', 0.27, 0.13], ['d_sailboat', -0.22, 0.09]]
         }[v.id === 'tractor' ? 'farm' : kind];
         const tin = tex.firstChild, items = []; let geo = null, k = 0, sinceRow = 0, last = performance.now(), driven = 0;
         // which side of the road: to the right of its middle, by this share of the strip's width (the road is 0.30 of it wide)
@@ -2680,13 +2680,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         requestAnimationFrame(step);
       }
       // the vehicle's own sound, round and round
-      let loop = null, loopG = null;
+      let loop = null, loopG = null, hornBuf = null, hornTill = 0;
       const mt = [];
       const loud = (to, secs) => { if (!loopG) return; const a = audio(), t = a.currentTime; loopG.gain.cancelScheduledValues(t); loopG.gain.setValueAtTime(loopG.gain.value, t); loopG.gain.linearRampToValueAtTime(to, t + secs); };
       const SOMETIMES = ['car', 'bicycle'].includes(v.id);      // a horn or a bell: only now and then
       const me = ride = { stop() { alive = false; clearInterval(sp); mt.forEach(clearTimeout); try { if (loop) loop.stop(); } catch (e) {} D.remove(); } };
       loadClip('assets/v_' + v.id + '.mp3').then(buf => {
-        if (ride !== me) return; const a = audio(), src = a.createBufferSource(), g = a.createGain();
+        if (ride !== me) return; if (kind === 'sea') { hornBuf = buf; return; }      // a ship is quiet until its horn is sounded
+        const a = audio(), src = a.createBufferSource(), g = a.createGain();
         if (SOMETIMES) {
           const once = () => { if (ride !== me) return; const one = a.createBufferSource(), g1 = a.createGain(); one.buffer = buf; g1.gain.value = 0.6; one.connect(g1); g1.connect(a.destination); one.start(); loop = one; mt.push(setTimeout(once, buf.duration * 1000 + 13000 + Math.random() * 12000)); };
           mt.push(setTimeout(once, 1500)); return;
@@ -2774,7 +2775,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const honk = () => {
         const now = performance.now(); if (now - lastHonk < 450) return; lastHonk = now;
         if (kind === 'rail') { glide('sine', [[0, 660], [0.5, 660]], 0.14, 0); glide('sine', [[0, 880], [0.5, 880]], 0.1, 0); }
-        else if (kind === 'sea') horn(110, 138, 0.6, 0, 0.14);
+        else if (kind === 'sea') { if (!hornBuf) horn(110, 138, 0.6, 0, 0.14); else if (now > hornTill) { const a = audio(), one = a.createBufferSource(), g1 = a.createGain(); one.buffer = hornBuf; g1.gain.value = 0.7; one.connect(g1); g1.connect(a.destination); one.start(); loop = one; hornTill = now + hornBuf.duration * 1000; } }
         else if (v.id === 'bicycle') [0, 1, 2, 3].forEach(k => tone(2200 + (k % 2) * 300, 0.12, 'sine', 0.16, k * 0.08));
         else if (kind === 'road') horn(420, 525, 0.22, 0);
         else tone(1320, 0.25, 'sine', 0.15);
@@ -2795,7 +2796,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const tellD = t => { cap.textContent = T(t); cap.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); cap.classList.remove('bounce'); void cap.offsetWidth; cap.classList.add('bounce'); voice(MLINES[t]); };
       const pan = el('div', 'dpan'), panSky = el('div', 'dpansky'), panLand = el('div', 'dpanland');
       { const cs = getComputedStyle(ground); panLand.style.backgroundColor = cs.backgroundColor; if (cs.backgroundImage !== 'none') panLand.style.backgroundImage = cs.backgroundImage;
-        const far = kind === 'sea' ? [['d_island', 9], ['d_sailboat', 4], ['d_island', 7], ['d_buoy', 1.4]] : [['d_mountain', 13], ['d_pine', 3.2], ['d_tree', 3.6], ['d_mountain', 9], ['d_house', 4.5], ['d_pine', 2.8], ['d_tree', 4]];
+        const far = kind === 'sea' ? [['d_island', 9], ['d_sailboat', 4], ['d_island', 7], ['d_sailboat', 3]] : [['d_mountain', 13], ['d_pine', 3.2], ['d_tree', 3.6], ['d_mountain', 9], ['d_house', 4.5], ['d_pine', 2.8], ['d_tree', 4]];
         pan.append(panSky, panLand); for (let i = 0; i < 16; i++) { const r = far[i % far.length], e = dimg(r[0], 'dpanit'); e.style.left = (3 + i * 6.2 + (i % 3) * 0.9) + '%'; e.style.width = r[1] + '%'; if (r[0] === 'd_mountain') e.style.zIndex = -1; pan.append(e); } port.prepend(pan); }
       // the taxi's meter: red lamp while empty, green and counting with a friend aboard
       const meter = v.id === 'taxi' && !dash.hidden ? el('div', 'dmeter') : null; let fare = 0, fareT = 0;
