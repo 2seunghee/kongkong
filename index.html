@@ -826,7 +826,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["배: 등대, 항구, 바닷가에 도착했을 때 안내 목소리가 나와요","탈것: 집과 나무가 지평선 너머에서 지붕부터 올라와요","사거리: 가로질러 가는 차가 앞을 보고 달려요","탈것: 차를 돌릴 때 창밖으로 풍경이 지나가요","탈것: 집과 건물이 길과 똑같은 빠르기로 커져요"],"en":["Boat: the voice now announces the lighthouse, the harbor and the beach","Vehicles: houses and trees rise over the horizon, roof first","Crossroads: the car driving across faces the way it goes","Vehicles: scenery passes the window while the car turns round","Vehicles: houses and buildings grow exactly as the road does"]};
+  const NEWS = {"ko":["탈것: 뒤로 가면 안내 목소리와 엔진 소리가 바로 멈춰요","감귤농장: 귤을 다 먹을 때까지 기다렸다가 새 귤이 저절로 나와요","생일 축하: 축하 장면이 끝난 뒤에 새 케이크가 나와요","배: 등대, 항구, 바닷가에 도착했을 때 안내 목소리가 나와요","탈것: 집과 나무가 지평선 너머에서 지붕부터 올라와요"],"en":["Vehicles: going back stops the voice and the engine noise at once","Tangerine farm: the tangerine is eaten to the end, then a new one comes by itself","Birthday: the new cake comes after the cheer is over","Boat: the voice announces the lighthouse, the harbor and the beach","Vehicles: houses and trees rise over the horizon, roof first"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2213,11 +2213,13 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       say.textContent = T(t); let spoken = false, shown = false; const go = () => { if (spoken && shown) ctx.later(next, 250); };
       voice(LINES[t], () => { spoken = true; go(); }); ctx.later(() => { shown = true; go(); }, 1100);
     };
+    let eating = null;      // the tangerine being eaten: touches wait until it is gone
     function win() {
       const mine = fruit; fruit.classList.add('happy'); sfx.yay(); burst(S, ...center(S, fruit), ['🍊', '✨', '💛', '🧡']);
       const nyam = () => {
         if (fruit !== mine) return;
-        tell('냠냠!'); fruit.classList.remove('happy'); done = true;      // a touch now brings a new one
+        tell('냠냠!'); fruit.classList.remove('happy'); eating = mine;
+        ctx.later(() => { if (eating === mine) eating = null; if (fruit !== mine) return; done = true; ctx.later(() => { if (fruit === mine && done) next(); }, 1500); }, 800 + 8 * 330 + 350);      // all eaten: a touch brings a new one, and so does a little wait
         const flesh = fruit.querySelector('.mflesh'), segs = el('div', 'msegs'), N = 8, order = [];
         for (let k = 0; k < N; k++) {
           // one segment: the slice of the picture between two of its dividing lines (they lie every 45 degrees)
@@ -2238,6 +2240,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     }
     box.addEventListener('pointerdown', e => {
       if (mode === 'farm') return;
+      if (eating && eating === fruit) return;
       if (done) { sfx.pop(); return next(); }
       if (busy || !fruit) return;
       drag = { x: e.clientX, y: e.clientY }; at = null; p = 0; try { box.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2300,7 +2303,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const a = audio(); if (!a || !h || !h.el) return;
         if (!refAn) { refAn = a.createAnalyser(); refAn.fftSize = 2048; refAn.smoothingTimeConstant = 0.5; refBuf = new Uint8Array(refAn.frequencyBinCount); duck = a.createGain(); duck.connect(refAn); duck.connect(a.destination);
           hp = [0, 1, 2, 3].map(() => a.createBiquadFilter()); hp.forEach((b, i) => { b.type = 'highpass'; b.frequency.value = 480; b.Q.value = [0.54, 1.34, 0.54, 1.34][i]; if (i) hp[i - 1].connect(b); }); hp[3].connect(duck); }
-        const src = a.createMediaElementSource(h.el); src.connect(hp[0]); songAt = performance.now();
+        if (lastSongSrc) { try { lastSongSrc.disconnect(); } catch (e) {} } const src = lastSongSrc = a.createMediaElementSource(h.el); src.connect(hp[0]); songAt = performance.now();
       } catch (e) {}
     }
     async function sing() {
@@ -2335,7 +2338,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         c.addEventListener('pointerdown', e => { e.stopPropagation(); if (!c.classList.contains('out')) { puff([c]); check(); } });      // a touch puts one candle out, with or without a microphone
         candles.push(c); cake.append(c);
       }
-      cake.addEventListener('pointerdown', () => { if (done) fresh(); });
+      cake.addEventListener('pointerdown', () => { if (done && performance.now() - doneAt > 2400 + twice()) fresh(); });      // not while the cheer is still on
       wrap.append(cake); num.textContent = '🕯️ ' + count; done = false;
       less.disabled = count <= 1; more.disabled = count >= 5;
     }
@@ -2344,9 +2347,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       list.forEach(c => { c.classList.add('out'); const sm = img('assets/c_d_smoke.png', 'smoke'); c.append(sm); setTimeout(() => sm.remove(), 1000); });
       tone(180, 0.18, 'sine', 0.06); tone(120, 0.25, 'sine', 0.05, 0.05);
     }
+    let doneAt = 0, lastSongSrc = null;
     function check() {
       if (done || lit().length) return;
-      done = true; sfx.yay(); tell('생일 축하해!');
+      done = true; doneAt = performance.now(); sfx.yay(); tell('생일 축하해!');
       const r = S.getBoundingClientRect(); [0.25, 0.5, 0.75].forEach((x, i) => ctx.later(() => burst(S, r.width * x, r.height * 0.35, ['🎉', '🎊', '🎈', '✨', '💖']), i * 250));
       ctx.later(() => { if (done && S.isConnected) say.textContent = T('케이크를 누르면 새 케이크!'); }, 2600);
     }
@@ -2450,11 +2454,13 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     listen(false);
 
     bake(false); say.textContent = T('후~ 불어 봐!');
-    ctx.later(sing, 1500);
+    ctx.later(sing, 1500 + twice());
   }
 
   /* ---------- 10. vehicles (emoji art, synthesized sounds) ---------- */
   // a tone whose pitch follows [time, frequency] points
+  const longSounds = [];      // engine noises and long glides still sounding: cut when the ride is left
+  const quietLong = () => { longSounds.splice(0).forEach(n => { try { n.stop(); } catch (e) {} }); };
   function glide(type, pts, vol = 0.15, when = 0) {
     const a = audio(); if (!a) return;
     try {
@@ -2463,6 +2469,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       pts.forEach(([t, fq]) => o.frequency.linearRampToValueAtTime(fq, t0 + t));
       g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.04); g.gain.setValueAtTime(vol, t0 + end - 0.08); g.gain.linearRampToValueAtTime(0.0001, t0 + end);
       o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + end + 0.05);
+      if (end > 1) { longSounds.push(o); o.onended = () => { const i = longSounds.indexOf(o); if (i >= 0) longSounds.splice(i, 1); }; }
     } catch (e) {}
   }
   // filtered noise for engines and wind; the filter moves from f0 to f1
@@ -2475,6 +2482,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       src.buffer = buf; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(f0, t0); fl.frequency.linearRampToValueAtTime(f1, t0 + dur);
       g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.05, dur / 3)); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
       src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(t0);
+      if (dur > 1) { longSounds.push(src); src.onended = () => { const i = longSounds.indexOf(src); if (i >= 0) longSounds.splice(i, 1); }; }
     } catch (e) {}
   }
   const horn = (f1, f2, len, when, vol = 0.1) => { glide('square', [[0, f1], [len, f1]], vol, when); glide('square', [[0, f2], [len, f2]], vol, when); };
@@ -2691,7 +2699,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const mt = [];
       const loud = (to, secs) => { if (!loopG) return; const a = audio(), t = a.currentTime; loopG.gain.cancelScheduledValues(t); loopG.gain.setValueAtTime(loopG.gain.value, t); loopG.gain.linearRampToValueAtTime(to, t + secs); };
       const SOMETIMES = ['car', 'bicycle'].includes(v.id);      // a horn or a bell: only now and then
-      const me = ride = { stop() { alive = false; clearInterval(sp); mt.forEach(clearTimeout); try { if (loop) loop.stop(); } catch (e) {} D.remove(); } };
+      const me = ride = { stop() { alive = false; clearInterval(sp); mt.forEach(clearTimeout); try { if (loop) loop.stop(); } catch (e) {} if (speaking) { speaking.stop(); speaking = null; } quietLong(); D.remove(); } };
       loadClip('assets/v_' + v.id + '.mp3').then(buf => {
         if (ride !== me) return; if (kind === 'sea') { hornBuf = buf; return; }      // a ship is quiet until its horn is sounded
         const a = audio(), src = a.createBufferSource(), g = a.createGain();
