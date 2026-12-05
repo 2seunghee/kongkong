@@ -467,10 +467,11 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
     linear-gradient(90deg, transparent 0, transparent calc((var(--c1) + var(--c2)) / 2 - (var(--g1) + var(--g2)) / 2), #9d8c83 0, #9d8c83 calc((var(--c1) + var(--c2)) / 2 + (var(--g1) + var(--g2)) / 2), transparent 0) center / 100% calc(var(--t) * 1.4) no-repeat,
     repeating-linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--t) * 7), transparent 0, transparent calc(var(--t) * 13)) center / 100% calc(var(--t) * 1.1) no-repeat,
     #9d8c83; }
-.dpan { position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; pointer-events: none; isolation: isolate; }
-.dpansky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--hz) - 1%); background: linear-gradient(#7cc6ff, #e4f5ff); z-index: -2; }
-.dpanland { position: absolute; left: 0; right: 0; top: calc(var(--hz) - 1%); bottom: 0; background: #8ccf7e; z-index: -2; }
-.dpanit { position: absolute; top: calc(var(--hz) - 1%); height: auto; max-width: none; translate: -50% -93%; }
+.dpan { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.dpanin { position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; }
+.dpanin .dsky { height: var(--hz); }
+.dpanland { position: absolute; left: 0; right: 0; top: var(--hz); bottom: 0; background: #8ccf7e repeat 0 0 / 9% auto; }
+.dpanit { position: absolute; top: var(--hz); height: auto; max-width: none; translate: -50% -93%; }
 .drive.sirened.framed .dframe { top: 10.5%; }
 .drive.sirened.framed .dsiren { top: auto; bottom: 88.6%; width: min(19%, 10.5vh); z-index: 3; }
 .drive.sirened.framed .dsiren.r { left: auto; right: 50.5%; } .drive.sirened.framed .dsiren.b { right: auto; left: 50.5%; }
@@ -483,7 +484,8 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .dmeter.on .dmlamp { background: #4cd964; box-shadow: 0 0 6px #4cd964; }
 .dmeter.paid { color: #fff; animation: bounce .5s; }
 .drive.sirened.framed .dbar { position: absolute; left: 50%; bottom: 88.6%; width: min(46%, 48vh); translate: -50% 0; z-index: 3; pointer-events: none; }
-.dbar img { display: block; width: 100%; height: auto; max-width: none; animation: dsiren .7s steps(1) infinite; }
+.dbar img { display: block; width: 100%; height: auto; max-width: none; animation: dbarflash .7s steps(1) infinite; }
+@keyframes dbarflash { 0% { filter: brightness(1.3); } 50% { filter: brightness(.7); } }
 .dbar img.l { clip-path: inset(0 50% 0 0); }
 .dbar img.r { position: absolute; left: 0; top: 0; clip-path: inset(0 0 0 50%); animation-delay: -.35s; }
 .dmeter.art { display: block; left: 61%; bottom: 84%; width: min(28%, 21vh); aspect-ratio: 513 / 215; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: center / 100% 100% no-repeat; container-type: inline-size; }
@@ -824,7 +826,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["배: 뱃고동은 화면을 누를 때만 울려요","배: 친구를 섬, 등대, 항구, 바닷가에 내려 줘요","배: 부표가 둥근 공 모양으로 바뀌었어요","경찰차·소방차·구급차: 지붕 위에 차마다 다른 경광등이 생겼어요","태운 친구들 얼굴이 나란히 보이고 옆에 모두 몇 명인지 나와요"],"en":["Boat: the horn sounds only when you press the screen","Boat: friends get off at the island, the lighthouse, the harbor or the beach","Boat: the buoys are round balls now","Police car, fire engine, ambulance: each has its own light bar on the roof","The friends you carried show side by side, with the total next to them"]};
+  const NEWS = {"ko":["탈것: 차를 돌릴 때 창밖으로 풍경이 지나가요","탈것: 집과 건물이 길과 똑같은 빠르기로 커져요","배: 친구를 섬, 등대, 항구, 바닷가에 내려 줘요","배: 뱃고동은 화면을 누를 때만 울려요","태운 친구들 얼굴이 나란히 보이고 옆에 모두 몇 명인지 나와요"],"en":["Vehicles: scenery passes the window while the car turns round","Vehicles: houses and buildings grow exactly as the road does","Boat: friends get off at the island, the lighthouse, the harbor or the beach","Boat: the horn sounds only when you press the screen","The friends you carried show side by side, with the total next to them"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2624,8 +2626,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           }
           const [s0, sy] = at(it.y); it.e.style.width = (it.w * geo.W) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
           // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
-          const near = it.y / geo.far, u = Math.max(0, 1 - it.y / (geo.stopY * (it.k || 1))), sc = s0 * Math.pow(0.22, Math.pow(u, 1.5));      // grows by the same share with every stretch of the way
-          it.e.style.opacity = Math.min(1, 0.25 + near / 0.1);
+          const near = it.y / geo.far, sc = s0;      // as large as the road itself is at that distance; far away it comes out of the haze
+          it.e.style.opacity = Math.min(1, 0.08 + near / 0.16);
           const xe = it.own ? it.x : it.x + lane * (it.x >= 0 ? 0.7 : 0.3);
           it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')';
         });
@@ -2797,10 +2799,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
       const cap = el('div', 'dsay', ''); D.append(cap);
       const tellD = t => { cap.textContent = T(t); cap.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); cap.classList.remove('bounce'); void cap.offsetWidth; cap.classList.add('bounce'); voice(MLINES[t]); };
-      const pan = el('div', 'dpan'), panSky = el('div', 'dpansky'), panLand = el('div', 'dpanland');
-      { const cs = getComputedStyle(ground); panLand.style.backgroundColor = cs.backgroundColor; if (cs.backgroundImage !== 'none') panLand.style.backgroundImage = cs.backgroundImage;
-        const far = kind === 'sea' ? [['d_island', 9], ['d_sailboat', 4], ['d_island', 7], ['d_sailboat', 3]] : [['d_mountain', 13], ['d_pine', 3.2], ['d_tree', 3.6], ['d_mountain', 9], ['d_house', 4.5], ['d_pine', 2.8], ['d_tree', 4]];
-        pan.append(panSky, panLand); for (let i = 0; i < 16; i++) { const r = far[i % far.length], e = dimg(r[0], 'dpanit'); e.style.left = (3 + i * 6.2 + (i % 3) * 0.9) + '%'; e.style.width = r[1] + '%'; if (r[0] === 'd_mountain') e.style.zIndex = -1; pan.append(e); } port.prepend(pan); }
+      const pan = el('div', 'dpan'), panIn = el('div', 'dpanin'), panLand = el('div', 'dpanland');
+      { const tile = kind === 'sea' ? 'assets/c_d_ground_sea.png' : 'assets/c_d_side_' + groundName + '.png'; panLand.style.backgroundColor = SIDE[groundName] || '#8ccf7e'; if (ASSETS.includes(tile)) panLand.style.backgroundImage = 'url("' + U(tile) + '")';
+        const far = kind === 'sea' ? [['d_island', 11], ['d_sailboat', 5], ['d_lighthouse', 6], ['d_island', 8], ['d_buoy', 2.2]].filter(r => ASSETS.includes('assets/c_' + r[0] + '.png')) : [['d_mountain', 15], ['d_pine', 4.2], ['d_tree', 4.8], ['d_mountain', 11], ['d_house', 6], ['d_pine', 3.6], ['d_tree', 5.2]];
+        panIn.append(el('div', 'dsky'), panLand); for (let i = 0; i < 16; i++) { const r = far[i % far.length], e = dimg(r[0], 'dpanit'); e.style.left = (3 + i * 6.2 + (i % 3) * 0.9) + '%'; e.style.width = r[1] + '%'; if (r[0] === 'd_mountain') e.style.zIndex = 0; else e.style.zIndex = 1; panIn.append(e); } pan.append(panIn); world.after(pan); }
       // the taxi's meter: red lamp while empty, green and counting with a friend aboard
       const meter = v.id === 'taxi' && !dash.hidden ? el('div', 'dmeter') : null; let fare = 0, fareT = 0;
       const fareShow = () => { meter.lastChild.textContent = '₩ ' + fare.toLocaleString('en-US'); };
@@ -2877,11 +2879,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             if (!end) { D.classList.remove('stopped'); G.hold = false; return go(4200); }
             // off on the next errand: turn round
             D.style.setProperty('--steer', '-200deg'); hiss(1.5, 0.07, 0, 500, 900);
-            pan.animate([{ translate: '-31% 0' }, { translate: '31% 0' }], { duration: 1700, easing: 'ease-in-out', fill: 'none' });
-            const swingOut = world.animate([{ translate: '0% 0%' }, { translate: '118% 0%' }], { duration: 850, easing: 'ease-in', fill: 'forwards' });
+            pan.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], { duration: 1700, easing: 'linear', fill: 'none' });
+            panIn.animate([{ translate: '-31% 0' }, { translate: '31% 0' }], { duration: 1700, easing: 'ease-in-out', fill: 'none' });
             after(850, () => {
-              G.drop(spot); G.flip(); swingOut.cancel();      // what was on the left is now on the right
-              world.animate([{ translate: '-118% 0%' }, { translate: '0% 0%' }], { duration: 850, easing: 'ease-out', fill: 'none' });
+              G.drop(spot); G.flip();      // what was on the left is now on the right
               after(350, () => D.style.setProperty('--steer', '0deg'));
               after(850, () => { D.classList.remove('stopped'); G.hold = false; go(3600); });
             });
