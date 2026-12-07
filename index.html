@@ -327,6 +327,19 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .hwrap.romp::before { animation: hshadow .8s linear infinite; }
 .hwrap.romp { animation: hromp 6.4s linear infinite; }
 .hwrap.romp .pic { animation: hhop .8s linear infinite; }
+.hwrap { --fh: 125%; } @media (min-aspect-ratio: 1/1) { .hwrap { --fh: 62%; } }
+.hwrap::before { transition: opacity .4s; }
+.hwrap.fly { animation: hfly 8s ease-in-out infinite; }
+.hwrap.fly::before { animation: hflysh 8s ease-in-out infinite; }
+.hwrap.fly .pic { animation: hflap .34s ease-in-out infinite; }
+.hfl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; }
+.hwrap.fly.hasfl .pic { opacity: 0; }
+.hwrap.fly .hfl.a { animation: hfla .34s steps(1) infinite; } .hwrap.fly .hfl.b { animation: hflb .34s steps(1) infinite; }
+@keyframes hfla { 0% { opacity: 1; } 50% { opacity: 0; } } @keyframes hflb { 0% { opacity: 0; } 50% { opacity: 1; } }
+/* up from the ground, round the sky and down again; the shadow is only there near the ground */
+@keyframes hfly { 0%, 4% { translate: -50% 0; scale: 1 1; } 25% { translate: -86% calc(var(--fh) * -.78); scale: 1 1; } 26.5% { translate: -86% calc(var(--fh) * -.8); scale: -1 1; } 50% { translate: -50% calc(var(--fh) * -1); scale: -1 1; } 73.5% { translate: -14% calc(var(--fh) * -.8); scale: -1 1; } 75% { translate: -14% calc(var(--fh) * -.78); scale: 1 1; } 96%, 100% { translate: -50% 0; scale: 1 1; } }
+@keyframes hflysh { 0%, 4% { opacity: 1; } 12% { opacity: 0; } 88% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes hflap { 0%, 100% { transform: translateY(0) scale(1, 1) rotate(-3deg); } 50% { transform: translateY(-5%) scale(1.06, .93) rotate(3deg); } }
 /* one hop: stand, crouch, up, down, squash on the ground; the run moves only while the feet are in the air, and the shadow keeps the same beats */
 @keyframes hhop { 0%, 100% { transform: translateY(0) scale(1, 1); } 7% { transform: translateY(0) scale(1.06, .92); } 14% { transform: translateY(0) scale(.98, 1.03); animation-timing-function: ease-out; } 49% { transform: translateY(-13%) scale(.97, 1.04); animation-timing-function: ease-in; } 84% { transform: translateY(0) scale(.98, 1.03); } 91% { transform: translateY(0) scale(1.07, .91); } }
 @keyframes hshadow { 0%, 14% { scale: 1; opacity: 1; animation-timing-function: ease-out; } 49% { scale: .66; opacity: .45; animation-timing-function: ease-in; } 84%, 100% { scale: 1; opacity: 1; } }
@@ -904,7 +917,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["풍선·모양·까꿍: 새 낙하산과 덮개 그림, \"잡았다!\"와 그림 완성 목소리가 들어왔어요","풍선 팡팡: 풍선 속 친구가 낙하산을 타고 내려와요. 눌러서 바구니에 담아요","풍선 팡팡: 가끔 커다란 풍선이 나와요. 세 번 눌러야 터져요","모양 맞추기: 한 판 걸러 집, 기차, 로켓, 꽃 같은 그림을 모양으로 완성해요","까꿍 놀이: 은박 말고도 낙엽 더미, 김 서린 창문, 눈, 상자 속에 숨어요"],"en":["Balloons, shapes, peekaboo: new parachute and cover art, plus voices for catching and finished pictures","Balloons: a friend inside floats down on a parachute — touch it to put it in the basket","Balloons: now and then a big balloon that takes three pops","Shapes: every other round the shapes build a picture — a house, a train, a rocket, a flower","Peekaboo: besides foil, friends hide under leaves, a misted window, snow, or in a box"]};
+  const NEWS = {"ko":["동물 소리: 부엉이, 까마귀, 참새, 비둘기는 사는 곳에서 날아다녀요","풍선·모양·까꿍: 새 낙하산과 덮개 그림, \"잡았다!\"와 그림 완성 목소리가 들어왔어요","풍선 팡팡: 풍선 속 친구가 낙하산을 타고 내려와요. 눌러서 바구니에 담아요","풍선 팡팡: 가끔 커다란 풍선이 나와요. 세 번 눌러야 터져요","모양 맞추기: 한 판 걸러 집, 기차, 로켓, 꽃 같은 그림을 모양으로 완성해요"],"en":["Animal sounds: the owl, crow, sparrow and pigeon now fly about where they live","Balloons, shapes, peekaboo: new parachute and cover art, plus voices for catching and finished pictures","Balloons: a friend inside floats down on a parachute — touch it to put it in the basket","Balloons: now and then a big balloon that takes three pops","Shapes: every other round the shapes build a picture — a house, a train, a rocket, a flower"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1369,6 +1382,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   // where each animal lives [name, sky, ground] and what it likes to eat [name, picture, stand-in]
   const HOMES = {"yard":["마당","#bfe6ff","#9bd37f"],"home":["집","#ffe9c9","#e0b98a"],"ranch":["목장","#bfe6ff","#8ccf7e"],"farm":["농장","#cfeaff","#b9d67a"],"forest":["숲","#bfe3c9","#5fa862"],"bamboo":["대나무 숲","#d6f0c6","#7dbb6b"],"savanna":["초원","#ffe2a8","#d9b45f"],"arctic":["북극","#bfe0ff","#f1f8ff"],"sea":["바다","#bfe6ff","#4da3d9"],"pond":["연못","#cdeeff","#74c2b0"],"river":["강","#cdeeff","#5fb0c9"],"park":["공원","#bfe6ff","#a5d98a"]};
   const LIVES = { dog: 'yard', cat: 'home', panda: 'bamboo', bear: 'forest', polarbear: 'arctic', rabbit: 'forest', crocodile: 'river', sheep: 'ranch', goat: 'ranch', rooster: 'farm', hen: 'farm', horse: 'ranch', donkey: 'ranch', elephant: 'savanna', owl: 'forest', crow: 'forest', wolf: 'forest', goose: 'pond', frog: 'pond', dolphin: 'sea', lion: 'savanna', chick: 'farm', sparrow: 'park', whale: 'sea', pigeon: 'park', peacock: 'forest', pig: 'farm', duck: 'pond', cow: 'ranch' };
+  const FLIERS = ['owl', 'crow', 'sparrow', 'pigeon'];
   const FOODS = {"meat":["고기","t_meat","🍖"],"fish":["생선","t_fish","🐟"],"bamboo":["대나무","e_bamboo","🎋"],"honey":["꿀","e_honey","🍯"],"carrot":["당근","t_carrot","🥕"],"grass":["풀","e_grass","🌿"],"seeds":["모이","e_seeds","🌾"],"banana":["바나나","t_banana","🍌"],"bug":["벌레","e_bug","🐛"],"berry":["열매","e_berry","🫐"],"shrimp":["새우","e_shrimp","🦐"],"apple":["사과","t_apple","🍎"],"milk":["우유","t_milk","🥛"]};
   const EATS = { dog: 'meat', cat: 'fish', panda: 'bamboo', bear: 'honey', polarbear: 'fish', rabbit: 'carrot', crocodile: 'fish', sheep: 'grass', goat: 'grass', rooster: 'seeds', hen: 'seeds', horse: 'carrot', donkey: 'carrot', elephant: 'banana', owl: 'bug', crow: 'berry', wolf: 'meat', goose: 'grass', frog: 'bug', dolphin: 'fish', lion: 'meat', chick: 'seeds', sparrow: 'seeds', whale: 'shrimp', pigeon: 'seeds', peacock: 'berry', pig: 'apple', duck: 'bug', cow: 'milk' };
   const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? '이' : '가'; };      // 생선이, 고기가
@@ -1389,7 +1403,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const JOYS = ['너무 신나요!', '정말 좋아요!', '같이 놀아요!', '여기가 최고예요!', '매일매일 즐거워요!', '놀러 오세요!', '참 행복해요!']; let lastJoy = -1;
     const habitat = (a, art, after) => {
       const hk = LIVES[a.id] || 'forest', [place, sky, land] = HOMES[hk], fk = EATS[a.id] || 'apple', [food, fart, fem] = FOODS[fk];
-      const sc = el('div', 'habitat'), say = el('div', 'hsay', ''), wrap = el('div', 'hwrap romp'), p = pic(art); let alive = true, v = null;
+      const mv = FLIERS.includes(a.id) ? 'fly' : 'romp', sc = el('div', 'habitat'), say = el('div', 'hsay', ''), wrap = el('div', 'hwrap ' + mv), p = pic(art); let alive = true, v = null;
+      if (mv === 'fly') { const fa = art.replace(/.png$/, '_fly1.png'), fb = art.replace(/.png$/, '_fly2.png'); if (ASSETS.includes(fa) && ASSETS.includes(fb)) { [fa, fb].forEach((u, i) => { const im = document.createElement('img'); im.className = 'hfl ' + (i ? 'b' : 'a'); im.src = U(u); im.alt = ''; im.draggable = false; wrap.append(im); }); wrap.classList.add('hasfl'); } }
+      const down = () => { if (mv !== 'fly') { wrap.classList.remove('romp'); return; } const cs = getComputedStyle(wrap); wrap.style.transition = 'none'; wrap.style.translate = cs.translate; wrap.classList.remove('fly'); void wrap.offsetWidth; wrap.style.transition = 'translate .7s ease-out'; wrap.style.translate = ''; };      // glides down from wherever it is
       sc.style.setProperty('--sky', sky); sc.style.setProperty('--land', land);
       const bg = 'assets/c_h_' + hk + '.jpg'; if (ASSETS.includes(bg)) sc.style.backgroundImage = 'url("' + U(bg) + '")';
       wrap.append(p); sc.append(say, wrap); S.append(sc); perform(p, true); const mouth = mouthOf(p);
@@ -1409,7 +1425,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const a1 = '나는 ' + place + '에 살아요.', b1 = JOYS[ji], split = VOICE_KEYS.includes('hw_' + hk) && VOICE_KEYS.includes('hj_' + ji);
       const line1 = lang === 'ko' ? a1 + ' ' + b1 : lang === 'en' ? EN[a1] + ' ' + EN[b1] : a1 + ' ' + b1 + '\n' + EN[a1] + ' ' + EN[b1];
       tell(line1, split ? ['hw_' + hk, 'hj_' + ji] : 'h_' + hk, 4200, () => {
-        wrap.classList.remove('romp');
+        down();
         let f; if (ASSETS.includes('assets/c_' + fart + '.png')) { f = document.createElement('img'); f.src = U('assets/c_' + fart + '.png'); f.alt = ''; f.draggable = false; } else f = el('span', '', fem);
         f.className = 'hfood'; f.style.pointerEvents = 'auto'; wrap.append(f); mouth.then(([mx]) => { if (mx < 0.45 && f.style.left === '') { f.style.transition = 'none'; f.style.left = '-12%'; void f.offsetWidth; f.style.transition = ''; } });
         let ate = false; const eat = () => {
@@ -1417,7 +1433,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           mouth.then(([mx, my]) => {
             if (!alive) return; f.style.left = (mx * 100) + '%'; f.style.top = (my * 100 + 5) + '%';
             [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => { if (!alive) return; f.style.scale = sz; pulse(p, 240); tone(170 + i * 25, 0.07, 'square', 0.07); tone(250, 0.05, 'triangle', 0.08, 0.09); }, 600 + i * 480));
-            ctx.later(() => { if (!alive) return; f.remove(); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.classList.add('romp'); }, 600 + 3 * 480 + 150);
+            ctx.later(() => { if (!alive) return; f.remove(); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.style.transition = ''; wrap.classList.add(mv); }, 600 + 3 * 480 + 150);
             ctx.later(end, 600 + 3 * 480 + 2600);
           });
         };
