@@ -297,7 +297,9 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .hsay:empty { display: none; }
 .hwrap { position: absolute; left: 50%; bottom: 9%; width: min(54vw, 34vh); aspect-ratio: 1; translate: -50% 0; }
 .hwrap .pic { width: 100%; height: 100%; }
-.hwrap::before { content: ""; position: absolute; left: 17%; right: 17%; bottom: 6%; height: 10%; border-radius: 50%; background: rgba(50, 35, 20, .24); filter: blur(4px); z-index: -1; }
+.hwrap::before { content: ""; position: absolute; left: var(--sx, 20%); width: var(--sw, 60%); top: var(--sy, 86%); height: 8%; border-radius: 50%; background: rgba(50, 35, 20, .3); filter: blur(3px); z-index: -1; }
+.hwrap.romp::before { animation: hshadow .55s ease-in-out infinite; }
+@keyframes hshadow { 0%, 100% { scale: 1; opacity: 1; } 40%, 60% { scale: .72; opacity: .55; } 90% { scale: 1.06; opacity: 1; } }
 .hwrap.romp { animation: hromp 3.4s ease-in-out infinite; }
 .hwrap.romp .pic { animation: hop .55s ease-in-out infinite; }
 @keyframes hromp { 0%, 100% { translate: -50% 0; scale: 1 1; } 22% { translate: -85% 0; scale: 1 1; } 25% { translate: -85% 0; scale: -1 1; } 72% { translate: -15% 0; scale: -1 1; } 75% { translate: -15% 0; scale: 1 1; } }
@@ -1340,6 +1342,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       sc.style.setProperty('--sky', sky); sc.style.setProperty('--land', land);
       const bg = 'assets/c_h_' + hk + '.jpg'; if (ASSETS.includes(bg)) sc.style.backgroundImage = 'url("' + U(bg) + '")';
       wrap.append(p); sc.append(say, wrap); S.append(sc); perform(p, true); const mouth = mouthOf(p);
+      { const im = new Image(); im.onload = () => { try {      // where the feet are in this picture
+          const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.drawImage(im, 0, 0, N, N); const d = x.getImageData(0, 0, N, N).data, on = (px, py) => d[(py * N + px) * 4 + 3] > 128;
+          let fy = -1; for (let y = N - 1; y >= 0 && fy < 0; y--) for (let px = 0; px < N; px++) if (on(px, y)) { fy = y; break; }
+          if (fy < 0) return; let x0 = N, x1 = -1; for (let y = Math.max(0, fy - 7); y <= fy; y++) for (let px = 0; px < N; px++) if (on(px, y)) { if (px < x0) x0 = px; if (px > x1) x1 = px; }
+          const l = x0 / N * 100 - 5, w = (x1 + 1 - x0) / N * 100 + 10; wrap.style.setProperty('--sx', l + '%'); wrap.style.setProperty('--sw', w + '%'); wrap.style.setProperty('--sy', ((fy + 1) / N * 100 - 5.5) + '%');
+        } catch (e) {} }; im.src = U(art); }
       killScene = () => { alive = false; killScene = null; if (v) v.stop(); sc.remove(); };
       const end = () => { if (!alive) return; killScene(); after(); };
       const tell = (line, key, min, then) => { say.textContent = T(line); say.classList.remove('bounce'); void say.offsetWidth; say.classList.add('bounce'); let n = 2; const go = () => { if (alive && --n === 0) then(); }; v = voice(key, go); ctx.later(go, min + twice()); };
