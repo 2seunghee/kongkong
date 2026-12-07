@@ -297,6 +297,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .hsay:empty { display: none; }
 .hwrap { position: absolute; left: 50%; bottom: 9%; width: min(54vw, 34vh); aspect-ratio: 1; translate: -50% 0; }
 .hwrap .pic { width: 100%; height: 100%; }
+.hwrap::before { content: ""; position: absolute; left: 17%; right: 17%; bottom: 6%; height: 10%; border-radius: 50%; background: rgba(50, 35, 20, .24); filter: blur(4px); z-index: -1; }
 .hwrap.romp { animation: hromp 3.4s ease-in-out infinite; }
 .hwrap.romp .pic { animation: hop .55s ease-in-out infinite; }
 @keyframes hromp { 0%, 100% { translate: -50% 0; scale: 1 1; } 22% { translate: -85% 0; scale: 1 1; } 25% { translate: -85% 0; scale: -1 1; } 72% { translate: -15% 0; scale: -1 1; } 75% { translate: -15% 0; scale: 1 1; } }
@@ -860,7 +861,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["까꿍 놀이: \"나는 누굴까요?\"를 목소리로 물어요","동물 소리: 사는 곳 장면의 글자가 흰 말풍선 안에 또렷하게 보여요","동물 소리: 마당, 목장, 북극, 바닷속 등 사는 곳 그림 12장이 생겼어요","동물 소리: \"나는 ○○에 살아요\", \"나는 ○○가 좋아요\"를 목소리로 말해요","동물 소리: 대나무, 꿀, 풀, 씨앗, 애벌레, 열매, 새우 그림이 새로 왔어요"],"en":["Peekaboo: \"Who am I?\" is now spoken","Animal sounds: the words in the home scene sit in a white bubble, easy to read","Animal sounds: twelve pictures of where animals live — yard, ranch, Arctic, under the sea and more","Animal sounds: \"I live in …\" and \"I like …\" are now spoken","Animal sounds: new pictures of bamboo, honey, grass, seeds, a caterpillar, berries and a shrimp"]};
+  const NEWS = {"ko":["동물 소리: 사는 곳에서 동물 발밑에 그림자가 생겼어요","까꿍 놀이: \"나는 누굴까요?\"를 목소리로 물어요","동물 소리: 사는 곳 장면의 글자가 흰 말풍선 안에 또렷하게 보여요","동물 소리: 마당, 목장, 북극, 바닷속 등 사는 곳 그림 12장이 생겼어요","동물 소리: \"나는 ○○에 살아요\", \"나는 ○○가 좋아요\"를 목소리로 말해요"],"en":["Animal sounds: a soft shadow under the animal at home","Peekaboo: \"Who am I?\" is now spoken","Animal sounds: the words in the home scene sit in a white bubble, easy to read","Animal sounds: twelve pictures of where animals live — yard, ranch, Arctic, under the sea and more","Animal sounds: \"I live in …\" and \"I like …\" are now spoken"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
