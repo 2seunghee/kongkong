@@ -299,13 +299,13 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .hwrap .pic { width: 100%; height: 100%; transform-origin: 50% var(--fy, 90%); }
 .hwrap .pic.frames .fbody { animation: none !important; }
 .hwrap::before { content: ""; position: absolute; left: var(--sx, 20%); width: var(--sw, 60%); top: var(--sy, 86%); height: 7%; border-radius: 50%; background: rgba(50, 35, 20, .26); filter: blur(2.5px); z-index: -1; }
-.hwrap.romp::before { animation: hshadow .72s linear infinite; }
-.hwrap.romp { animation: hromp 5.76s linear infinite; }
-.hwrap.romp .pic { animation: hhop .72s linear infinite; }
-/* one hop: crouch, up, down, land; the shadow follows the same beats; the run moves only while the feet are in the air */
-@keyframes hhop { 0%, 100% { transform: translateY(0) scale(1, 1); animation-timing-function: ease-out; } 12% { transform: translateY(0) scale(1.05, .93); animation-timing-function: ease-out; } 50% { transform: translateY(-11%) scale(.97, 1.04); animation-timing-function: ease-in; } 86% { transform: translateY(0) scale(1.05, .94); animation-timing-function: ease-out; } }
-@keyframes hshadow { 0%, 12%, 86%, 100% { scale: 1; opacity: 1; animation-timing-function: ease-out; } 50% { scale: .7; opacity: .5; animation-timing-function: ease-in; } }
-@keyframes hromp { 0% { translate: -50% 0; scale: 1 1; } 12.5% { translate: -62% 0; scale: 1 1; } 25% { translate: -74% 0; scale: 1 1; } 26.5% { translate: -74% 0; scale: -1 1; } 37.5% { translate: -62% 0; scale: -1 1; } 50% { translate: -50% 0; scale: -1 1; } 62.5% { translate: -38% 0; scale: -1 1; } 75% { translate: -26% 0; scale: -1 1; } 76.5% { translate: -26% 0; scale: 1 1; } 87.5% { translate: -38% 0; scale: 1 1; } 100% { translate: -50% 0; scale: 1 1; } }
+.hwrap.romp::before { animation: hshadow .8s linear infinite; }
+.hwrap.romp { animation: hromp 6.4s linear infinite; }
+.hwrap.romp .pic { animation: hhop .8s linear infinite; }
+/* one hop: stand, crouch, up, down, squash on the ground; the run moves only while the feet are in the air, and the shadow keeps the same beats */
+@keyframes hhop { 0%, 100% { transform: translateY(0) scale(1, 1); } 7% { transform: translateY(0) scale(1.06, .92); } 14% { transform: translateY(0) scale(.98, 1.03); animation-timing-function: ease-out; } 49% { transform: translateY(-13%) scale(.97, 1.04); animation-timing-function: ease-in; } 84% { transform: translateY(0) scale(.98, 1.03); } 91% { transform: translateY(0) scale(1.07, .91); } }
+@keyframes hshadow { 0%, 14% { scale: 1; opacity: 1; animation-timing-function: ease-out; } 49% { scale: .66; opacity: .45; animation-timing-function: ease-in; } 84%, 100% { scale: 1; opacity: 1; } }
+@keyframes hromp { 0% { translate: -50% 0; scale: 1 1; } 1.75% { translate: -50% 0; scale: 1 1; } 10.5% { translate: -62% 0; scale: 1 1; } 12.5% { translate: -62% 0; scale: 1 1; } 14.25% { translate: -62% 0; scale: 1 1; } 23% { translate: -74% 0; scale: 1 1; } 25% { translate: -74% 0; scale: -1 1; } 26.75% { translate: -74% 0; scale: -1 1; } 35.5% { translate: -62% 0; scale: -1 1; } 37.5% { translate: -62% 0; scale: -1 1; } 39.25% { translate: -62% 0; scale: -1 1; } 48% { translate: -50% 0; scale: -1 1; } 50% { translate: -50% 0; scale: -1 1; } 51.75% { translate: -50% 0; scale: -1 1; } 60.5% { translate: -38% 0; scale: -1 1; } 62.5% { translate: -38% 0; scale: -1 1; } 64.25% { translate: -38% 0; scale: -1 1; } 73% { translate: -26% 0; scale: -1 1; } 75% { translate: -26% 0; scale: 1 1; } 76.75% { translate: -26% 0; scale: 1 1; } 85.5% { translate: -38% 0; scale: 1 1; } 87.5% { translate: -38% 0; scale: 1 1; } 89.25% { translate: -38% 0; scale: 1 1; } 98% { translate: -50% 0; scale: 1 1; } 100% { translate: -50% 0; scale: 1 1; } }
 .hfood { position: absolute; left: 112%; top: 62%; width: 44%; height: auto; font-size: min(20vw, 12vh); line-height: 1; translate: -50% -50%; transition: left .5s ease-in, top .5s ease-in, scale .22s; animation: in-pop .4s ease-out; pointer-events: none; }
 .shout .htap { position: absolute; left: 60%; top: 50%; width: min(18vw, 11vh); height: auto; animation: dtap .8s ease-in-out infinite; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); pointer-events: none; }
 
@@ -866,7 +866,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["동물 소리: \"너무 신나요!\" 말고도 \"같이 놀아요!\", \"놀러 오세요!\" 등 일곱 가지로 말해요","까꿍 놀이: 다음 친구가 은박에 가려지기 전에 잠깐 보이던 것을 고쳤어요","동물 소리: 사는 곳에서 뛰는 모습과 그림자가 자연스러워졌어요","동물 소리: 사는 곳 장면의 글자가 흰 말풍선 안에 또렷하게 보여요","까꿍 놀이: \"나는 누굴까요?\"를 목소리로 물어요"],"en":["Animal sounds: seven different happy lines — \"Let's play together!\", \"Come and visit!\" and more","Peekaboo: the next friend no longer shows for a moment before the foil covers it","Animal sounds: hopping at home and its shadow look more natural","Animal sounds: the words in the home scene sit in a white bubble","Peekaboo: \"Who am I?\" is now spoken"]};
+  const NEWS = {"ko":["동물 소리: 뛰어놀 때 땅에 내려앉았다가 다시 뛰어요","동물 소리: \"너무 신나요!\" 말고도 \"같이 놀아요!\", \"놀러 오세요!\" 등 일곱 가지로 말해요","까꿍 놀이: 다음 친구가 은박에 가려지기 전에 잠깐 보이던 것을 고쳤어요","동물 소리: 사는 곳에서 뛰는 모습과 그림자가 자연스러워졌어요","동물 소리: 사는 곳 장면의 글자가 흰 말풍선 안에 또렷하게 보여요"],"en":["Animal sounds: the animal lands on the ground between hops","Animal sounds: seven different happy lines — \"Let's play together!\", \"Come and visit!\" and more","Peekaboo: the next friend no longer shows for a moment before the foil covers it","Animal sounds: hopping at home and its shadow look more natural","Animal sounds: the words in the home scene sit in a white bubble"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1359,7 +1359,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.drawImage(im, 0, 0, N, N); const d = x.getImageData(0, 0, N, N).data, on = (px, py) => d[(py * N + px) * 4 + 3] > 128;
           let fy = -1; for (let y = N - 1; y >= 0 && fy < 0; y--) for (let px = 0; px < N; px++) if (on(px, y)) { fy = y; break; }
           if (fy < 0) return; let x0 = N, x1 = -1; for (let y = Math.max(0, fy - 7); y <= fy; y++) for (let px = 0; px < N; px++) if (on(px, y)) { if (px < x0) x0 = px; if (px > x1) x1 = px; }
-          const l = x0 / N * 100 - 5, w = (x1 + 1 - x0) / N * 100 + 10; wrap.style.setProperty('--sx', l + '%'); wrap.style.setProperty('--sw', w + '%'); wrap.style.setProperty('--sy', ((fy + 1) / N * 100 - 5) + '%'); wrap.style.setProperty('--fy', ((fy + 1) / N * 100) + '%');
+          const l = x0 / N * 100 - 5, w = (x1 + 1 - x0) / N * 100 + 10; wrap.style.setProperty('--sx', l + '%'); wrap.style.setProperty('--sw', w + '%'); wrap.style.setProperty('--sy', ((fy + 1) / N * 100 - 5.8) + '%'); wrap.style.setProperty('--fy', ((fy + 1) / N * 100) + '%');
         } catch (e) {} }; im.src = U(art); }
       killScene = () => { alive = false; killScene = null; if (v) v.stop(); sc.remove(); };
       const end = () => { if (!alive) return; killScene(); after(); };
