@@ -1437,7 +1437,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             ctx.later(end, 600 + 3 * 480 + 2600);
           });
         };
-        ctx.later(() => { if (alive && !ate) eatNow = eat; }, 450);
+        ctx.later(() => { if (alive && !ate) eatNow = eat; }, mv === 'fly' ? 850 : 450);
         tell('나는 ' + food + josa(food) + ' 좋아요. 냠냠!', 'e_' + fk, 2600, eat);
       });
     };
