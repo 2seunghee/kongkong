@@ -286,6 +286,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .scratch.open .sfoil { opacity: 0; pointer-events: none; }
 .sname { position: absolute; left: 0; right: 0; bottom: 2.5%; text-align: center; font-family: var(--display); font-size: clamp(1.3rem, 6.4vw, 2.2rem); line-height: 1.2; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .sname.on { opacity: 1; }
+@media (min-aspect-ratio: 1/1) { .g-peek .sask { left: 1%; right: auto; width: 27%; top: 50%; translate: 0 -50%; font-size: clamp(1.2rem, 4.2vw, 2.4rem); } .scratch { top: 50%; width: min(40vw, 66vh); } .sname { left: auto; right: 1%; width: 27%; bottom: auto; top: 50%; translate: 0 -50%; font-size: clamp(1.1rem, 3.6vw, 2rem); } }
 .sname b { display: block; font-weight: inherit; font-size: 1.2em; }
 .shand { position: absolute; left: 50%; top: 50%; width: 20%; height: auto; z-index: 2; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); animation: srub 1.8s ease-in-out infinite; }
 @keyframes srub { 0%, 100% { translate: -110% -20%; } 25% { translate: 40% -70%; } 50% { translate: -80% 20%; } 75% { translate: 50% -10%; } }
@@ -858,7 +859,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["까꿍 놀이: 은박을 문질러 벗기면 숨은 동물이 나와요","동물 소리: 동물을 한 번 더 누르면 사는 곳에서 뛰어놀고 좋아하는 것을 먹어요","동물 소리: 젖소가 새로 왔어요","모양 맞추기: 눌러서는 안 맞춰지고, 끌어다 놓아야 해요"],"en":["Peekaboo: rub the silver foil off to find the hidden animal","Animal sounds: tap the animal again to see where it lives and what it loves to eat","Animal sounds: the cow has joined","Shapes: a tap no longer fits a piece; drag it to its hole"]};
+  const NEWS = {"ko":["까꿍 놀이: 가운데만 문질러도 열리고, 놀이 이름이 끝까지 들려요","까꿍 놀이: 은박을 문질러 벗기면 숨은 동물이 나와요","동물 소리: 동물을 한 번 더 누르면 사는 곳에서 뛰어놀고 좋아하는 것을 먹어요","동물 소리: 젖소가 새로 왔어요","모양 맞추기: 눌러서는 안 맞춰지고, 끌어다 놓아야 해요"],"en":["Peekaboo: rubbing the middle is enough, and the game's name is heard to the end","Peekaboo: rub the silver foil off to find the hidden animal","Animal sounds: tap the animal again to see where it lives and what it loves to eat","Animal sounds: the cow has joined","Shapes: a tap no longer fits a piece; drag it to its hole"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1336,7 +1337,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const sc = el('div', 'habitat'), say = el('div', 'hsay', ''), wrap = el('div', 'hwrap romp'), p = pic(art); let alive = true, v = null;
       sc.style.setProperty('--sky', sky); sc.style.setProperty('--land', land);
       const bg = 'assets/c_h_' + hk + '.png'; if (ASSETS.includes(bg)) sc.style.backgroundImage = 'url("' + U(bg) + '")';
-      wrap.append(p); sc.append(say, wrap); S.append(sc); perform(p, true);
+      wrap.append(p); sc.append(say, wrap); S.append(sc); perform(p, true); const mouth = mouthOf(p);
       killScene = () => { alive = false; killScene = null; if (v) v.stop(); sc.remove(); };
       const end = () => { if (!alive) return; killScene(); after(); };
       const tell = (line, key, min, then) => { say.textContent = T(line); say.classList.remove('bounce'); void say.offsetWidth; say.classList.add('bounce'); let n = 2; const go = () => { if (alive && --n === 0) then(); }; v = voice(key, go); ctx.later(go, min + twice()); };
@@ -1344,9 +1345,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       tell('나는 ' + place + '에 살아요. 너무 신나요!', 'h_' + hk, 4200, () => {
         wrap.classList.remove('romp');
         let f; if (ASSETS.includes('assets/c_' + fart + '.png')) { f = document.createElement('img'); f.src = U('assets/c_' + fart + '.png'); f.alt = ''; f.draggable = false; } else f = el('span', '', fem);
-        f.className = 'hfood'; wrap.append(f);
+        f.className = 'hfood'; wrap.append(f); mouth.then(([mx]) => { if (mx < 0.45 && f.style.left === '') { f.style.transition = 'none'; f.style.left = '-12%'; void f.offsetWidth; f.style.transition = ''; } });
         tell('나는 ' + food + josa(food) + ' 좋아요. 냠냠!', 'e_' + fk, 2600, () => {
-          mouthOf(p).then(([mx, my]) => {
+          mouth.then(([mx, my]) => {
             if (!alive) return; f.style.left = (mx * 100) + '%'; f.style.top = (my * 100 + 5) + '%';
             [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => { if (!alive) return; f.style.scale = sz; pulse(p, 240); tone(170 + i * 25, 0.07, 'square', 0.07); tone(250, 0.05, 'triangle', 0.08, 0.09); }, 600 + i * 480));
             ctx.later(() => { if (!alive) return; f.remove(); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.classList.add('romp'); }, 600 + 3 * 480 + 150);
@@ -1420,7 +1421,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const S = ctx.stage; S.classList.add('g-peek');
     let pool = ANIMALS.flatMap(a => Array.from({ length: favW('a:' + a.id) }, () => ({ n: a.n, a })));
     store.all().then(cs => { cs.filter(c => c.photo).forEach(c => { pool.push({ n: c.name, card: c }); pool.push({ n: c.name, card: c }); }); });
-    let cry = null, last = '', nextT = null, lastRub = 0; ctx.cleanup.push(() => { if (cry) cry.stop(); });
+    let cry = null, last = '', nextT = null, lastRub = 0, roundAt = 0, first = true; ctx.cleanup.push(() => { if (cry) cry.stop(); });
     const ask = el('div', 'sask', ''), card = el('div', 'scratch'), under = el('div', 'sunder'), foil = document.createElement('canvas'), name = el('div', 'sname', '');
     foil.className = 'sfoil'; card.append(under, foil); S.append(ask, card, name);
     const G = 12; let cells = new Uint8Array(G * G), got = 0, open = true, it = null, px = 0, py = 0, down = false, hand = null;
@@ -1444,9 +1445,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       let src;
       if (it.card) { src = urlOf(pick(it.card.photos)); const im = el('img', 'photo'); im.src = src; im.alt = ''; under.append(im); it.pic = null; paint(null); }
       else { it.art = artOf(it.a); src = U(it.art); it.pic = picEl(it.art); under.append(it.pic); paint(null); const im = new Image(); im.onload = () => { if (!open && got === 0 && last === it.n) paint(im); }; im.src = src; }
-      card.classList.remove('open'); open = false; voice('p_who');
-      if (!hand && ASSETS.includes('assets/c_d_tap.png')) { hand = document.createElement('img'); hand.className = 'shand'; hand.src = U('assets/c_d_tap.png'); hand.alt = ''; card.append(hand); }
+      card.classList.remove('open'); open = false; roundAt = performance.now();
+      if (first) { first = false; const mine = it; ctx.later(() => { if (it === mine && !open) voice('p_who'); }, 1600 + twice()); } else voice('p_who');
+      showHand();
     };
+    const showHand = () => { if (!hand && ASSETS.includes('assets/c_d_tap.png')) { hand = document.createElement('img'); hand.className = 'shand'; hand.src = U('assets/c_d_tap.png'); hand.alt = ''; card.append(hand); } };
+    ctx.every(() => { const now = performance.now(); if (!open && !down && now - roundAt > 7000 && now - lastRub > 7000) showHand(); }, 1000);      // stuck: the finger shows how once more
     const reveal = () => {
       if (open) return; open = true; card.classList.add('open'); if (hand) { hand.remove(); hand = null; }
       sfx.pop(); burst(S, ...center(S, card)); ask.textContent = T('까꿍!'); ask.classList.remove('bounce'); void ask.offsetWidth; ask.classList.add('bounce');
@@ -1458,14 +1462,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       voice('p_peekaboo', () => { if (it !== mine) return; voice('a_' + it.a.id, () => { if (it !== mine) return; cry = playClip('assets/' + file + '.mp3', () => again(1700), () => again(1700)); }); });
     };
     const rub = e => {
-      if (open || !down) return; const r = foil.getBoundingClientRect(), k = foil.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, c = foil.getContext('2d'), w = foil.width, br = w * 0.17;
+      if (open || !down) return; const r = foil.getBoundingClientRect(), k = foil.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, c = foil.getContext('2d'), w = foil.width, br = w * 0.2;
       c.globalCompositeOperation = 'destination-out'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = br; c.beginPath(); c.moveTo(px, py); c.lineTo(x, y); c.stroke();
       const n = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / (br / 3)));
       for (let i = 0; i <= n; i++) { const qx = px + (x - px) * i / n, qy = py + (y - py) * i / n;
         for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) { const j = gy * G + gx; if (!cells[j] && Math.hypot((gx + 0.5) / G * w - qx, (gy + 0.5) / G * w - qy) < br * 0.55) { cells[j] = 1; got++; } } }
       px = x; py = y; if (hand) { hand.remove(); hand = null; }
       const now = performance.now(); if (now - lastRub > 90) { lastRub = now; hiss(0.07, 0.035, 0, 2600, 5200); }
-      if (got >= G * G * 0.42) reveal();
+      if (got >= G * G * 0.32) reveal();
     };
     foil.addEventListener('pointerdown', e => { if (open) return; audio(); down = true; try { foil.setPointerCapture(e.pointerId); } catch (err) {} const r = foil.getBoundingClientRect(), k = foil.width / r.width; px = (e.clientX - r.left) * k; py = (e.clientY - r.top) * k; rub(e); });
     foil.addEventListener('pointermove', rub);
