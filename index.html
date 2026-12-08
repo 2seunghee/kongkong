@@ -73,6 +73,7 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
 .move b { font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
 #update-news { display: flex; flex-direction: column; gap: 1px; font-size: .88rem; line-height: 1.35; opacity: .92; }
 button.move { width: 100%; text-align: left; cursor: pointer; background: var(--t5); color: var(--on-tile); }
+#update-bar { flex: none; padding: 8px 14px; border-radius: 14px; text-align: center; } #update-bar b { font-size: 1rem; }
 #update-banner { position: sticky; top: 8px; z-index: 6; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
 .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .guide { width: 68px; height: 68px; flex: none; padding: 0; background: none; border: 0; }
@@ -908,8 +909,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 </main>
 
 <section id="game" class="screen" hidden>
+  <button type="button" class="move" id="update-bar" hidden><b data-t="🎁 새 버전이 준비됐어요. 눌러서 적용하기">🎁 새 버전이 준비됐어요. 눌러서 적용하기</b></button>
   <div class="bar">
-    <button type="button" class="hold" id="home"><span>🏠</span><small data-t="꾹 누르기">꾹 누르기</small><span id="home-gift" hidden>🎁</span></button>
+    <button type="button" class="hold" id="home"><span>🏠</span><small data-t="꾹 누르기">꾹 누르기</small></button>
     <h2 id="game-title"></h2>
     <div class="guide" id="guide-bar"></div>
   </div>
@@ -941,7 +943,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["놀이 중에 새 버전이 오면 🏠 옆에 🎁가 뜨고, 놀이에서 나올 때 저절로 적용돼요","동물 소리: 말풍선이 화면에 맞게 넓어져서 문장마다 한 줄로 나와요","모양 맞추기: 새 그림을 만들면 \"고양이를 만들었어요!\" 하고 말해 줘요","동물 소리: 눌러 보라는 손가락이 동물 가운데를 가리켜요","모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요"],"en":["A new version that arrives during a game shows 🎁 by 🏠 and is applied when you leave the game","Animal sounds: the speech bubble widens to fit, one sentence per line","Shapes: the voice now names each new picture, like \"We made a cat!\"","Animal sounds: the pointing finger now points at the middle of the animal","Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car"]};
+  const NEWS = {"ko":["놀이 중에 새 버전이 오면 화면 맨 위에 알림이 뜨고, 누르면 적용한 뒤 첫 화면으로 가요","동물 소리: 말풍선이 화면에 맞게 넓어져서 문장마다 한 줄로 나와요","모양 맞추기: 새 그림을 만들면 \"고양이를 만들었어요!\" 하고 말해 줘요","동물 소리: 눌러 보라는 손가락이 동물 가운데를 가리켜요","모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요"],"en":["A new version that arrives during a game shows a bar at the top; tap it to apply and return to the first screen","Animal sounds: the speech bubble widens to fit, one sentence per line","Shapes: the voice now names each new picture, like \"We made a cat!\"","Animal sounds: the pointing finger now points at the middle of the animal","Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -3464,7 +3466,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     let fresh = false, applied = false; try { if (sessionStorage.getItem('kk-updated') === '1') { sessionStorage.removeItem('kk-updated'); applied = true; } } catch (e) {}
     const apply = () => { try { sessionStorage.setItem('kk-updated', '1'); } catch (e) {} location.reload(); };
     banner.addEventListener('click', () => { if (fresh) apply(); else banner.hidden = true; });
-    window.kkMenu = () => { if (fresh) apply(); };      // back at the list of games with a new version waiting: nothing is in progress, so it is taken now
+    window.kkMenu = () => { if (fresh) apply(); };
+    $('#update-bar').addEventListener('click', () => toMenu());      // leaves the game the usual way; the list of games then takes the new version      // back at the list of games with a new version waiting: nothing is in progress, so it is taken now
     if (!('serviceWorker' in navigator)) return set("이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.");
     const sw = navigator.serviceWorker, hadOne = !!sw.controller;
     const READY = "✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.", UPDATING = "⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.", SAVING = "⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.", FAILED = "내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.";
@@ -3474,7 +3477,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       news.textContent = ''; lines.slice(0, 6).forEach(t => { const d = document.createElement('span'); d.textContent = '· ' + String(t).slice(0, 80); news.append(d); }); news.hidden = false;
     }).catch(() => {});
     if (applied) { name(DONE); banner.hidden = false; tellNews(); }
-    const offer = () => { if (hadOne) { fresh = true; name(OFFER); banner.hidden = false; tellNews(); const g = $('#home-gift'); if (g) g.hidden = false; } set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요."); };
+    const offer = () => { if (hadOne) { fresh = true; name(OFFER); banner.hidden = false; tellNews(); const g = $('#update-bar'); if (g && g.hidden) { g.hidden = false; window.dispatchEvent(new Event('resize')); } } set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요."); };
     sw.addEventListener('controllerchange', offer);
     // the worker reports how far the download is, so a long first download does not look stuck
     sw.addEventListener('message', e => {

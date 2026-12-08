@@ -1,7 +1,7 @@
 // Keeps the whole app available offline.
 // Pictures and sounds live in one long-lived cache, each stored under its content hash, so an update only downloads
 // the files that actually changed. The page shell lives in a small cache named after the build.
-const VERSION = 'kongkong-d00d7eb394';
+const VERSION = 'kongkong-0fb09edc36';
 const STORE = 'kongkong-files';
 const SONGS = 'kongkong-songs';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
