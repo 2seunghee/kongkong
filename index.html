@@ -587,7 +587,6 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .drive.sirened.framed .dsiren.r { left: auto; right: 50.5%; } .drive.sirened.framed .dsiren.b { right: auto; left: 50.5%; }
 .drive.sirened.framed .dname, .drive.sirened.framed .dsay { top: 18.5%; }
 .drive.sirened.framed .dsun { top: 22%; }
-.drive.sirened.framed .dtally { top: 38%; }
 .dmeter { position: absolute; left: 63%; bottom: 85%; display: flex; align-items: center; gap: .4em; padding: .28em .65em .28em .5em; border-radius: .55em; background: #2b2f3a; border: 2.5px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); color: #ffd24a; font-family: var(--display); font-size: clamp(.8rem, 3.6vw, 1.25rem); line-height: 1; white-space: nowrap; pointer-events: none; }
 .dmeter b { font-weight: 400; min-width: 4.2em; text-align: right; }
 .dmlamp { width: .7em; height: .7em; border-radius: 50%; background: #e5484d; flex: none; }
@@ -601,9 +600,8 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .dmeter.art { display: block; left: 61%; bottom: 84%; width: min(28%, 21vh); aspect-ratio: 513 / 215; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: center / 100% 100% no-repeat; container-type: inline-size; }
 .dmeter.art b { position: absolute; left: 23.8%; width: 67.4%; top: 20.9%; height: 47%; min-width: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 5cqw; box-sizing: border-box; font-size: 12cqw; }
 .dmeter.art .dmlamp { position: absolute; left: 12.5%; top: 44.1%; width: 8.4%; height: auto; aspect-ratio: 1; translate: -50% -50%; }
-.dtally { position: absolute; right: 5%; top: 25.5%; z-index: 6; display: flex; align-items: center; gap: 5px; padding: 3px 13px 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, .93); border: 2.5px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); color: #3b2a1e; font-family: var(--display); font-size: clamp(1.05rem, 5.4vw, 1.6rem); line-height: 1; pointer-events: none; }
+.dtally { position: absolute; right: 8px; top: calc(6px + env(safe-area-inset-top, 0px)); z-index: 7; display: flex; align-items: center; gap: 5px; padding: 3px 13px 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, .93); border: 2.5px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); color: #3b2a1e; font-family: var(--display); font-size: clamp(1.05rem, 5.4vw, 1.6rem); line-height: 1; pointer-events: none; }
 .dtally b { font-weight: 400; }
-.dtally.left { right: auto; left: 5%; }
 .dtally img, .dtally .danimal { width: 1.55em; height: auto; font-size: 1.55em; flex: none; }
 .dtally .danimal img { width: 100%; }
 .dtally.row { gap: 0; padding-left: 5px; }
@@ -946,7 +944,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["효과음: 먹을 때 아삭아삭 소리가 나고, 자동차는 진짜 경적 소리로 빵빵해요","경찰차: 도둑이 너구리 말고 여우, 늑대, 고양이, 족제비로도 나오고, 새 일에 안내 목소리가 생겼어요","경찰차: 길 잃은 친구를 집에 데려다주고, 오리 가족이 길을 건너게 도와줘요","탈것: 잡은 수 표시가 길가의 친구를 가리지 않아요","놀이 중에 새 버전이 오면 화면 맨 위에 알림이 뜨고, 누르면 적용한 뒤 첫 화면으로 가요"],"en":["Sound effects: a crunchy bite when eating, and road vehicles honk with a real horn","Police car: the thief can now be a fox, a wolf, a cat or a weasel, and the new errands have a voice","Police car: take a lost friend home and help a duck family cross the road","Vehicles: the tally no longer covers whoever stands by the road","A new version that arrives during a game shows a bar at the top; tap it to apply and return to the first screen"]};
+  const NEWS = {"ko":["탈것 놀이: 성공한 횟수가 화면 맨 위 오른쪽에 고정되고, 곱하기 표시 없이 숫자만 나와요","효과음: 먹을 때 아삭아삭 소리가 나고, 자동차는 진짜 경적 소리로 빵빵해요","경찰차: 도둑이 너구리 말고 여우, 늑대, 고양이, 족제비로도 나오고, 새 일에 안내 목소리가 생겼어요","경찰차: 길 잃은 친구를 집에 데려다주고, 오리 가족이 길을 건너게 도와줘요","탈것: 잡은 수 표시가 길가의 친구를 가리지 않아요"],"en":["Vehicles: the success count now stays at the top right, shown as a plain number","Sound effects: a crunchy bite when eating, and road vehicles honk with a real horn","Police car: the thief can now be a fox, a wolf, a cat or a weasel, and the new errands have a voice","Police car: take a lost friend home and help a duck family cross the road","Vehicles: the tally no longer covers whoever stands by the road"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -3242,8 +3240,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const nextStep = () => { if (v.id !== 'police') return steps[at++ % steps.length]; if (!queue.length) { const ks = Object.keys(ERRANDS).filter(k => k !== lastErrand), k = at === 0 ? 'thief' : pick(ks); lastErrand = k; queue = ERRANDS[k](); } at++; return queue.shift(); };
       const ducks = () => { const d = el('div', 'dpic dducks'); ['duck', 'chick', 'chick', 'chick'].forEach((n, i) => { const im = document.createElement('img'); im.src = U('assets/c_' + n + '_1.png'); im.alt = ''; im.draggable = false; im.className = i ? 'dchick' : 'dmum'; im.style.animationDelay = (i * -0.13) + 's'; d.append(im); }); return d; };
       const tally = el('div', 'dtally', ''); tally.hidden = true; D.append(tally);
-      let here = null; const dodge = () => { tally.classList.remove('left'); if (tally.hidden || !here || !here.isConnected) return; const hit = () => { const a = tally.getBoundingClientRect(), b = here.getBoundingClientRect(), m = Math.max(10, b.width * 0.3); return Math.max(0, Math.min(a.right, b.right + m) - Math.max(a.left, b.left - m)) * Math.max(0, Math.min(a.bottom, b.bottom + 8) - Math.max(a.top, b.top - 8)); }; const r = hit(); if (r > 0) { tally.classList.add('left'); if (hit() >= r) tally.classList.remove('left'); } };
-      const score = (icon, each) => { won++; if (each) { tally.classList.add('row'); tally.querySelectorAll('b').forEach(b => b.remove()); const kept = [...tally.children]; if (kept.length >= 4) kept[0].remove(); tally.append(icon, el('b', '', String(won))); } else { tally.classList.remove('row'); tally.textContent = ''; tally.append(icon, el('b', '', '×' + won)); } tally.hidden = false; dodge(); tally.classList.remove('bounce'); void tally.offsetWidth; tally.classList.add('bounce'); };
+      let here = null;
+      const score = (icon, each) => { won++; if (each) { tally.classList.add('row'); tally.querySelectorAll('b').forEach(b => b.remove()); const kept = [...tally.children]; if (kept.length >= 4) kept[0].remove(); tally.append(icon, el('b', '', String(won))); } else { tally.classList.remove('row'); tally.textContent = ''; tally.append(icon, el('b', '', String(won))); } tally.hidden = false; D.classList.add('tallied'); tally.classList.remove('bounce'); void tally.offsetWidth; tally.classList.add('bounce'); };
       D.addEventListener('pointerdown', () => { if (waitTap) { const fn = waitTap; waitTap = null; fn(); } });
       const go = wait => after(wait, () => {
         if (G.crossing()) return go(1500);      // not while a crossroads is coming up
@@ -3258,7 +3256,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         dest.classList.add('glued', 'at-' + st.pic); const small = !st.big && !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
         const end = !!st.end;      // a station or the hospital: where the road goes to
         if (!end) G.clear(); const atSea = kind === 'sea', spot = G.put(dest, end ? 0 : atSea ? (small ? 0.085 : 0.12) : small ? 0.21 : 0.33, end ? 0.5 : atSea ? (small ? 0.055 : 0.13) : small ? 0.2 : 0.36, 0); spot.k = end ? 0.7 : small ? 0.9 : 0.74; spot.end = end; spot.arrive = () => {      // there: everything stands still
-          D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); tellD(st.line); here = dest; dodge();
+          D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); tellD(st.line); here = dest;
           const mid = () => { const a = D.getBoundingClientRect(), b = dest.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, a]; };
           const intoCar = (node, then) => { node.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(-120%, 60%) scale(.3)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); after(900, then); };
           const outOfCar = then => { const [x, y, a] = mid(), p = pass.getBoundingClientRect(), fly = thing(pass._ch); fly.classList.add('dfly'); fly.style.left = (p.left - a.left + p.width / 2) + 'px'; fly.style.top = (p.top - a.top + p.height / 2) + 'px'; D.append(fly); pass.textContent = ''; pass._ch = null;
