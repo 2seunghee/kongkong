@@ -946,7 +946,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["경찰차: 도둑이 너구리 말고 여우, 늑대, 고양이, 족제비로도 나오고, 새 일에 안내 목소리가 생겼어요","경찰차: 길 잃은 친구를 집에 데려다주고, 오리 가족이 길을 건너게 도와줘요","탈것: 잡은 수 표시가 길가의 친구를 가리지 않아요","놀이 중에 새 버전이 오면 화면 맨 위에 알림이 뜨고, 누르면 적용한 뒤 첫 화면으로 가요","동물 소리: 말풍선이 화면에 맞게 넓어져서 문장마다 한 줄로 나와요"],"en":["Police car: the thief can now be a fox, a wolf, a cat or a weasel, and the new errands have a voice","Police car: take a lost friend home and help a duck family cross the road","Vehicles: the tally no longer covers whoever stands by the road","A new version that arrives during a game shows a bar at the top; tap it to apply and return to the first screen","Animal sounds: the speech bubble widens to fit, one sentence per line"]};
+  const NEWS = {"ko":["효과음: 먹을 때 아삭아삭 소리가 나고, 자동차는 진짜 경적 소리로 빵빵해요","경찰차: 도둑이 너구리 말고 여우, 늑대, 고양이, 족제비로도 나오고, 새 일에 안내 목소리가 생겼어요","경찰차: 길 잃은 친구를 집에 데려다주고, 오리 가족이 길을 건너게 도와줘요","탈것: 잡은 수 표시가 길가의 친구를 가리지 않아요","놀이 중에 새 버전이 오면 화면 맨 위에 알림이 뜨고, 누르면 적용한 뒤 첫 화면으로 가요"],"en":["Sound effects: a crunchy bite when eating, and road vehicles honk with a real horn","Police car: the thief can now be a fox, a wolf, a cat or a weasel, and the new errands have a voice","Police car: take a lost friend home and help a duck family cross the road","Vehicles: the tally no longer covers whoever stands by the road","A new version that arrives during a game shows a bar at the top; tap it to apply and return to the first screen"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -998,7 +998,38 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.05);
+      o.connect(g); g.connect(fxOut()); o.start(t); o.stop(t + d + 0.05);
+    } catch (e) {}
+  }
+  let fxBus = null;
+  function fxOut() {
+    const a = audio(); if (!a) return null; if (fxBus && fxBus.context === a) return fxBus;
+    try {
+      fxBus = a.createGain(); fxBus.connect(a.destination);
+      const len = Math.floor(a.sampleRate * 0.6), ir = a.createBuffer(2, len, a.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.4; d[i] = lp * Math.pow(1 - i / len, 3); } }
+      const cv = a.createConvolver(), wet = a.createGain(); cv.buffer = ir; wet.gain.value = 0.22; fxBus.connect(cv); cv.connect(wet); wet.connect(a.destination);
+    } catch (e) { fxBus = a.destination; }
+    return fxBus;
+  }
+  // a short burst of filtered noise: the body of a crunch, a click, a puff
+  function puff(when, dur, kind, f0, f1, q, vol) {
+    const a = audio(); if (!a) return;
+    try {
+      const n = Math.max(64, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + when;
+      src.buffer = buf; fl.type = kind; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(fl); fl.connect(g); g.connect(fxOut()); src.start(t);
+    } catch (e) {}
+  }
+  // a note that slides: pops, gulps, thumps
+  function swoop(when, f0, f1, dur, type, vol) {
+    const a = audio(); if (!a) return;
+    try {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.02);
+      o.connect(g); g.connect(fxOut()); o.start(t); o.stop(t + dur + 0.08);
     } catch (e) {}
   }
   const clips = new Map();
@@ -1062,17 +1093,20 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   const twice = () => lang === 'both' ? 1100 : 0;      // extra time when a name is spoken in two languages
   const COLOR_KEY = { '빨강': 'col_red', '노랑': 'col_yellow', '파랑': 'col_blue', '초록': 'col_green', '보라': 'col_purple', '주황': 'col_orange' };
   const sfx = {
-    pop() { tone(520, 0.08, 'triangle', 0.25); tone(880, 0.1, 'sine', 0.15, 0.05); },
-    yay() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.2, i * 0.11)); },
-    boop() { tone(300, 0.14, 'sine', 0.18); },
-    soft() { tone(440, 0.3, 'sine', 0.1); tone(330, 0.4, 'sine', 0.1, 0.25); },
+    pop() { swoop(0, 760, 300, 0.09, 'sine', 0.3); puff(0, 0.03, 'highpass', 2200, 1800, 0.7, 0.1); tone(1040, 0.1, 'sine', 0.1, 0.06); tone(1560, 0.08, 'sine', 0.04, 0.06); },
+    // one bite: a crunch with a few cracks in it and the jaw closing under it
+    bite(when = 0, k = 0) { const up = 1 + (k % 3) * 0.12; puff(when, 0.1, 'bandpass', 1500 * up, 520, 0.9, 0.44); [0.012, 0.034, 0.058].forEach((d, i) => puff(when + d, 0.014, 'highpass', 3000 + i * 500, 2600, 0.8, 0.2)); swoop(when, 170 * up, 90, 0.1, 'sine', 0.28); },
+    munch(n = 3, gap = 0.3, gulp = true) { for (let i = 0; i < n; i++) this.bite(i * gap, i); if (gulp) { const t = n * gap + 0.05; swoop(t, 300, 170, 0.07, 'sine', 0.14); swoop(t + 0.08, 180, 430, 0.1, 'sine', 0.13); } },
+    yay() { [523, 659, 784, 1047].forEach((f, i) => { tone(f, 0.26, 'triangle', 0.17, i * 0.11); tone(f * 2, 0.2, 'sine', 0.05, i * 0.11); tone(f * 1.006, 0.26, 'sine', 0.06, i * 0.11); }); tone(1319, 0.5, 'sine', 0.07, 0.44); tone(1568, 0.5, 'sine', 0.05, 0.44); puff(0.44, 0.35, 'highpass', 6000, 8000, 0.7, 0.03); },
+    boop() { swoop(0, 330, 210, 0.16, 'sine', 0.2); tone(165, 0.16, 'triangle', 0.08); },
+    soft() { tone(440, 0.34, 'sine', 0.1); tone(880, 0.25, 'sine', 0.025); tone(330, 0.45, 'sine', 0.1, 0.25); tone(660, 0.3, 'sine', 0.025, 0.25); },
     sparkle() {
       const a = audio(); if (!a) return;
       const ring = (fr, vol, when, dur) => {
         try {
           const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
           o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+          o.connect(g); g.connect(fxOut()); o.start(t); o.stop(t + dur + 0.05);
         } catch (e) {}
       };
       [2093, 2637, 3136, 3951, 4699].forEach((fr, i) => { ring(fr, 0.05, i * 0.045, 0.22); ring(fr * 2.01, 0.015, i * 0.045, 0.12); });      // glints going up
@@ -1471,7 +1505,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           if (ate || !alive) return; ate = true; eatNow = null; f.style.pointerEvents = 'none';
           mouth.then(([mx, my]) => {
             if (!alive) return; f.style.left = (mx * 100) + '%'; f.style.top = (my * 100 + 5) + '%';
-            [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => { if (!alive) return; f.style.scale = sz; pulse(p, 240); tone(170 + i * 25, 0.07, 'square', 0.07); tone(250, 0.05, 'triangle', 0.08, 0.09); }, 600 + i * 480));
+            [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => { if (!alive) return; f.style.scale = sz; pulse(p, 240); sfx.bite(0, i); sfx.bite(0.2, i + 1); }, 600 + i * 480));
             ctx.later(() => { if (!alive) return; f.remove(); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.style.transition = ''; wrap.classList.add(mv); }, 600 + 3 * 480 + 150);
             ctx.later(end, 600 + 3 * 480 + 2600);
           });
@@ -2108,7 +2142,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         }
         // chew: the mouth closes on the food and opens a few more times
         let n = 0; const chew = () => { me.classList.toggle('aah', n % 2 === 1); pulse(me, 160); if (++n < 7) ctx.later(chew, 170); else me.classList.remove('aah'); };
-        p.brushed = false; played(0.25); m.remove(); chew(); sfx.pop(); move('hop'); tell('냠냠! 맛있다!'); burst(S, to[0], to[1], ['💕', '✨', '😋']);
+        p.brushed = false; played(0.25); m.remove(); chew(); sfx.munch(4, 0.3); move('hop'); tell('냠냠! 맛있다!'); burst(S, to[0], to[1], ['💕', '✨', '😋']);
         ctx.later(over, 1300);
       }, ms + 20);
     }
@@ -2584,7 +2618,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         ctx.later(() => { if (fruit === mine) segs.classList.add('apart'); }, 30);
         // eaten one by one, in a random order
         order.sort(() => Math.random() - 0.5).forEach((g, k) => ctx.later(() => {
-          if (fruit !== mine) return; g.classList.add('gone'); tone(520 + k * 45, 0.07, 'triangle', 0.14); tone(300, 0.05, 'sine', 0.1, 0.05);
+          if (fruit !== mine) return; g.classList.add('gone'); sfx.bite(0, k); tone(520 + k * 45, 0.07, 'triangle', 0.07);
         }, 800 + k * 330));
       };
       thenSay('잘했어요!', () => { if (fruit === mine) thenSay('맛있는 귤!', nyam); });      // a touch now brings a new one
@@ -2819,7 +2853,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       o.type = type; o.frequency.setValueAtTime(pts[0][1], t0);
       pts.forEach(([t, fq]) => o.frequency.linearRampToValueAtTime(fq, t0 + t));
       g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.04); g.gain.setValueAtTime(vol, t0 + end - 0.08); g.gain.linearRampToValueAtTime(0.0001, t0 + end);
-      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + end + 0.05);
+      o.connect(g); g.connect(fxOut()); o.start(t0); o.stop(t0 + end + 0.05);
       if (end > 1) { longSounds.push(o); o.onended = () => { const i = longSounds.indexOf(o); if (i >= 0) longSounds.splice(i, 1); }; }
     } catch (e) {}
   }
@@ -2832,7 +2866,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + when;
       src.buffer = buf; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(f0, t0); fl.frequency.linearRampToValueAtTime(f1, t0 + dur);
       g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.05, dur / 3)); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(t0);
+      src.connect(fl); fl.connect(g); g.connect(fxOut()); src.start(t0);
       if (dur > 1) { longSounds.push(src); src.onended = () => { const i = longSounds.indexOf(src); if (i >= 0) longSounds.splice(i, 1); }; }
     } catch (e) {}
   }
@@ -3137,13 +3171,15 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         after(60, onPad);
       }
       // a touch: the horn, and the vehicle leans towards the finger
-      let lastHonk = 0, back0 = null;
+      let lastHonk = 0, back0 = null, honkBuf = null; if (kind === 'road') loadClip('assets/v_car.mp3').then(b => { honkBuf = b; }, () => {});
+      const HONK = { bus: 0.74, truck: 0.6, fire: 0.66, tractor: 0.7, ambulance: 0.9, police: 1.06, motorcycle: 1.3 };
+      const realHonk = () => { const a = audio(), one = a.createBufferSource(), g1 = a.createGain(), t = a.currentTime, r = HONK[v.id] || 1, len = 0.3 / r; one.buffer = honkBuf; one.playbackRate.value = r; g1.gain.setValueAtTime(0.0001, t); g1.gain.linearRampToValueAtTime(0.5, t + 0.012); g1.gain.setValueAtTime(0.5, t + len - 0.07); g1.gain.linearRampToValueAtTime(0.0001, t + len); one.connect(g1); g1.connect(fxOut()); one.start(t, 1.9, 0.3); };
       const honk = () => {
         const now = performance.now(); if (now - lastHonk < 450) return; lastHonk = now;
         if (kind === 'rail') { glide('sine', [[0, 660], [0.5, 660]], 0.14, 0); glide('sine', [[0, 880], [0.5, 880]], 0.1, 0); }
         else if (kind === 'sea') { if (!hornBuf) horn(110, 138, 0.6, 0, 0.14); else if (now > hornTill) { const a = audio(), one = a.createBufferSource(), g1 = a.createGain(); one.buffer = hornBuf; g1.gain.value = 0.7; one.connect(g1); g1.connect(a.destination); one.start(); loop = one; hornTill = now + hornBuf.duration * 1000; } }
         else if (v.id === 'bicycle') [0, 1, 2, 3].forEach(k => tone(2200 + (k % 2) * 300, 0.12, 'sine', 0.16, k * 0.08));
-        else if (kind === 'road') horn(420, 525, 0.22, 0);
+        else if (kind === 'road') { if (honkBuf && honkBuf.duration > 2.3) { try { realHonk(); } catch (e) { horn(420, 525, 0.22, 0); } } else horn(420, 525, 0.22, 0); }
         else tone(1320, 0.25, 'sine', 0.15);
       };
       const lean = e => {
