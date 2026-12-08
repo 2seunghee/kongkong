@@ -940,7 +940,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["동물 소리: \"~에 살아요\" 다음 말이 새 줄에서 시작해요","모양 맞추기: 새 그림을 만들면 \"고양이를 만들었어요!\" 하고 말해 줘요","동물 소리: 눌러 보라는 손가락이 동물 가운데를 가리켜요","모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요","까꿍 놀이: 왼쪽 위 뒤로 가기 버튼으로 놀이 고르는 화면에 돌아가요"],"en":["Animal sounds: the sentence after \"I live in ...\" starts on a new line","Shapes: the voice now names each new picture, like \"We made a cat!\"","Animal sounds: the pointing finger now points at the middle of the animal","Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car","Peekaboo: the back button at the top left returns to the list of games"]};
+  const NEWS = {"ko":["동물 소리: 말풍선이 화면에 맞게 넓어져서 문장마다 한 줄로 나와요","모양 맞추기: 새 그림을 만들면 \"고양이를 만들었어요!\" 하고 말해 줘요","동물 소리: 눌러 보라는 손가락이 동물 가운데를 가리켜요","모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요","까꿍 놀이: 왼쪽 위 뒤로 가기 버튼으로 놀이 고르는 화면에 돌아가요"],"en":["Animal sounds: the speech bubble widens to fit, one sentence per line","Shapes: the voice now names each new picture, like \"We made a cat!\"","Animal sounds: the pointing finger now points at the middle of the animal","Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car","Peekaboo: the back button at the top left returns to the list of games"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1448,7 +1448,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       }
       killScene = () => { alive = false; killScene = null; if (v) v.stop(); sc.remove(); };
       const end = () => { if (!alive) return; killScene(); after(); };
-      const tell = (line, key, min, then) => { say.textContent = Array.isArray(key) || line.includes('\n') || lang === 'en' && line === line1 ? line : T(line); say.classList.remove('bounce'); void say.offsetWidth; say.classList.add('bounce'); let n = 2; const go = () => { if (alive && --n === 0) then(); }; v = Array.isArray(key) ? voices(key, go) : voice(key, go); ctx.later(go, min + twice()); };
+      const fitSay = () => { const W = sc.clientWidth; say.style.fontSize = ''; say.style.whiteSpace = ''; say.style.maxWidth = ''; say.style.top = ''; if (!W || !say.textContent) return; say.style.whiteSpace = 'pre'; say.style.maxWidth = 'none'; let fz = parseFloat(getComputedStyle(say).fontSize); const least = Math.max(14, fz * 0.7); while (say.offsetWidth > W - 16 && fz > least) { fz -= 0.5; say.style.fontSize = fz + 'px'; } if (say.offsetWidth > W - 16) { say.style.whiteSpace = 'pre-line'; say.style.maxWidth = (W - 16) + 'px'; } if (say.offsetWidth > W - 148) say.style.top = '72px'; };
+      const onSize = () => { if (alive) fitSay(); else window.removeEventListener('resize', onSize); }; window.addEventListener('resize', onSize); ctx.cleanup.push(() => window.removeEventListener('resize', onSize));
+      const tell = (line, key, min, then) => { say.textContent = Array.isArray(key) || line.includes('\n') || lang === 'en' && line === line1 ? line : T(line); fitSay(); say.classList.remove('bounce'); void say.offsetWidth; say.classList.add('bounce'); let n = 2; const go = () => { if (alive && --n === 0) then(); }; v = Array.isArray(key) ? voices(key, go) : voice(key, go); ctx.later(go, min + twice()); };
       let eatNow = null;
       wrap.addEventListener('pointerdown', () => { pulse(p, 300); sfx.pop(); if (eatNow) eatNow(); });
       { const back = el('span', 'shoutback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('동물 고르기')); back.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.pop(); end(); }); sc.append(back); }
