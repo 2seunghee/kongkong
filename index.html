@@ -940,7 +940,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["모양 맞추기: 새 그림을 만들면 \"고양이를 만들었어요!\" 하고 말해 줘요","동물 소리: 눌러 보라는 손가락이 동물 가운데를 가리켜요","모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요","까꿍 놀이: 왼쪽 위 뒤로 가기 버튼으로 놀이 고르는 화면에 돌아가요","까꿍 놀이: 친구가 카드 한가운데에 오도록 맞췄어요"],"en":["Shapes: the voice now names each new picture, like \"We made a cat!\"","Animal sounds: the pointing finger now points at the middle of the animal","Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car","Peekaboo: the back button at the top left returns to the list of games","Peekaboo: the friend now sits in the middle of the card"]};
+  const NEWS = {"ko":["동물 소리: \"~에 살아요\" 다음 말이 새 줄에서 시작해요","모양 맞추기: 새 그림을 만들면 \"고양이를 만들었어요!\" 하고 말해 줘요","동물 소리: 눌러 보라는 손가락이 동물 가운데를 가리켜요","모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요","까꿍 놀이: 왼쪽 위 뒤로 가기 버튼으로 놀이 고르는 화면에 돌아가요"],"en":["Animal sounds: the sentence after \"I live in ...\" starts on a new line","Shapes: the voice now names each new picture, like \"We made a cat!\"","Animal sounds: the pointing finger now points at the middle of the animal","Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car","Peekaboo: the back button at the top left returns to the list of games"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1454,7 +1454,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       { const back = el('span', 'shoutback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('동물 고르기')); back.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.pop(); end(); }); sc.append(back); }
       let ji = 0; { const ok = JOYS.map((j, i) => i).filter(i => VOICE_KEYS.includes('hw_' + hk) && VOICE_KEYS.includes('hj_' + i) && i !== lastJoy); if (ok.length) ji = lastJoy = pick(ok); }
       const a1 = '나는 ' + place + '에 살아요.', b1 = JOYS[ji], split = VOICE_KEYS.includes('hw_' + hk) && VOICE_KEYS.includes('hj_' + ji);
-      const line1 = lang === 'ko' ? a1 + ' ' + b1 : lang === 'en' ? EN[a1] + ' ' + EN[b1] : a1 + ' ' + b1 + '\n' + EN[a1] + ' ' + EN[b1];
+      const line1 = lang === 'ko' ? a1 + '\n' + b1 : lang === 'en' ? EN[a1] + '\n' + EN[b1] : a1 + '\n' + b1 + '\n' + EN[a1] + '\n' + EN[b1];
       tell(line1, split ? ['hw_' + hk, 'hj_' + ji] : 'h_' + hk, wd ? 9000 : 4200, () => {
         down();
         let f; if (ASSETS.includes('assets/c_' + fart + '.png')) { f = document.createElement('img'); f.src = U('assets/c_' + fart + '.png'); f.alt = ''; f.draggable = false; } else f = el('span', '', fem);
