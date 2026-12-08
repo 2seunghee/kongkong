@@ -368,7 +368,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 @keyframes hshadow { 0%, 14% { scale: 1; opacity: 1; animation-timing-function: ease-out; } 49% { scale: .66; opacity: .45; animation-timing-function: ease-in; } 84%, 100% { scale: 1; opacity: 1; } }
 @keyframes hromp { 0% { translate: -50% 0; scale: 1 1; } 1.75% { translate: -50% 0; scale: 1 1; } 10.5% { translate: -62% 0; scale: 1 1; } 12.5% { translate: -62% 0; scale: 1 1; } 14.25% { translate: -62% 0; scale: 1 1; } 23% { translate: -74% 0; scale: 1 1; } 25% { translate: -74% 0; scale: -1 1; } 26.75% { translate: -74% 0; scale: -1 1; } 35.5% { translate: -62% 0; scale: -1 1; } 37.5% { translate: -62% 0; scale: -1 1; } 39.25% { translate: -62% 0; scale: -1 1; } 48% { translate: -50% 0; scale: -1 1; } 50% { translate: -50% 0; scale: -1 1; } 51.75% { translate: -50% 0; scale: -1 1; } 60.5% { translate: -38% 0; scale: -1 1; } 62.5% { translate: -38% 0; scale: -1 1; } 64.25% { translate: -38% 0; scale: -1 1; } 73% { translate: -26% 0; scale: -1 1; } 75% { translate: -26% 0; scale: 1 1; } 76.75% { translate: -26% 0; scale: 1 1; } 85.5% { translate: -38% 0; scale: 1 1; } 87.5% { translate: -38% 0; scale: 1 1; } 89.25% { translate: -38% 0; scale: 1 1; } 98% { translate: -50% 0; scale: 1 1; } 100% { translate: -50% 0; scale: 1 1; } }
 .hfood { position: absolute; left: 112%; top: 62%; width: 44%; height: auto; font-size: min(20vw, 12vh); line-height: 1; translate: -50% -50%; transition: left .5s ease-in, top .5s ease-in, scale .22s; animation: in-pop .4s ease-out; pointer-events: none; }
-.shout .htap { position: absolute; left: 60%; top: 50%; width: min(18vw, 11vh); height: auto; animation: dtap .8s ease-in-out infinite; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); pointer-events: none; }
+.shout .htap { position: absolute; left: 50%; top: 46%; translate: -36% -12%; width: min(18vw, 11vh); height: auto; animation: dtap .8s ease-in-out infinite; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); pointer-events: none; }
 
 /* 5 drawing */
 .g-draw canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
@@ -940,7 +940,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요","까꿍 놀이: 왼쪽 위 뒤로 가기 버튼으로 놀이 고르는 화면에 돌아가요","까꿍 놀이: 친구가 카드 한가운데에 오도록 맞췄어요","동물 소리: 연못과 강에서 헤엄칠 때 그림 옆에 보이던 잘린 자국을 없앴어요","동물 소리: 먹을 때 몸이 들썩이지 않고, 연못과 강에서는 이리저리 헤엄쳐요"],"en":["Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car","Peekaboo: the back button at the top left returns to the list of games","Peekaboo: the friend now sits in the middle of the card","Animal sounds: no more cut-off marks beside the swimmer in the pond and the river","Animal sounds: animals stay put while they eat, and wander about as they swim in the pond and the river"]};
+  const NEWS = {"ko":["동물 소리: 눌러 보라는 손가락이 동물 가운데를 가리켜요","모양 맞추기: 고양이, 곰, 물고기, 버스, 자동차 같은 동물과 탈것을 만들어요","까꿍 놀이: 왼쪽 위 뒤로 가기 버튼으로 놀이 고르는 화면에 돌아가요","까꿍 놀이: 친구가 카드 한가운데에 오도록 맞췄어요","동물 소리: 연못과 강에서 헤엄칠 때 그림 옆에 보이던 잘린 자국을 없앴어요"],"en":["Animal sounds: the pointing finger now points at the middle of the animal","Shapes: build animals and vehicles such as a cat, a bear, a fish, a bus and a car","Peekaboo: the back button at the top left returns to the list of games","Peekaboo: the friend now sits in the middle of the card","Animal sounds: no more cut-off marks beside the swimmer in the pond and the river"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1492,7 +1492,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           // the tapped card changes; a card passed over three times in a row changes too
           cards.forEach(c => { if (c === b || ++c._skip >= 3) fill(c); });
         };
-        const hint = () => { if (shout !== mine || mine._gone || mine.querySelector('.htap') || !ASSETS.includes('assets/c_d_tap.png')) return; const h = document.createElement('img'); h.className = 'htap'; h.src = U('assets/c_d_tap.png'); h.alt = ''; mine.append(h); };
+        const hint = () => { if (shout !== mine || mine._gone || mine.querySelector('.htap') || !ASSETS.includes('assets/c_d_tap.png')) return; const h = document.createElement('img'); h.className = 'htap'; h.src = U('assets/c_d_tap.png'); h.alt = ''; h.style.top = (big.offsetTop + big.offsetHeight * 0.56) + 'px'; h.style.left = (big.offsetLeft + big.offsetWidth / 2) + 'px'; mine.append(h); };
         player = voice('a_' + a.id, () => { if (shout === mine && !mine._gone) player = playClip('assets/' + file + '.mp3', () => { if (shout !== mine || mine._gone) return; clearTimeout(endT); hint(); endT = ctx.later(done, 4500); }); });
         endT = ctx.later(done, 12000 + twice());
         // touched again: off to where it lives
