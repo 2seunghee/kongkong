@@ -771,7 +771,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .gtool.in { animation: gbob 1s ease-in-out infinite; }
 @keyframes gbob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10%; } }
 .gtool.drop { right: 50%; top: 100%; translate: 50% -200%; scale: .3; opacity: .2; transition: right .6s ease-in, top .6s ease-in, translate .6s ease-in, scale .6s ease-in, opacity .2s .5s; }
-.gtool.pour { right: 30%; top: 12%; rotate: -38deg; transition: right .3s, top .3s, rotate .3s; }
+.gtool.pour { right: calc(50% - var(--sw) * 0.54); top: 12%; rotate: -38deg; transition: right .3s, top .3s, rotate .3s; }
 .gdrop { position: absolute; top: 30%; width: 10px; height: 16px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #5cb8f2; border: 2px solid #2b6c9c; z-index: 3; pointer-events: none; opacity: 0; animation: gfall .7s ease-in forwards; }
 .gdrop.food { width: 11px; height: 11px; border-radius: 50%; background: #f6c443; border-color: #9a6a1c; }
 @keyframes gfall { 0% { translate: 0 0; opacity: 1; } 85% { opacity: 1; } 100% { translate: 0 36vh; opacity: 0; } }
@@ -2598,7 +2598,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const has = n => ASSETS.includes('assets/c_' + n + '.png'), pic = (n, em, cls) => has(n) ? img('assets/c_' + n + '.png', cls) : el('span', cls + ' gem', em);      // the drawn picture, or an emoji until there is one
     const fruitPic = (c, cls) => c.id === 'tangerine' ? img('assets/c_m_fruit.png', cls) : pic('g_' + c.id, c.e, cls);
     const plantPic = (c, cls) => c.id === 'tangerine' ? img('assets/c_m_tree.png', cls) : pic('g_' + c.id + '_plant', c.kind === 'tree' ? '🌳' : '🌿', cls);
-    const chip = () => { const ch = el('div', 'mstock'); ch.append(crop.id === 'tangerine' ? img('assets/c_m_basket' + (stock ? '_full' : '') + '.png', '') : fruitPic(crop, ''), el('b', '', '× ' + stock)); box.append(ch); };
+    const chip = () => { const ch = el('div', 'mstock'); ch.append(crop.id === 'tangerine' ? img('assets/c_m_basket' + (stock ? '_full' : '') + '.png', '') : fruitPic(crop, ''), el('b', '', '' + stock)); box.append(ch); };
     // ---- which one to grow: three of them to choose from ----
     function choose() {
       mode = 'choose'; stock = 0; done = false; busy = false; box.textContent = ''; fruit = null;
@@ -3534,7 +3534,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     c.every = (f, ms) => { const t = setInterval(f, ms); c.timers.push(t); return t; };
     ctx = c; visit.game = g.id; keepVisit(); g.start(c); voice('g_' + g.id);
     if (g.id === 'peekaboo') ANIMALS.forEach(a => a.snds.forEach(([file]) => loadClip('assets/' + file + '.mp3')));
-    ({ animals: ['a_', 'h_', 'e_', 'hw_', 'hj_'], peekaboo: ['a_', 'p_'], vehicles: ['v_', 'm_', 'y_', 'r_', 'l_'], peel: ['fm_'], xmas: ['x_'], balloons: ['col_', 'p_', 'a_', 'n_'], drawing: ['col_'], shapes: ['sh_', 'p_'], routine: ['t_'], family: ['f_'] }[g.id] || []).forEach(preloadVoice);
+    ({ animals: ['a_', 'h_', 'e_', 'hw_', 'hj_'], peekaboo: ['a_', 'p_'], vehicles: ['v_', 'm_', 'y_', 'r_', 'l_'], peel: ['fm_', 't_'], xmas: ['x_'], balloons: ['col_', 'p_', 'a_', 'n_'], drawing: ['col_'], shapes: ['sh_', 'p_'], routine: ['t_'], family: ['f_'] }[g.id] || []).forEach(preloadVoice);
     if (!sleepT) arm();
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   }
