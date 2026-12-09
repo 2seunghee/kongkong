@@ -737,6 +737,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .gem { display: flex; align-items: center; justify-content: center; line-height: 1; }
 .ftree.sq { aspect-ratio: 1; width: min(92%, 54vh); }
 .ftree.sq.k-ground { top: -14%; }
+@media (max-aspect-ratio: 1/1) { .ftree.sq.k-ground { top: 14%; } }
 .ftree.sq.k-ground .tfruit { width: 24%; }
 .ftree .treepic { object-fit: contain; }
 .ftree .treepic.gem { font-size: min(62vw, 38vh); }
@@ -2619,7 +2620,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       let step = 0, lock = false, grown = 0; const live = () => G.isConnected && mode === 'grow';
       const ask = () => { tell(ASK[step][0]); tool.textContent = ''; tool.className = 'gtool'; if (ASK[step][1]) { tool.append(pic(ASK[step][1], ASK[step][2], '')); void tool.offsetWidth; tool.classList.add('in'); } };
       const plant = (node, cls) => { slot.textContent = ''; slot.className = 'gslot ' + cls; slot.append(node); slot.classList.remove('pop'); void slot.offsetWidth; slot.classList.add('pop'); };
-      const rain = cls => { for (let i = 0; i < 7; i++) { const d = el('i', 'gdrop ' + cls); d.style.left = (38 + Math.random() * 24) + '%'; d.style.animationDelay = (i * 0.06) + 's'; G.append(d); setTimeout(() => d.remove(), 1100); } };
+      const rain = cls => { for (let i = 0; i < 7; i++) { const d = el('i', 'gdrop ' + cls); d.style.left = 'calc(50% + var(--sw) * ' + (Math.random() * 0.5 - 0.25).toFixed(2) + ')'; d.style.animationDelay = (i * 0.06) + 's'; G.append(d); setTimeout(() => d.remove(), 1100); } };
       const after = (ms, fn) => ctx.later(() => { if (live()) fn(); }, ms);
       G.addEventListener('pointerdown', () => {
         if (lock || !live()) return; lock = true;
