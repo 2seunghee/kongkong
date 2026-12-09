@@ -952,7 +952,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["탈것 놀이: 새들이 날개를 펴고 날아가요. 곰 인형·멈춘 차·고양이 그림과 목소리가 생겼고, 고양이 구조는 소방차와 경찰차만 해요","탈것 놀이: 하늘에서는 새 떼와 열기구가 지나가고, 다른 탈것들도 배달하기·동물 길 건너기 같은 할 일이 생겼어요","경찰차: 곰 인형 찾아 주기, 멈춘 차 도와주기, 나무 위 고양이 내려 주기가 새로 생겼어요","탈것 놀이: 성공한 횟수가 화면 맨 위 오른쪽에 고정되고, 곱하기 표시 없이 숫자만 나와요","효과음: 먹을 때 아삭아삭 소리가 나고, 자동차는 진짜 경적 소리로 빵빵해요"],"en":["Vehicles: the birds now flap their wings; new pictures and voices for the teddy, the stopped car and the kitten; only the fire engine and police car rescue the kitten","Vehicles: birds and a balloon fly by up in the sky, and every other vehicle has new jobs like deliveries and animals crossing","Police car: new jobs — return a lost teddy, help a stopped car, rescue a kitten from a tree","Vehicles: the success count now stays at the top right, shown as a plain number","Sound effects: a crunchy bite when eating, and road vehicles honk with a real horn"]};
+  const NEWS = {"ko":["동물 소리: 사는 곳에서 먹이가 어느 동물이든 금방 나오고, 먹이를 누르면 바로 먹어요","탈것 놀이: 새들이 날개를 펴고 날아가요. 곰 인형·멈춘 차·고양이 그림과 목소리가 생겼고, 고양이 구조는 소방차와 경찰차만 해요","탈것 놀이: 하늘에서는 새 떼와 열기구가 지나가고, 다른 탈것들도 배달하기·동물 길 건너기 같은 할 일이 생겼어요","경찰차: 곰 인형 찾아 주기, 멈춘 차 도와주기, 나무 위 고양이 내려 주기가 새로 생겼어요","탈것 놀이: 성공한 횟수가 화면 맨 위 오른쪽에 고정되고, 곱하기 표시 없이 숫자만 나와요"],"en":["Animal sounds: the food now comes quickly for every animal, and a tap on it feeds it right away","Vehicles: the birds now flap their wings; new pictures and voices for the teddy, the stopped car and the kitten; only the fire engine and police car rescue the kitten","Vehicles: birds and a balloon fly by up in the sky, and every other vehicle has new jobs like deliveries and animals crossing","Police car: new jobs — return a lost teddy, help a stopped car, rescue a kitten from a tree","Vehicles: the success count now stays at the top right, shown as a plain number"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1475,6 +1475,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const mv = FLIERS.includes(a.id) ? 'fly' : SWIMMERS.includes(a.id) ? 'swim' : 'romp', sc = el('div', 'habitat'), say = el('div', 'hsay', ''), wd = WADERS.includes(a.id) && !!WATER[hk] && ASSETS.includes('assets/c_h_' + hk + '.jpg'), wrap = el('div', 'hwrap ' + (wd ? 'wade wader' : mv)), p = pic(art); let alive = true, v = null;
       if (mv !== 'romp') { const fa = art.replace(/.png$/, '_' + mv + '1.png'), fb = art.replace(/.png$/, '_' + mv + '2.png'); if (ASSETS.includes(fa) && ASSETS.includes(fb)) { [fa, fb].forEach((u, i) => { const im = document.createElement('img'); im.className = 'hfl ' + (i ? 'b' : 'a'); im.src = U(u); im.alt = ''; im.draggable = false; wrap.append(im); }); wrap.classList.add('hasfl'); } }
       if (mv === 'swim') { wrap.classList.add('swimmer'); wrap.style.setProperty('--f', FACE_R.includes(a.id) ? -1 : 1); for (let i = 0; i < 7; i++) { const b = el('i', 'hbub'); b.style.left = (6 + Math.random() * 88) + '%'; b.style.setProperty('--d', (5 + Math.random() * 5) + 's'); b.style.animationDelay = (-Math.random() * 9) + 's'; b.style.width = b.style.height = (8 + Math.random() * 12) + 'px'; sc.append(b); } }
+      let ashore = null, served = false;
       const down = () => { if (mv === 'romp') { wrap.classList.remove('romp'); return; } const cs = getComputedStyle(wrap); wrap.style.transition = 'none'; wrap.style.translate = cs.translate; wrap.classList.remove(mv); void wrap.offsetWidth; wrap.style.transition = 'translate .7s ease-out'; wrap.style.translate = ''; };      // glides down from wherever it is
       sc.style.setProperty('--sky', sky); sc.style.setProperty('--land', land);
       const bg = 'assets/c_h_' + hk + '.jpg'; if (ASSETS.includes(bg)) sc.style.backgroundImage = 'url("' + U(bg) + '")';
@@ -1488,9 +1489,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       if (wd) {      // where the water is in the picture as it is laid out now, so that the swimmer sits in it up to the middle
         const W = sc.clientWidth, H = sc.clientHeight, k = Math.max(W / 768, H / 1152), ih = 1152 * k, top = (H - ih) * (matchMedia('(min-aspect-ratio: 1/1)').matches ? 0.64 : 1), line = top + (WATER[hk][0] + (WATER[hk][1] - WATER[hk][0]) * 0.6) * ih, size = wrap.offsetWidth;
         wrap.style.setProperty('--wy', (line - (H * 0.91 - size * 0.38)) + 'px'); wrap.style.setProperty('--ps', size + 'px'); wrap.style.setProperty('--wa', ((WATER[hk][1] - WATER[hk][0]) * ih * 0.2) + 'px'); wrap.append(el('i', 'hrip'));
-        ctx.later(() => { if (!alive || !wrap.classList.contains('wade')) return; const cs = getComputedStyle(wrap); wrap.style.transition = 'none'; wrap.style.translate = cs.translate; wrap.style.scale = cs.scale; wrap.classList.remove('wade'); void wrap.offsetWidth;
+        ashore = () => { if (!alive || !wrap.classList.contains('wade')) return; const cs = getComputedStyle(wrap); wrap.style.transition = 'none'; wrap.style.translate = cs.translate; wrap.style.scale = cs.scale; wrap.classList.remove('wade'); void wrap.offsetWidth;
           wrap.style.transition = 'translate .9s ease-in-out, scale .9s ease-in-out'; wrap.style.translate = ''; wrap.style.scale = ''; hiss(0.35, 0.1, 0, 900, 2600); tone(520, 0.08, 'sine', 0.08, 0.05);
-          ctx.later(() => { if (!alive) return; wrap.style.transition = ''; if (!wrap.querySelector('.hfood')) wrap.classList.add('romp'); }, 950); }, 5400);
+          ctx.later(() => { if (!alive) return; wrap.style.transition = ''; if (!wrap.querySelector('.hfood') && !served) wrap.classList.add('romp'); }, 950); }; ctx.later(ashore, 5400);
       }
       killScene = () => { alive = false; killScene = null; if (v) v.stop(); sc.remove(); };
       const end = () => { if (!alive) return; killScene(); after(); };
@@ -1503,22 +1504,25 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       let ji = 0; { const ok = JOYS.map((j, i) => i).filter(i => VOICE_KEYS.includes('hw_' + hk) && VOICE_KEYS.includes('hj_' + i) && i !== lastJoy); if (ok.length) ji = lastJoy = pick(ok); }
       const a1 = '나는 ' + place + '에 살아요.', b1 = JOYS[ji], split = VOICE_KEYS.includes('hw_' + hk) && VOICE_KEYS.includes('hj_' + ji);
       const line1 = lang === 'ko' ? a1 + '\n' + b1 : lang === 'en' ? EN[a1] + '\n' + EN[b1] : a1 + '\n' + b1 + '\n' + EN[a1] + '\n' + EN[b1];
-      tell(line1, split ? ['hw_' + hk, 'hj_' + ji] : 'h_' + hk, wd ? 9000 : 4200, () => {
-        down();
-        let f; if (ASSETS.includes('assets/c_' + fart + '.png')) { f = document.createElement('img'); f.src = U('assets/c_' + fart + '.png'); f.alt = ''; f.draggable = false; } else f = el('span', '', fem);
+      let f = null, ate = false, said2 = false;
+      const line2 = () => { if (said2 || !alive) return; said2 = true; tell('나는 ' + food + josa(food) + ' 좋아요. 냠냠!', 'e_' + fk, 2600, eat); };
+      const eat = () => {
+        if (ate || !alive || !f) return; ate = true; eatNow = null; f.style.pointerEvents = 'none'; if (!said2) { said2 = true; tell('나는 ' + food + josa(food) + ' 좋아요. 냠냠!', 'e_' + fk, 2600, () => {}); }
+        mouth.then(([mx, my]) => {
+          if (!alive) return; f.style.left = (mx * 100) + '%'; f.style.top = (my * 100 + 5) + '%';
+          [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => { if (!alive) return; f.style.scale = sz; pulse(p, 240); sfx.bite(0, i); sfx.bite(0.2, i + 1); }, 600 + i * 480));
+          ctx.later(() => { if (!alive) return; f.remove(); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.style.transition = ''; wrap.classList.add(mv); }, 600 + 3 * 480 + 150);
+          ctx.later(end, 600 + 3 * 480 + 2600);
+        });
+      };
+      const serve = () => {
+        if (served || !alive) return; served = true; if (wd && wrap.classList.contains('wade')) ashore(); else down();
+        if (ASSETS.includes('assets/c_' + fart + '.png')) { f = document.createElement('img'); f.src = U('assets/c_' + fart + '.png'); f.alt = ''; f.draggable = false; } else f = el('span', '', fem);
         f.className = 'hfood'; f.style.pointerEvents = 'auto'; wrap.append(f); mouth.then(([mx]) => { if (mx < 0.45 && f.style.left === '') { f.style.transition = 'none'; f.style.left = '-12%'; void f.offsetWidth; f.style.transition = ''; } });
-        let ate = false; const eat = () => {
-          if (ate || !alive) return; ate = true; eatNow = null; f.style.pointerEvents = 'none';
-          mouth.then(([mx, my]) => {
-            if (!alive) return; f.style.left = (mx * 100) + '%'; f.style.top = (my * 100 + 5) + '%';
-            [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => { if (!alive) return; f.style.scale = sz; pulse(p, 240); sfx.bite(0, i); sfx.bite(0.2, i + 1); }, 600 + i * 480));
-            ctx.later(() => { if (!alive) return; f.remove(); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.style.transition = ''; wrap.classList.add(mv); }, 600 + 3 * 480 + 150);
-            ctx.later(end, 600 + 3 * 480 + 2600);
-          });
-        };
-        ctx.later(() => { if (alive && !ate) eatNow = eat; }, mv !== 'romp' ? 850 : 450);
-        tell('나는 ' + food + josa(food) + ' 좋아요. 냠냠!', 'e_' + fk, 2600, eat);
-      });
+        ctx.later(() => { if (alive && !ate) eatNow = eat; }, 450);
+      };
+      ctx.later(serve, 2000);
+      tell(line1, split ? ['hw_' + hk, 'hj_' + ji] : 'h_' + hk, 2600, () => { serve(); line2(); });
     };
     const fill = b => {
       const a = fresh(); b._a = a; b._art = artOf(a); b._skip = 0;
@@ -3430,7 +3434,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     c.every = (f, ms) => { const t = setInterval(f, ms); c.timers.push(t); return t; };
     ctx = c; visit.game = g.id; keepVisit(); g.start(c); voice('g_' + g.id);
     if (g.id === 'peekaboo') ANIMALS.forEach(a => a.snds.forEach(([file]) => loadClip('assets/' + file + '.mp3')));
-    ({ animals: ['a_', 'h_', 'e_', 'hw_', 'hj_'], peekaboo: ['a_', 'p_'], vehicles: ['v_'], xmas: ['x_'], balloons: ['col_', 'p_', 'a_', 'n_'], drawing: ['col_'], shapes: ['sh_', 'p_'], routine: ['t_'], family: ['f_'] }[g.id] || []).forEach(preloadVoice);
+    ({ animals: ['a_', 'h_', 'e_', 'hw_', 'hj_'], peekaboo: ['a_', 'p_'], vehicles: ['v_', 'm_', 'y_', 'r_', 'l_'], xmas: ['x_'], balloons: ['col_', 'p_', 'a_', 'n_'], drawing: ['col_'], shapes: ['sh_', 'p_'], routine: ['t_'], family: ['f_'] }[g.id] || []).forEach(preloadVoice);
     if (!sleepT) arm();
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   }
