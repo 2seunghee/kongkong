@@ -748,7 +748,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .gcard img { width: calc(var(--cw) * 0.64); aspect-ratio: 1; object-fit: contain; pointer-events: none; flex: none; }
 .gcard > .gem { flex: none; }
 .gcard .gem { font-size: calc(var(--cw) * 0.5); }
-.gcard .gname { font-family: var(--display); font-size: clamp(.8rem, calc(var(--cw) * 0.15), 1.6rem); line-height: 1.1; pointer-events: none; white-space: nowrap; flex: none; }
+.gcard .gname { font-family: var(--display); font-size: clamp(.8rem, calc(var(--cw) * 0.15), 1.6rem); line-height: 1.1; pointer-events: none; white-space: pre; text-align: center; flex: none; }
+.gcard.two .gname { font-size: clamp(.62rem, calc(var(--cw) * 0.105), 1.1rem); }
+.gcard.two img { width: calc(var(--cw) * 0.54); }
 .gcard.on { scale: 1.12; background: #ffe9a8; transition: scale .2s; }
 @media (min-aspect-ratio: 1/1) { .gcard { --cw: min(14.2vw, 34vh); border-radius: 20px; } .gchoose { flex-wrap: nowrap; gap: 1.4vw; } }
 @keyframes gpop { from { scale: .2; opacity: 0; } to { scale: 1; opacity: 1; } }
@@ -2605,7 +2607,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       mode = 'choose'; stock = 0; done = false; busy = false; box.textContent = ''; fruit = null;
       const C = el('div', 'gchoose');
       shuffle(CROPS).forEach((c, i) => {
-        const b = el('button', 'gcard'); b.type = 'button'; b.style.animationDelay = (i * 0.07) + 's'; b.append(fruitPic(c, ''), el('span', 'gname', T(c.n)));
+        const b = el('button', 'gcard'); b.type = 'button'; b.style.animationDelay = (i * 0.07) + 's'; b.append(fruitPic(c, ''), el('span', 'gname', T(c.n))); if (T(c.n).includes('\n')) b.classList.add('two');
         b.addEventListener('pointerdown', e => { e.stopPropagation(); if (mode !== 'choose') return; mode = 'chosen'; crop = c; sfx.pop(); b.classList.add('on'); say.textContent = T(c.n); voice('fm_n_' + c.id); ctx.later(() => { if (mode === 'chosen') grow(); }, 750); });
         C.append(b);
       });
