@@ -744,13 +744,13 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .ftree.pop { animation: gpop .5s cubic-bezier(.3, 1.6, .5, 1); }
 .tfruit .gem { font-size: min(13vw, 8vh); height: 100%; }
 .gchoose { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: min(4vw, 3vh); padding: 8px; }
-.gcard { width: min(40vw, 26vh); aspect-ratio: 1 / 1.18; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4%; padding: 6%; border: 4px solid #4a3728; border-radius: 26px; background: #fffaf0; color: #4a3728; box-shadow: 0 6px 0 rgba(74, 55, 40, .25); animation: gpop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; touch-action: none; }
-.gcard img { width: 78%; aspect-ratio: 1; object-fit: contain; pointer-events: none; flex: none; }
+.gcard { --cw: min(40vw, 17.5vh); width: var(--cw); aspect-ratio: 1 / 1.18; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cw) * 0.04); padding: calc(var(--cw) * 0.06); box-sizing: border-box; border: 4px solid #4a3728; border-radius: 26px; background: #fffaf0; color: #4a3728; box-shadow: 0 6px 0 rgba(74, 55, 40, .25); animation: gpop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; touch-action: none; }
+.gcard img { width: calc(var(--cw) * 0.64); aspect-ratio: 1; object-fit: contain; pointer-events: none; flex: none; }
 .gcard > .gem { flex: none; }
-.gcard .gem { font-size: min(20vw, 13vh); }
-.gcard .gname { font-family: var(--display); font-size: clamp(.95rem, min(5vw, 4.6vh), 1.6rem); line-height: 1.1; pointer-events: none; white-space: nowrap; flex: none; }
+.gcard .gem { font-size: calc(var(--cw) * 0.5); }
+.gcard .gname { font-family: var(--display); font-size: clamp(.8rem, calc(var(--cw) * 0.15), 1.6rem); line-height: 1.1; pointer-events: none; white-space: nowrap; flex: none; }
 .gcard.on { scale: 1.12; background: #ffe9a8; transition: scale .2s; }
-@media (min-aspect-ratio: 1/1) { .gcard { width: min(24vw, 34vh); } }
+@media (min-aspect-ratio: 1/1) { .gcard { --cw: min(14.2vw, 34vh); border-radius: 20px; } .gchoose { flex-wrap: nowrap; gap: 1.4vw; } }
 @keyframes gpop { from { scale: .2; opacity: 0; } to { scale: 1; opacity: 1; } }
 .grow { position: absolute; inset: 0; --sw: min(70vw, 40vh); touch-action: none; }
 .gsoil { position: absolute; left: 50%; bottom: 5%; width: var(--sw); translate: -50% 0; z-index: 2; pointer-events: none; }
@@ -999,7 +999,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["콩콩 농장: 흙·씨앗·새싹·물뿌리개와 여섯 작물이 모두 새 그림으로 바뀌었어요","감귤농장이 '콩콩 농장'이 됐어요: 감귤·사과·고구마·블루베리·수박·딸기를 골라 심고, 물 주고 밥 주고 키워서 따 먹어요","탈것 놀이: 새 할 일 전부에 안내 목소리가 생기고, 편지와 피자가 새 그림으로 바뀌었어요","동물 소리: 사는 곳에서 먹이가 어느 동물이든 금방 나오고, 먹이를 누르면 바로 먹어요","탈것 놀이: 새들이 날개를 펴고 날아가요. 곰 인형·멈춘 차·고양이 그림과 목소리가 생겼고, 고양이 구조는 소방차와 경찰차만 해요"],"en":["Kongkong Farm: the soil, seed, sprout, watering can and all six crops now have new pictures","The tangerine farm is now Kongkong Farm: choose a tangerine, apple, sweet potato, blueberry, watermelon or strawberry, plant it, water it, feed it, grow it and eat it","Vehicles: every new job now has a voice, and the letter and the pizza have new pictures","Animal sounds: the food now comes quickly for every animal, and a tap on it feeds it right away","Vehicles: the birds now flap their wings; new pictures and voices for the teddy, the stopped car and the kitten; only the fire engine and police car rescue the kitten"]};
+  const NEWS = {"ko":["콩콩 농장: 여섯 작물을 한 번에 모두 보고 고를 수 있어요","콩콩 농장: 흙·씨앗·새싹·물뿌리개와 여섯 작물이 모두 새 그림으로 바뀌었어요","감귤농장이 '콩콩 농장'이 됐어요: 감귤·사과·고구마·블루베리·수박·딸기를 골라 심고, 물 주고 밥 주고 키워서 따 먹어요","탈것 놀이: 새 할 일 전부에 안내 목소리가 생기고, 편지와 피자가 새 그림으로 바뀌었어요","동물 소리: 사는 곳에서 먹이가 어느 동물이든 금방 나오고, 먹이를 누르면 바로 먹어요"],"en":["Kongkong Farm: all six crops are shown to choose from","Kongkong Farm: the soil, seed, sprout, watering can and all six crops now have new pictures","The tangerine farm is now Kongkong Farm: choose a tangerine, apple, sweet potato, blueberry, watermelon or strawberry, plant it, water it, feed it, grow it and eat it","Vehicles: every new job now has a voice, and the letter and the pizza have new pictures","Animal sounds: the food now comes quickly for every animal, and a tap on it feeds it right away"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2600,12 +2600,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const fruitPic = (c, cls) => c.id === 'tangerine' ? img('assets/c_m_fruit.png', cls) : pic('g_' + c.id, c.e, cls);
     const plantPic = (c, cls) => c.id === 'tangerine' ? img('assets/c_m_tree.png', cls) : pic('g_' + c.id + '_plant', c.kind === 'tree' ? '🌳' : '🌿', cls);
     const chip = () => { const ch = el('div', 'mstock'); ch.append(crop.id === 'tangerine' ? img('assets/c_m_basket' + (stock ? '_full' : '') + '.png', '') : fruitPic(crop, ''), el('b', '', '' + stock)); box.append(ch); };
-    // ---- which one to grow: three of them to choose from ----
+    // ---- which one to grow: all of them to choose from, in a new order every time ----
     function choose() {
       mode = 'choose'; stock = 0; done = false; busy = false; box.textContent = ''; fruit = null;
       const C = el('div', 'gchoose');
-      shuffle(CROPS).slice(0, 3).forEach((c, i) => {
-        const b = el('button', 'gcard'); b.type = 'button'; b.style.animationDelay = (i * 0.12) + 's'; b.append(fruitPic(c, ''), el('span', 'gname', T(c.n)));
+      shuffle(CROPS).forEach((c, i) => {
+        const b = el('button', 'gcard'); b.type = 'button'; b.style.animationDelay = (i * 0.07) + 's'; b.append(fruitPic(c, ''), el('span', 'gname', T(c.n)));
         b.addEventListener('pointerdown', e => { e.stopPropagation(); if (mode !== 'choose') return; mode = 'chosen'; crop = c; sfx.pop(); b.classList.add('on'); say.textContent = T(c.n); voice('fm_n_' + c.id); ctx.later(() => { if (mode === 'chosen') grow(); }, 750); });
         C.append(b);
       });
