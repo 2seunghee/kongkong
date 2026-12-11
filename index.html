@@ -136,7 +136,8 @@ button.move { width: 100%; text-align: left; cursor: pointer; background: var(--
 .card .sprog { position: absolute; left: 0; bottom: 0; height: 7px; width: 0; background: var(--fg); opacity: .5; border-radius: 0 4px 4px 0; pointer-events: none; transition: width .25s linear; }
 .card.paused { filter: saturate(.45); }
 .card.paused .em, .card.paused img { animation: none; }
-.card.paused::after { content: "⏸"; position: absolute; left: 50%; top: 40%; translate: -50% -50%; font-size: 3rem; line-height: 1; pointer-events: none; }
+.card.paused::after { content: ""; position: absolute; left: 50%; top: 40%; translate: -50% -50%; width: 4.2rem; height: 4.2rem; border-radius: 50%; pointer-events: none; box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
+  background: linear-gradient(#4a5568, #4a5568) 36% 50% / 14% 42% no-repeat, linear-gradient(#4a5568, #4a5568) 64% 50% / 14% 42% no-repeat, rgba(255, 255, 255, .9); }
 .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card img + .nm { position: absolute; left: 8px; bottom: 8px; background: var(--surface); padding: 2px 12px; border-radius: 999px; }
 .shout {
@@ -789,7 +790,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .gtool img { width: 100%; display: block; }
 .gtool .gem { font-size: calc(var(--sw) * 0.34); }
 .gtool.in { animation: gbob 1s ease-in-out infinite; }
-.ghand { position: absolute; left: 64%; bottom: calc(5% + var(--sw, 40vh) * 0.22); width: min(20vw, 13vh); height: auto; z-index: 4; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); animation: gtap 1s ease-in-out infinite; }
+.ghand { position: absolute; left: calc(50% + var(--sw, 40vh) * 0.2); bottom: calc(5% + var(--sw, 40vh) * 0.22); width: min(20vw, 13vh); height: auto; z-index: 4; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); animation: gtap 1s ease-in-out infinite; }
 .geat .ghand { bottom: 22%; }
 @keyframes gtap { 0%, 100% { translate: -20% 0; scale: 1; } 50% { translate: -20% -16%; scale: .9; } }
 @keyframes gbob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10%; } }
@@ -3501,7 +3502,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             after(3100, () => { horn(420, 525, 0.18, 0); pic.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + far + 'px)' }], { duration: 1500, easing: 'ease-in', fill: 'forwards' }); }); stay = 5000;
           }
           else if (st.act === 'rescue') {      // the kitten is carried down from the top of the tree
-            if (ASSETS.includes('assets/cat_s1.mp3')) loadClip('assets/cat_s1.mp3').then(b => { const a = audio(), one = a.createBufferSource(), g1 = a.createGain(); one.buffer = b; g1.gain.value = 0.6; one.connect(g1); g1.connect(a.destination); one.start(0, 0, 1.6); }, () => {});
+            if (ASSETS.includes('assets/cat_s1.mp3')) loadClip('assets/cat_s1.mp3').then(b => { if (!document.querySelector('#stage .drive')) return; const a = audio(), one = a.createBufferSource(), g1 = a.createGain(); one.buffer = b; g1.gain.value = 0.6; one.connect(g1); g1.connect(a.destination); one.start(0, 0, 1.6); }, () => {});
             after(700, () => { pic.classList.add('down'); glide('sine', [[0, 900], [1.2, 380]], 0.09, 0); });
             after(2300, () => { cheer(['🐱', '💖', '✨']); tellD(st.done); score(dimg(ASSETS.includes('assets/c_q_kitty.png') ? 'q_kitty' : 'cat_1', ''), EACH); }); stay = 5000;
           }
