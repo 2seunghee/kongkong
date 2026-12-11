@@ -1030,7 +1030,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["놀이 중에는 전체 화면이 되어 뒤로가기 버튼이 숨어요. 뒤로가기 막기도 다시 고쳤어요","농장에 손가락 힌트, 설정·까꿍 나가기·마이크는 꾹 누르기, 동요 일시정지, 뒤로가기 막기, 첫 내려받기 전 용량 확인","콩콩 농장: 작물마다 심는 것과 새싹이 다르고, 자라다가 꽃이 피어요","콩콩 농장: 여섯 작물을 한 번에 모두 보고 고를 수 있어요","콩콩 농장: 흙·씨앗·새싹·물뿌리개와 여섯 작물이 모두 새 그림으로 바뀌었어요"],"en":["Games now fill the whole screen, so the back button stays hidden; the back guard is fixed too","Farm finger hints; settings, peekaboo exit and microphone need a long press; songs pause; back swipe is blocked; the first download asks first","Kongkong Farm: every crop has its own seed and sprout, and comes into flower as it grows","Kongkong Farm: all six crops are shown to choose from","Kongkong Farm: the soil, seed, sprout, watering can and all six crops now have new pictures"]};
+  const NEWS = {"ko":["동물 소리: 한+영일 때는 사는 곳 이야기가 끝난 뒤에 먹이가 나와요. 동물을 누르면 바로 나와요","놀이 중에는 전체 화면이 되어 뒤로가기 버튼이 숨어요. 뒤로가기 막기도 다시 고쳤어요","농장에 손가락 힌트, 설정·까꿍 나가기·마이크는 꾹 누르기, 동요 일시정지, 뒤로가기 막기, 첫 내려받기 전 용량 확인","콩콩 농장: 작물마다 심는 것과 새싹이 다르고, 자라다가 꽃이 피어요","콩콩 농장: 여섯 작물을 한 번에 모두 보고 고를 수 있어요"],"en":["Animal sounds: with both languages on, the food comes after the first line; a tap on the animal brings it at once","Games now fill the whole screen, so the back button stays hidden; the back guard is fixed too","Farm finger hints; settings, peekaboo exit and microphone need a long press; songs pause; back swipe is blocked; the first download asks first","Kongkong Farm: every crop has its own seed and sprout, and comes into flower as it grows","Kongkong Farm: all six crops are shown to choose from"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1576,8 +1576,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const fitSay = () => { const W = sc.clientWidth; say.style.fontSize = ''; say.style.whiteSpace = ''; say.style.maxWidth = ''; say.style.top = ''; if (!W || !say.textContent) return; say.style.whiteSpace = 'pre'; say.style.maxWidth = 'none'; let fz = parseFloat(getComputedStyle(say).fontSize); const least = Math.max(14, fz * 0.7); const H = sc.clientHeight * 0.4; while ((say.offsetWidth > W - 16 || say.offsetHeight > H) && fz > least) { fz -= 0.5; say.style.fontSize = fz + 'px'; } if (say.offsetWidth > W - 16) { say.style.whiteSpace = 'pre-line'; say.style.maxWidth = (W - 16) + 'px'; } if (say.offsetWidth > W - 148) say.style.top = '72px'; };
       const onSize = () => { if (alive) fitSay(); else window.removeEventListener('resize', onSize); }; window.addEventListener('resize', onSize); ctx.cleanup.push(() => window.removeEventListener('resize', onSize));
       const tell = (line, key, min, then) => { say.textContent = Array.isArray(key) || line.includes('\n') || lang === 'en' && line === line1 ? line : T(line); fitSay(); say.classList.remove('bounce'); void say.offsetWidth; say.classList.add('bounce'); let n = 2; const go = () => { if (alive && --n === 0) then(); }; v = Array.isArray(key) ? voices(key, go) : voice(key, go); ctx.later(go, min + twice()); };
-      let eatNow = null;
-      wrap.addEventListener('pointerdown', () => { pulse(p, 300); sfx.pop(); if (eatNow) eatNow(); });
+      let eatNow = null; const sceneAt = performance.now();
+      wrap.addEventListener('pointerdown', () => { pulse(p, 300); sfx.pop(); if (eatNow) eatNow(); else if (!served && performance.now() - sceneAt > 700) serve(); });
       { const back = el('span', 'shoutback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('동물 고르기')); back.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.pop(); end(); }); sc.append(back); }
       let ji = 0; { const ok = JOYS.map((j, i) => i).filter(i => VOICE_KEYS.includes('hw_' + hk) && VOICE_KEYS.includes('hj_' + i) && i !== lastJoy); if (ok.length) ji = lastJoy = pick(ok); }
       const a1 = '나는 ' + place + '에 살아요.', b1 = JOYS[ji], split = VOICE_KEYS.includes('hw_' + hk) && VOICE_KEYS.includes('hj_' + ji);
@@ -1599,7 +1599,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         f.className = 'hfood'; f.style.pointerEvents = 'auto'; wrap.append(f); mouth.then(([mx]) => { if (mx < 0.45 && f.style.left === '') { f.style.transition = 'none'; f.style.left = '-12%'; void f.offsetWidth; f.style.transition = ''; } });
         ctx.later(() => { if (alive && !ate) eatNow = eat; }, 450);
       };
-      ctx.later(serve, 2000);
+      // In one language the food comes as the first line is ending. Said in two languages the line is twice as long,
+      // so the food waits for its end; a touch on the animal brings it at once.
+      if (lang !== 'both') ctx.later(serve, 2000);
       tell(line1, split ? ['hw_' + hk, 'hj_' + ji] : 'h_' + hk, 2600, () => { serve(); line2(); });
     };
     const fill = b => {
