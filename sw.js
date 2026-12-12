@@ -1,7 +1,7 @@
 // Keeps the whole app available offline.
 // Pictures and sounds live in one long-lived cache, each stored under its content hash, so an update only downloads
 // the files that actually changed. The page shell lives in a small cache named after the build.
-const VERSION = 'kongkong-406e71667d';
+const VERSION = 'kongkong-70e2825b79';
 const STORE = 'kongkong-files';
 const SONGS = 'kongkong-songs';
 // GitHub Pages projects on the same origin share Cache Storage.

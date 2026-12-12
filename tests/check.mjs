@@ -97,7 +97,7 @@ console.log('Offline installation checks passed');
 const updateCode = html.slice(html.indexOf('  // Offline state and updates.'), html.indexOf('  })();', html.indexOf('  // Offline state and updates.')) + 7);
 function updatePage(controller) {
   const el = () => Object.assign(new EventTarget(), { hidden: true, dataset: {} });
-  const elements = { '#update-banner': el(), '#update-bar': el(), '#sw-state': el(), '#update-news': el() };
+  const elements = { '#update-banner': el(), '#sw-state': el(), '#update-news': el() };
   const sw = Object.assign(new EventTarget(), { controller, ready: new Promise(() => {}) });
   let reloads = 0;
   const window = new EventTarget();
@@ -121,13 +121,13 @@ function updatePage(controller) {
     },
     check(hidden, count) {
       assert.equal(elements['#update-banner'].hidden, hidden);
-      assert.equal(elements['#update-bar'].hidden, hidden);
       assert.equal(reloads, count);
     },
     tap(id) { elements[id].dispatchEvent(new Event('click')); }
   };
 }
-for (const target of ['#update-bar', '#update-banner']) {
+{
+  const target = '#update-banner';
   const page = updatePage({});
   page.check(true, 0);
   page.change(news.version);
