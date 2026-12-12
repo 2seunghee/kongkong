@@ -1063,7 +1063,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["한·영 제목과 성탄절 그림을 보기 쉽게 바꿨어요. 모양 이름을 끝까지 듣고, 생일 마이크는 꾹 눌러 켜요.","이제 두 단어로 말해요: 빨간 풍선, 멍멍 강아지, 칙칙폭폭 기차… '나의 몸'은 부위마다 동작이 두 가지","새 놀이 '나의 몸': 눈·코·입·귀·손·발·팔·다리·어깨·무릎을 누르면 이름과 하는 일을 말하고 움직여요","동물 소리: 한+영일 때는 사는 곳 이야기가 끝난 뒤에 먹이가 나와요. 동물을 누르면 바로 나와요","놀이 중에는 전체 화면이 되어 뒤로가기 버튼이 숨어요. 뒤로가기 막기도 다시 고쳤어요"],"en":["Clearer bilingual titles and Christmas pictures. Hear each shape’s name before the cheer. Hold the microphone button to turn it on.","Two-word phrases now: Red balloon, Woof woof dog, Choo choo train… and every body part has two moves","New game \"My body\": touch eyes, nose, mouth, ears, hands, feet, arms, legs, shoulders or knees to hear what they do and see them move","Animal sounds: with both languages on, the food comes after the first line; a tap on the animal brings it at once","Games now fill the whole screen, so the back button stays hidden; the back guard is fixed too"]};
+  const NEWS = {"version":"kongkong-a65d1188af","ko":["업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요.","한·영 제목과 성탄절 그림을 보기 쉽게 바꿨어요. 모양 이름을 끝까지 듣고, 생일 마이크는 꾹 눌러 켜요.","이제 두 단어로 말해요: 빨간 풍선, 멍멍 강아지, 칙칙폭폭 기차… '나의 몸'은 부위마다 동작이 두 가지","새 놀이 '나의 몸': 눈·코·입·귀·손·발·팔·다리·어깨·무릎을 누르면 이름과 하는 일을 말하고 움직여요","동물 소리: 한+영일 때는 사는 곳 이야기가 끝난 뒤에 먹이가 나와요. 동물을 누르면 바로 나와요"],"en":["Tap once to update. The same update will no longer appear twice.","Clearer bilingual titles and Christmas pictures. Hear each shape’s name before the cheer. Hold the microphone button to turn it on.","Two-word phrases now: Red balloon, Woof woof dog, Choo choo train… and every body part has two moves","New game \"My body\": touch eyes, nose, mouth, ears, hands, feet, arms, legs, shoulders or knees to hear what they do and see them move","Animal sounds: with both languages on, the food comes after the first line; a tap on the animal brings it at once"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -3867,12 +3867,19 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   // as soon as it is installed. When that happens on a page that was already running an older version, offer a reload.
   (() => {
     const state = $('#sw-state'), banner = $('#update-banner'), set = k => { state.dataset.t = k; state.textContent = T(k); };
-    const OFFER = "🎁 새 버전이 준비됐어요. 눌러서 적용하기", DONE = "✨ 새 버전으로 바뀌었어요. 눌러서 닫기", label = banner.querySelector('b'), name = k => { label.dataset.t = k; label.textContent = T(k); };
-    let fresh = false, applied = false; try { if (sessionStorage.getItem('kk-updated') === '1') { sessionStorage.removeItem('kk-updated'); applied = true; } } catch (e) {}
-    const apply = () => { try { sessionStorage.setItem('kk-updated', '1'); } catch (e) {} location.reload(); };
-    banner.addEventListener('click', () => { if (fresh) apply(); else banner.hidden = true; });
-    window.kkMenu = () => { if (fresh) apply(); };
-    $('#update-bar').addEventListener('click', () => toMenu());      // leaves the game the usual way; the list of games then takes the new version      // back at the list of games with a new version waiting: nothing is in progress, so it is taken now
+    const bar = $('#update-bar');
+    let pending = null, reloading = false;
+    // Older releases set this flag to show a second, dismissible update button.
+    try { sessionStorage.removeItem('kk-updated'); } catch (e) {}
+    const apply = () => {
+      if (!pending || reloading) return;
+      reloading = true;
+      banner.hidden = bar.hidden = true;
+      location.reload();
+    };
+    banner.addEventListener('click', apply);
+    window.kkMenu = apply;
+    bar.addEventListener('click', () => { if (pending && !reloading) toMenu(); });
     if (!('serviceWorker' in navigator)) return set("이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.");
     const sw = navigator.serviceWorker, hadOne = !!sw.controller;
     // nothing has been saved on this device yet: how much it is, and a long press to say yes (the hosted page calls this)
@@ -3883,13 +3890,28 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const UPDATING = "⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.", SAVING = "⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.", FAILED = "내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.";
     window.kkDownloadFailed = () => set(FAILED);
     const news = $('#update-news');
-    const tellNews = () => fetch('whatsnew.json?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(n => {
+    const tellNews = version => fetch('whatsnew.json?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(n => {
+      if (pending !== version || n?.version !== version) return;
       const lines = n && (lang === 'en' ? n.en : n.ko); if (!Array.isArray(lines) || !lines.length) return;
       news.textContent = ''; lines.slice(0, 6).forEach(t => { const d = document.createElement('span'); d.textContent = '· ' + String(t).slice(0, 80); news.append(d); }); news.hidden = false;
     }).catch(() => {});
-    if (applied) { name(DONE); banner.hidden = false; tellNews(); }
-    const offer = () => { if (hadOne) { fresh = true; name(OFFER); banner.hidden = false; tellNews(); const g = $('#update-bar'); if (g && g.hidden) { g.hidden = false; window.dispatchEvent(new Event('resize')); } } set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요."); };
-    sw.addEventListener('controllerchange', offer);
+    // Only the controlling worker can offer a reload. A network navigation may
+    // already have loaded that worker's build before installation finished.
+    sw.addEventListener('controllerchange', () => {
+      pending = null;
+      banner.hidden = bar.hidden = news.hidden = true;
+      sw.controller?.postMessage({ type: 'kk-get-version' });
+    });
+    sw.addEventListener('message', e => {
+      if (!sw.controller || e.source !== sw.controller || e.data?.type !== 'kk-version') return;
+      set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.");
+      const version = e.data.version;
+      if (!version || version === NEWS.version || version === pending || reloading) return;
+      pending = version;
+      banner.hidden = bar.hidden = false;
+      tellNews(version);
+      window.dispatchEvent(new Event('resize'));
+    });
     // the worker reports how far the download is, so a long first download does not look stuck
     sw.addEventListener('message', e => {
       const m = e.data || {}; if (m.type !== 'kk-progress') return;
@@ -3901,7 +3923,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         if (!worker) return;
         if (hadOne) set("⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.");
         worker.addEventListener('statechange', () => {
-          if (worker.state === 'activated') offer();
+          if (worker.state === 'activated') set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.");
           else if (worker.state === 'redundant') set(FAILED);     // the download was dropped; the saved version keeps working
         });
       };

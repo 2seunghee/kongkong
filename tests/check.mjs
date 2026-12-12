@@ -26,7 +26,7 @@ for (const [, id, name] of html.split('const GAMES = [')[1].split('];')[0].match
 }
 const news = JSON.parse(read('whatsnew.json'));
 assert.ok(sw.includes("const VERSION = '" + news.version + "'"));
-assert.deepEqual(data('NEWS'), { ko: news.ko, en: news.en });
+assert.deepEqual(data('NEWS'), news);
 let recorded = 0, slots = 0;
 for (const [key, , ko, en] of data('SONG_DATA')) {
   for (const [lang, title] of Object.entries({ko, en})) {
@@ -79,4 +79,55 @@ for (const mode of ['ok', 'corrupt', 'offline']) {
   assert.equal(stored, mode === 'ok');
 }
 console.log('Offline installation checks passed');
+
+// Run the page's real update listeners with a simulated service worker.
+const updateCode = html.slice(html.indexOf('  // Offline state and updates.'), html.indexOf('  })();', html.indexOf('  // Offline state and updates.')) + 7);
+function updatePage(controller) {
+  const el = () => Object.assign(new EventTarget(), { hidden: true, dataset: {} });
+  const elements = { '#update-banner': el(), '#update-bar': el(), '#sw-state': el(), '#update-news': el() };
+  const sw = Object.assign(new EventTarget(), { controller, ready: new Promise(() => {}) });
+  let reloads = 0;
+  const window = new EventTarget();
+  runInNewContext(updateCode, {
+    window, Event, navigator: { serviceWorker: sw }, NEWS: news, $: key => elements[key],
+    T: t => t, lang: 'ko', fetch: async () => ({ok: false}),
+    sessionStorage: { getItem: () => '1', removeItem() {} },
+    location: {reload() { reloads++; }}, toMenu: () => window.kkMenu()
+  });
+  return {
+    change(version) {
+      const worker = { postMessage({ type }) {
+        assert.equal(type, 'kk-get-version');
+        const reply = () => sw.dispatchEvent(Object.assign(new Event('message'), {
+          source: worker, data: { type: 'kk-version', version }
+        }));
+        reply(); reply();
+      }};
+      sw.controller = worker;
+      sw.dispatchEvent(new Event('controllerchange'));
+    },
+    check(hidden, count) {
+      assert.equal(elements['#update-banner'].hidden, hidden);
+      assert.equal(elements['#update-bar'].hidden, hidden);
+      assert.equal(reloads, count);
+    },
+    tap(id) { elements[id].dispatchEvent(new Event('click')); }
+  };
+}
+for (const target of ['#update-bar', '#update-banner']) {
+  const page = updatePage({});
+  page.check(true, 0);
+  page.change(news.version);
+  page.check(true, 0);
+  page.change('kongkong-next');
+  page.check(false, 0);
+  page.tap(target);
+  page.tap(target);
+  page.check(true, 1);
+  updatePage({}).check(true, 0);
+}
+const firstInstall = updatePage(null);
+firstInstall.change(news.version);
+firstInstall.check(true, 0);
+console.log('Single-tap update checks passed');
 

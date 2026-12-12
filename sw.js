@@ -1,7 +1,7 @@
 // Keeps the whole app available offline.
 // Pictures and sounds live in one long-lived cache, each stored under its content hash, so an update only downloads
 // the files that actually changed. The page shell lives in a small cache named after the build.
-const VERSION = 'kongkong-5fd34ad7b9';
+const VERSION = 'kongkong-a65d1188af';
 const STORE = 'kongkong-files';
 const SONGS = 'kongkong-songs';
 // GitHub Pages projects on the same origin share Cache Storage.
@@ -68,6 +68,10 @@ self.addEventListener('activate', event => {
   })());
 });
 
+self.addEventListener('message', event => {
+  if (event.data?.type === 'kk-get-version') event.source?.postMessage({ type: 'kk-version', version: VERSION });
+});
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -75,7 +79,7 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     // newest page when online, saved page when offline
     event.respondWith((async () => {
-      const res = await fetch(req).catch(() => null);
+      const res = await fetch(req, { cache: 'no-cache' }).catch(() => null);
       if (!res || !res.ok) return (await caches.match('index.html')) || res || Response.error();
       const copy = res.clone();
       event.waitUntil(caches.open(VERSION).then(c => c.put('index.html', copy)).catch(() => {}));
