@@ -27,6 +27,19 @@ for (const [, id, name] of html.split('const GAMES = [')[1].split('];')[0].match
 const news = JSON.parse(read('whatsnew.json'));
 assert.ok(sw.includes("const VERSION = '" + news.version + "'"));
 assert.deepEqual(data('NEWS'), news);
+const puzzles = runInNewContext(html.slice(html.indexOf('  const star = (()'), html.indexOf('  function shapes(ctx)')) + '\nPICS');
+assert.equal(new Set(puzzles.map(pic => pic.k)).size, puzzles.length);
+for (const pic of puzzles) {
+  assert.ok(translations[pic.say], pic.say);
+  assert.ok(keys.includes(pic.voice || 'p_made_' + pic.k), pic.k);
+  assert.ok([3, 4, 5].includes(pic.p.length));
+  for (const [shape, x, y, width, angle, color] of pic.p) {
+    assert.ok(['square', 'circle', 'tri', 'star', 'heart'].includes(shape), pic.k);
+    assert.ok(x > 0 && x < 100 && y > 0 && y < 100 && width > 0 && Number.isFinite(angle));
+    assert.match(color, /^#[0-9a-f]{6}$/i);
+  }
+}
+console.log(puzzles.length, 'puzzles with bilingual captions and voice keys');
 let recorded = 0, slots = 0;
 for (const [key, , ko, en] of data('SONG_DATA')) {
   for (const [lang, title] of Object.entries({ko, en})) {
