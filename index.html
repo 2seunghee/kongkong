@@ -956,6 +956,27 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   .bounce, .shout, .shout .pic, .pic.frames .fbody, .bit, .zzz, .snow span { animation: none; }
   .bit { display: none; }
 }
+/* Keep space for the picture even when a card has two captions. */
+.tile { font-size: clamp(1rem, 4.4vw, 1.25rem); line-height: 1.22; padding-inline: 5px; word-break: keep-all; }
+.tile img.em { height: clamp(58px, 18vw, 84px); }
+#game-title { text-align: center; line-height: 1.15; white-space: pre; }
+#home { padding-inline: 9px; }
+.edit-btn { max-width: calc(100% - 20px); white-space: pre-line; padding-block: 6px; }
+.g-xmas .grid { grid-template-rows: repeat(4, minmax(104px, 1fr)); overflow-y: auto; touch-action: pan-y; }
+.g-xmas .card.animal { padding: 5px 2px; gap: 2px; }
+.g-xmas .card .nm { font-size: clamp(.875rem, 4vw, 1.25rem); line-height: 1.16; }
+.g-xmas .card .pic { min-height: 40px; }
+@media (min-aspect-ratio: 1/1) {
+  .g-xmas .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(104px, 1fr)); }
+}
+.g-bday .micbtn { max-width: calc(100% - 158px); padding: 5px 9px; min-height: 44px; top: 10px; white-space: pre-line; line-height: 1.2; font-size: .875rem; }
+.g-bday .micbtn small { display: block; margin: 0; }
+.g-bday .say { margin-top: 68px; font-size: clamp(1rem, min(6vw, 3.2vh), 2.2rem); line-height: 1.18; }
+.g-bday .bday { container-type: size; }
+@supports (height: 1cqh) { .bday .cake { width: min(100%, 73cqh); } }
+.g-body .say { font-size: clamp(1rem, min(5.8vw, 4vh), 2.6rem); }
+.g-bal .word { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 90%; padding: .2em .55em; border-radius: .8em; font-size: clamp(1.25rem, 7vw, 3.2rem); line-height: 1.22; background: var(--surface); color: var(--fg); border: 4px solid var(--balloon); -webkit-text-stroke: 0; animation: in-pop .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .g-bal .word { animation: none; } }
 </style>
 </head>
 <body>
@@ -970,7 +991,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   <div class="tiles" id="tiles"></div>
   <div class="howto" id="howto">
     <b data-t="📱 앱처럼 설치하고 인터넷 없이 쓰기">📱 앱처럼 설치하고 인터넷 없이 쓰기</b>
-    <span data-t='브라우저 메뉴에서 "홈 화면에 추가"를 누르면 앱 아이콘이 생겨요. 이 페이지는 처음 열 때 그림과 목소리를 받아 두기 때문에, 설치했든 안 했든 그다음부터는 인터넷 없이도 열려요. 노래는 용량이 커서 따로 저장돼요.'>브라우저 메뉴에서 "홈 화면에 추가"를 누르면 앱 아이콘이 생겨요. 이 페이지는 처음 열 때 그림과 목소리를 받아 두기 때문에, 설치했든 안 했든 그다음부터는 인터넷 없이도 열려요. 노래는 용량이 커서 따로 저장돼요.</span>
+    <span data-t='브라우저 메뉴에서 "홈 화면에 추가"를 누르면 앱 아이콘이 생겨요. 그림과 목소리를 받으려면 받기 버튼을 꾹 눌러 주세요. 저장이 끝나면 인터넷 없이도 놀 수 있어요. 노래는 따로 받아 주세요.'>브라우저 메뉴에서 "홈 화면에 추가"를 누르면 앱 아이콘이 생겨요. 그림과 목소리를 받으려면 받기 버튼을 꾹 눌러 주세요. 저장이 끝나면 인터넷 없이도 놀 수 있어요. 노래는 따로 받아 주세요.</span>
     <span class="state" id="sw-state" data-t="⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.">⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.</span>
     <div id="dl-ask" hidden>
       <span data-t="그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.">그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.</span>
@@ -1027,7 +1048,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
-  const EN = {"보호자 설정 · 꾹 누르기":"Grown-ups: press and hold for settings","받기 · 꾹 누르기":"Download: press and hold","그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.":"Saving the pictures and voices on this device lets the playground open without the internet. Without saving, it still works while you are online.","동물 고르기":"Choose an animal","나는 누굴까요?":"Who am I?","나는 고기가 좋아요. 냠냠!":"I love meat. Yum yum!","나는 생선이 좋아요. 냠냠!":"I love fish. Yum yum!","나는 대나무가 좋아요. 냠냠!":"I love bamboo. Yum yum!","나는 꿀이 좋아요. 냠냠!":"I love honey. Yum yum!","나는 당근이 좋아요. 냠냠!":"I love carrots. Yum yum!","나는 풀이 좋아요. 냠냠!":"I love grass. Yum yum!","나는 모이가 좋아요. 냠냠!":"I love seeds. Yum yum!","나는 바나나가 좋아요. 냠냠!":"I love bananas. Yum yum!","나는 벌레가 좋아요. 냠냠!":"I love bugs. Yum yum!","나는 열매가 좋아요. 냠냠!":"I love berries. Yum yum!","나는 새우가 좋아요. 냠냠!":"I love shrimp. Yum yum!","나는 사과가 좋아요. 냠냠!":"I love apples. Yum yum!","나는 우유가 좋아요. 냠냠!":"I love milk. Yum yum!","콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons","꾹 누르기":"hold","이제 너무 졸려요. 안녕~":"I am so sleepy now. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","친구가 버스에 타요":"A friend gets on the bus","친구가 내려요. 안녕!":"Our friend gets off. Bye-bye!","손님을 태워요":"Let's pick up a passenger","친구가 배에 타요":"A friend gets on the boat","섬에 도착했어요!":"We are at the island!","등대에 도착했어요!":"We are at the lighthouse!","항구에 도착했어요!":"We are at the harbor!","바닷가에 도착했어요!":"We are at the beach!","집에 도착했어요!":"We're home!","친구가 기차에 타요":"A friend gets on the train","기차역에 도착했어요":"We've arrived at the station","기차역":"Station","셋!":"Three!","둘!":"Two!","하나!":"One!","발사!":"Blast off!","우주에 왔어요!":"We are in space!","달에 도착했어요!":"We've reached the moon!","지구로 돌아가요!":"Let's go back to Earth!","이륙해요!":"Taking off!","하늘을 날아요!":"We are flying!","착륙해요!":"Coming in to land!","도착했어요!":"We have arrived!","빨간불! 멈춰요":"Red light! Stop","초록불! 출발!":"Green light! Go!","불이 났어요! 물을 뿌려요!":"Fire! Spray the water!","불을 다 껐어요!":"The fire is out!","소방서에 왔어요":"Back at the fire station","아픈 친구를 태워요":"Let's take the sick friend to the hospital","병원에 도착했어요":"We are at the hospital","도둑 잡아라!":"Catch the thief!","길 잃은 친구예요. 태워 줘요!":"A friend is lost. Let's give a ride!","집에 데려다줬어요!":"We took our friend home!","오리 가족이 길을 건너요. 멈춰요!":"A duck family is crossing. Stop!","모두 안전하게 건넜어요!":"Everyone crossed safely!","곰 인형이 떨어져 있어요. 주워요!":"A teddy bear is on the road. Pick it up!","곰 인형을 찾아 줬어요!":"We gave the teddy bear back!","차가 멈췄어요. 도와줘요!":"A car has stopped. Let's help!","차가 다시 달려요!":"The car is going again!","고양이가 나무에서 못 내려와요!":"The kitten can't get down from the tree!","고양이가 내려왔어요!":"The kitten is down!","짐을 실어요":"Let's load the box","짐을 배달했어요!":"The box is delivered!","당근을 실어요":"Let's load the carrots","당근을 배달했어요!":"The carrots are delivered!","편지를 배달해요":"Here comes a letter","편지를 전해 줬어요!":"The letter is delivered!","피자를 배달해요":"Here comes a pizza","피자를 전해 줬어요!":"The pizza is delivered!","소가 길을 건너요. 멈춰요!":"Cows are crossing. Stop!","오리 가족이 헤엄쳐 가요. 기다려요!":"A duck family is swimming by. Let's wait!","새들이 날아가요!":"Birds are flying by!","열기구가 지나가요!":"A hot-air balloon is going by!","별똥별이 지나가요!":"A shooting star goes by!","도둑을 잡았어요!":"We caught the thief!","경찰서에 왔어요":"At the police station","소방서":"Fire station","병원":"Hospital","경찰서":"Police station","그림 고르기":"Choose a picture","쿨쿨… 더 잘래요":"Zzz… I want to sleep more","방금 일어났으니 더 놀래요!":"I just woke up! I want to play more!","목욕":"Bath","쓱싹쓱싹! 문질러 주세요":"Scrub, scrub! Rub me!","쏴아~":"Splash~","깨끗해졌다!":"All clean!","씻고 잘래요!":"I want a bath first!","이 닦고 잘래요!":"I want to brush my teeth first!","가족 고르기":"Choose a relative","＋ 가족 고르기":"＋ Relative","카드에 \"외할머니\", \"삼촌\"처럼 가족 이름을 적으면 목소리 파일이 없어도 이름을 말해 줘요.":"Give a card a family name such as \"Grandma\" or \"Uncle\" and it is spoken even without a recording.","외할머니":"Grandma","외할아버지":"Grandpa","삼촌":"Uncle","외삼촌":"Uncle","이모":"Auntie","고모":"Auntie","숙모":"Auntie","이모부":"Uncle","고모부":"Uncle","언니":"Big sister","오빠":"Big brother","동생":"Little one","감귤농장":"Tangerine Farm","귤":"Tangerine","귤을 따 볼까?":"Shall we pick some tangerines?","귤을 다 땄어요!":"We picked them all!","이제 까서 먹어 볼까?":"Shall we peel and eat them now?","안내 친구 (하나만)":"Guide (one only)","좋아하는 것 (여러 개)":"Favourites (several)","안내 친구":"Guide","사료":"Feed","색":"Colours","⭐ 좋아하는 것 고르기":"⭐ Choose favourites","고른 것은 동물 소리, 까꿍 놀이, 탈것, 풍선 팡팡에서 더 자주 나와요. 좋아하는 색은 손가락 그림의 처음 색이 돼요.":"The ones you choose come up more often in Animal Sounds, Peekaboo, Vehicles and Balloon Pop. A favourite colour is the first colour in Finger Painting.","젖소":"Cow","우유":"Milk","음매":"Moo","위로 휙 던져 주세요":"Flick it up to throw","귤 까기":"Peel the Tangerine","껍질을 쭉 당겨 봐!":"Pull the peel down!","잘했어요!":"Well done!","맛있는 귤!":"A yummy tangerine!","냠냠!":"Yum yum!","🎤 마이크 켜기":"🎤 Turn on the microphone","마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.":"The microphone is blocked. Please allow it in the browser’s site settings.","생일 축하합니다":"Happy Birthday","초 줄이기":"Fewer candles","초 늘리기":"More candles","초":"Candle","후~ 불어 봐!":"Blow them out!","생일 축하해!":"Happy birthday!","초를 눌러서 꺼 봐!":"Tap the candles to put them out!","케이크를 누르면 새 케이크!":"Tap the cake for a new one!","사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.":"Photos and voices stay on this device. Each card can hold several, and every touch shows the next photo and plays the next voice.","📤 가족 전체 보내기 (파일)":"📤 Send the whole family (file)","📥 파일로 가져오기":"📥 Import a file","📋 받은 글자 붙여넣기":"📋 Paste received text","받은 글자 붙여넣기":"Paste received text","가져오기":"Import","콩콩 놀이터 가족 카드":"Kongkong Playground family cards","파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.":"The file was saved. Send it from your messenger.","가져왔어요!":"Imported!","이미 모두 들어 있어요.":"Everything is already here.","가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.":"This cannot be imported. Please use the received text or file as it is.","사진 지우기":"Remove photo","목소리 지우기":"Remove voice","＋ 사진":"＋ Photo","🎙 녹음":"🎙 Record","⏹ 녹음 끝내기":"⏹ Stop recording","마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.":"The microphone is not available. Please choose a recorded file.","＋ 목소리 파일":"＋ Voice file","💬 이 카드 글자로 보내기":"💬 Send this card as text","글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.":"The text was copied. Paste it into your messenger.","복사하지 못했어요.":"Could not copy.","카드 삭제":"Delete card","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 안내 친구와 좋아하는 것 고르기":"⭐ Choose the guide and favourites","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","✨ 새 버전으로 바뀌었어요. 눌러서 닫기":"✨ Updated to the new version. Tap to close","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 이 페이지는 처음 열 때 그림과 목소리를 받아 두기 때문에, 설치했든 안 했든 그다음부터는 인터넷 없이도 열려요. 노래는 용량이 커서 따로 저장돼요.":"Choose \"Add to Home Screen\" in the browser menu to get an app icon. The first time this page opens it saves the pictures and voices, so after that it opens without the internet, installed or not. Songs are large and are saved separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells","너무 신나요!":"So much fun!","정말 좋아요!":"I love it here!","같이 놀아요!":"Let's play together!","여기가 최고예요!":"It's the best!","매일매일 즐거워요!":"Every day is fun!","놀러 오세요!":"Come and visit!","참 행복해요!":"I'm so happy!","나는 마당에 살아요.":"I live in the yard.","나는 집에 살아요.":"I live at home.","나는 목장에 살아요.":"I live on the ranch.","나는 농장에 살아요.":"I live on the farm.","나는 숲에 살아요.":"I live in the forest.","나는 대나무 숲에 살아요.":"I live in the bamboo forest.","나는 초원에 살아요.":"I live on the savanna.","나는 북극에 살아요.":"I live in the Arctic.","나는 바다에 살아요.":"I live in the sea.","나는 연못에 살아요.":"I live by the pond.","나는 강에 살아요.":"I live in the river.","나는 공원에 살아요.":"I live in the park.","잡았다!":"Got it!","집을 만들었어요!":"We made a house!","고양이를 만들었어요!":"We made a cat!","곰을 만들었어요!":"We made a bear!","여우를 만들었어요!":"We made a fox!","물고기를 만들었어요!":"We made a fish!","병아리를 만들었어요!":"We made a chick!","배를 만들었어요!":"We made a boat!","열기구를 만들었어요!":"We made a hot-air balloon!","나비를 만들었어요!":"We made a butterfly!","버스를 만들었어요!":"We made a bus!","새를 만들었어요!":"We made a bird!","자동차를 만들었어요!":"We made a car!","거북이를 만들었어요!":"We made a turtle!","아이스크림을 만들었어요!":"We made an ice cream!","밤하늘을 만들었어요!":"We made the night sky!","애벌레를 만들었어요!":"We made a caterpillar!","로켓을 만들었어요!":"We made a rocket!","기차를 만들었어요!":"We made a train!","꽃을 만들었어요!":"We made a flower!","놀이 고르기":"Choose a game","콩콩 농장":"Kongkong Farm","무엇을 키워 볼까?":"What shall we grow?","씨앗을 심어 볼까?":"Shall we plant a seed?","물을 주자!":"Let's water it!","밥 주자!":"Let's feed it!","쑥쑥 자라라!":"Grow, grow, grow!","다 자랐어요!":"It's all grown!","다 모았어요!":"We got them all!","맛있게 먹어 볼까?":"Shall we eat them?","사과를 따 볼까?":"Shall we pick the apples?","고구마를 캐 볼까?":"Shall we dig up the sweet potatoes?","블루베리를 따 볼까?":"Shall we pick the blueberries?","수박을 따 볼까?":"Shall we pick the watermelons?","딸기를 따 볼까?":"Shall we pick the strawberries?","맛있는 사과!":"A yummy apple!","맛있는 고구마!":"A yummy sweet potato!","맛있는 블루베리!":"Yummy blueberries!","맛있는 수박!":"A yummy watermelon!","맛있는 딸기!":"A yummy strawberry!","감귤":"Tangerine","고구마":"Sweet potato","블루베리":"Blueberry","수박":"Watermelon","딸기":"Strawberry","귤 씨앗을 심어 볼까?":"Shall we plant a tangerine seed?","사과 씨앗을 심어 볼까?":"Shall we plant an apple seed?","씨고구마를 심어 볼까?":"Shall we plant a seed sweet potato?","블루베리 씨앗을 심어 볼까?":"Shall we plant a blueberry seed?","수박 씨앗을 심어 볼까?":"Shall we plant a watermelon seed?","딸기 모종을 심어 볼까?":"Shall we plant a strawberry seedling?","꽃이 피었어요!":"It is in flower!","나의 몸":"My body","어디를 눌러 볼까?":"Where shall we touch?","눈":"Eyes","코":"Nose","입":"Mouth","귀":"Ears","손":"Hands","발":"Feet","팔":"Arms","다리":"Legs","어깨":"Shoulders","무릎":"Knees","눈으로 봐요.":"I see with my eyes.","코로 냄새를 맡아요.":"I smell with my nose.","입으로 먹고 말해요.":"I eat and talk with my mouth.","귀로 소리를 들어요.":"I hear with my ears.","손으로 잡아요.":"I hold things with my hands.","발로 걸어요.":"I walk on my feet.","팔을 높이 들어요.":"I lift my arms up high.","다리로 뛰어요.":"I jump with my legs.","어깨를 으쓱해요.":"I shrug my shoulders.","무릎을 굽혀요.":"I bend my knees.","깜빡깜빡!":"Blink, blink!","찡긋!":"Wink!","킁킁!":"Sniff, sniff!","아~!":"Aah!","쫑긋!":"Listen!","짝짝짝!":"Clap, clap, clap!","쿵쿵쿵!":"Stomp, stomp, stomp!","만세!":"Hooray!","폴짝폴짝!":"Hop, hop!","으쓱으쓱!":"Shrug, shrug!","굽혔다 폈다!":"Bend and stretch!","콕콕!":"Boop, boop!","뽀뽀 쪽!":"Kiss, mwah!","꼭 막아요!":"Cover your ears!","안녕 안녕!":"Bye-bye!","살금살금!":"Tiptoe, tiptoe!","꼭 안아요!":"Big hug!","뻥!":"Kick!","토닥토닥!":"Pat, pat!","무릎 톡톡!":"Tap, tap!","빨간 풍선":"Red balloon","노란 풍선":"Yellow balloon","파란 풍선":"Blue balloon","초록 풍선":"Green balloon","보라 풍선":"Purple balloon","주황 풍선":"Orange balloon","선물 상자":"Gift box","하얀 눈사람":"White snowman","루돌프 사슴":"Rudolph the reindeer","딸랑딸랑 종":"Jingle bell","반짝반짝 별":"Twinkling star","뒤뚱뒤뚱 펭귄":"Waddling penguin","새콤한 감귤":"Tangy tangerine","빨간 사과":"Red apple","달콤한 고구마":"Yummy sweet potato","동글동글 블루베리":"Round blueberries","커다란 수박":"Big watermelon","새콤달콤 딸기":"Sweet and tangy strawberry"};
+  const EN = {"보호자 설정 · 꾹 누르기":"Grown-ups: press and hold for settings","받기 · 꾹 누르기":"Download: press and hold","그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.":"Saving the pictures and voices on this device lets the playground open without the internet. Without saving, it still works while you are online.","동물 고르기":"Choose an animal","나는 누굴까요?":"Who am I?","나는 고기가 좋아요. 냠냠!":"I love meat. Yum yum!","나는 생선이 좋아요. 냠냠!":"I love fish. Yum yum!","나는 대나무가 좋아요. 냠냠!":"I love bamboo. Yum yum!","나는 꿀이 좋아요. 냠냠!":"I love honey. Yum yum!","나는 당근이 좋아요. 냠냠!":"I love carrots. Yum yum!","나는 풀이 좋아요. 냠냠!":"I love grass. Yum yum!","나는 모이가 좋아요. 냠냠!":"I love seeds. Yum yum!","나는 바나나가 좋아요. 냠냠!":"I love bananas. Yum yum!","나는 벌레가 좋아요. 냠냠!":"I love bugs. Yum yum!","나는 열매가 좋아요. 냠냠!":"I love berries. Yum yum!","나는 새우가 좋아요. 냠냠!":"I love shrimp. Yum yum!","나는 사과가 좋아요. 냠냠!":"I love apples. Yum yum!","나는 우유가 좋아요. 냠냠!":"I love milk. Yum yum!","콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons","꾹 누르기":"hold","이제 너무 졸려요. 안녕~":"I am so sleepy now. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","친구가 버스에 타요":"A friend gets on the bus","친구가 내려요. 안녕!":"Our friend gets off. Bye-bye!","손님을 태워요":"Let's pick up a passenger","친구가 배에 타요":"A friend gets on the boat","섬에 도착했어요!":"We are at the island!","등대에 도착했어요!":"We are at the lighthouse!","항구에 도착했어요!":"We are at the harbor!","바닷가에 도착했어요!":"We are at the beach!","집에 도착했어요!":"We're home!","친구가 기차에 타요":"A friend gets on the train","기차역에 도착했어요":"We've arrived at the station","기차역":"Station","셋!":"Three!","둘!":"Two!","하나!":"One!","발사!":"Blast off!","우주에 왔어요!":"We are in space!","달에 도착했어요!":"We've reached the moon!","지구로 돌아가요!":"Let's go back to Earth!","이륙해요!":"Taking off!","하늘을 날아요!":"We are flying!","착륙해요!":"Coming in to land!","도착했어요!":"We have arrived!","빨간불! 멈춰요":"Red light! Stop","초록불! 출발!":"Green light! Go!","불이 났어요! 물을 뿌려요!":"Fire! Spray the water!","불을 다 껐어요!":"The fire is out!","소방서에 왔어요":"Back at the fire station","아픈 친구를 태워요":"Let's take the sick friend to the hospital","병원에 도착했어요":"We are at the hospital","도둑 잡아라!":"Catch the thief!","길 잃은 친구예요. 태워 줘요!":"A friend is lost. Let's give a ride!","집에 데려다줬어요!":"We took our friend home!","오리 가족이 길을 건너요. 멈춰요!":"A duck family is crossing. Stop!","모두 안전하게 건넜어요!":"Everyone crossed safely!","곰 인형이 떨어져 있어요. 주워요!":"A teddy bear is on the road. Pick it up!","곰 인형을 찾아 줬어요!":"We gave the teddy bear back!","차가 멈췄어요. 도와줘요!":"A car has stopped. Let's help!","차가 다시 달려요!":"The car is going again!","고양이가 나무에서 못 내려와요!":"The kitten can't get down from the tree!","고양이가 내려왔어요!":"The kitten is down!","짐을 실어요":"Let's load the box","짐을 배달했어요!":"The box is delivered!","당근을 실어요":"Let's load the carrots","당근을 배달했어요!":"The carrots are delivered!","편지를 배달해요":"Here comes a letter","편지를 전해 줬어요!":"The letter is delivered!","피자를 배달해요":"Here comes a pizza","피자를 전해 줬어요!":"The pizza is delivered!","소가 길을 건너요. 멈춰요!":"Cows are crossing. Stop!","오리 가족이 헤엄쳐 가요. 기다려요!":"A duck family is swimming by. Let's wait!","새들이 날아가요!":"Birds are flying by!","열기구가 지나가요!":"A hot-air balloon is going by!","별똥별이 지나가요!":"A shooting star goes by!","도둑을 잡았어요!":"We caught the thief!","경찰서에 왔어요":"At the police station","소방서":"Fire station","병원":"Hospital","경찰서":"Police station","그림 고르기":"Choose a picture","쿨쿨… 더 잘래요":"Zzz… I want to sleep more","방금 일어났으니 더 놀래요!":"I just woke up! I want to play more!","목욕":"Bath","쓱싹쓱싹! 문질러 주세요":"Scrub, scrub! Rub me!","쏴아~":"Splash~","깨끗해졌다!":"All clean!","씻고 잘래요!":"I want a bath first!","이 닦고 잘래요!":"I want to brush my teeth first!","가족 고르기":"Choose a relative","＋ 가족 고르기":"＋ Relative","카드에 \"외할머니\", \"삼촌\"처럼 가족 이름을 적으면 목소리 파일이 없어도 이름을 말해 줘요.":"Give a card a family name such as \"Grandma\" or \"Uncle\" and it is spoken even without a recording.","외할머니":"Grandma","외할아버지":"Grandpa","삼촌":"Uncle","외삼촌":"Uncle","이모":"Auntie","고모":"Auntie","숙모":"Auntie","이모부":"Uncle","고모부":"Uncle","언니":"Big sister","오빠":"Big brother","동생":"Little one","감귤농장":"Tangerine Farm","귤":"Tangerine","귤을 따 볼까?":"Shall we pick some tangerines?","귤을 다 땄어요!":"We picked them all!","이제 까서 먹어 볼까?":"Shall we peel and eat them now?","안내 친구 (하나만)":"Guide (one only)","좋아하는 것 (여러 개)":"Favourites (several)","안내 친구":"Guide","사료":"Feed","색":"Colours","⭐ 좋아하는 것 고르기":"⭐ Choose favourites","고른 것은 동물 소리, 까꿍 놀이, 탈것, 풍선 팡팡에서 더 자주 나와요. 좋아하는 색은 손가락 그림의 처음 색이 돼요.":"The ones you choose come up more often in Animal Sounds, Peekaboo, Vehicles and Balloon Pop. A favourite colour is the first colour in Finger Painting.","젖소":"Cow","우유":"Milk","음매":"Moo","위로 휙 던져 주세요":"Flick it up to throw","귤 까기":"Peel the Tangerine","껍질을 쭉 당겨 봐!":"Pull the peel down!","잘했어요!":"Well done!","맛있는 귤!":"A yummy tangerine!","냠냠!":"Yum yum!","🎤 마이크 켜기":"🎤 Turn on the microphone","마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.":"The microphone is blocked. Please allow it in the browser’s site settings.","생일 축하합니다":"Happy Birthday","초 줄이기":"Fewer candles","초 늘리기":"More candles","초":"Candle","후~ 불어 봐!":"Blow them out!","생일 축하해!":"Happy birthday!","초를 눌러서 꺼 봐!":"Tap the candles to put them out!","케이크를 누르면 새 케이크!":"Tap the cake for a new one!","사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.":"Photos and voices stay on this device. Each card can hold several, and every touch shows the next photo and plays the next voice.","📤 가족 전체 보내기 (파일)":"📤 Send the whole family (file)","📥 파일로 가져오기":"📥 Import a file","📋 받은 글자 붙여넣기":"📋 Paste received text","받은 글자 붙여넣기":"Paste received text","가져오기":"Import","콩콩 놀이터 가족 카드":"Kongkong Playground family cards","파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.":"The file was saved. Send it from your messenger.","가져왔어요!":"Imported!","이미 모두 들어 있어요.":"Everything is already here.","가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.":"This cannot be imported. Please use the received text or file as it is.","사진 지우기":"Remove photo","목소리 지우기":"Remove voice","＋ 사진":"＋ Photo","🎙 녹음":"🎙 Record","⏹ 녹음 끝내기":"⏹ Stop recording","마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.":"The microphone is not available. Please choose a recorded file.","＋ 목소리 파일":"＋ Voice file","💬 이 카드 글자로 보내기":"💬 Send this card as text","글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.":"The text was copied. Paste it into your messenger.","복사하지 못했어요.":"Could not copy.","카드 삭제":"Delete card","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 안내 친구와 좋아하는 것 고르기":"⭐ Choose the guide and favourites","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","✨ 새 버전으로 바뀌었어요. 눌러서 닫기":"✨ Updated to the new version. Tap to close","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 그림과 목소리를 받으려면 받기 버튼을 꾹 눌러 주세요. 저장이 끝나면 인터넷 없이도 놀 수 있어요. 노래는 따로 받아 주세요.":"Choose “Add to Home Screen” in the browser menu for an app icon. Press and hold Download to save pictures and voices for offline play. Download songs separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells","너무 신나요!":"So much fun!","정말 좋아요!":"I love it here!","같이 놀아요!":"Let's play together!","여기가 최고예요!":"It's the best!","매일매일 즐거워요!":"Every day is fun!","놀러 오세요!":"Come and visit!","참 행복해요!":"I'm so happy!","나는 마당에 살아요.":"I live in the yard.","나는 집에 살아요.":"I live at home.","나는 목장에 살아요.":"I live on the ranch.","나는 농장에 살아요.":"I live on the farm.","나는 숲에 살아요.":"I live in the forest.","나는 대나무 숲에 살아요.":"I live in the bamboo forest.","나는 초원에 살아요.":"I live on the savanna.","나는 북극에 살아요.":"I live in the Arctic.","나는 바다에 살아요.":"I live in the sea.","나는 연못에 살아요.":"I live by the pond.","나는 강에 살아요.":"I live in the river.","나는 공원에 살아요.":"I live in the park.","잡았다!":"Got it!","집을 만들었어요!":"We made a house!","고양이를 만들었어요!":"We made a cat!","곰을 만들었어요!":"We made a bear!","여우를 만들었어요!":"We made a fox!","물고기를 만들었어요!":"We made a fish!","병아리를 만들었어요!":"We made a chick!","배를 만들었어요!":"We made a boat!","열기구를 만들었어요!":"We made a hot-air balloon!","나비를 만들었어요!":"We made a butterfly!","버스를 만들었어요!":"We made a bus!","새를 만들었어요!":"We made a bird!","자동차를 만들었어요!":"We made a car!","거북이를 만들었어요!":"We made a turtle!","아이스크림을 만들었어요!":"We made an ice cream!","밤하늘을 만들었어요!":"We made the night sky!","애벌레를 만들었어요!":"We made a caterpillar!","로켓을 만들었어요!":"We made a rocket!","기차를 만들었어요!":"We made a train!","꽃을 만들었어요!":"We made a flower!","놀이 고르기":"Choose a game","콩콩 농장":"Kongkong Farm","무엇을 키워 볼까?":"What shall we grow?","씨앗을 심어 볼까?":"Shall we plant a seed?","물을 주자!":"Let's water it!","밥 주자!":"Let's feed it!","쑥쑥 자라라!":"Grow, grow, grow!","다 자랐어요!":"It's all grown!","다 모았어요!":"We got them all!","맛있게 먹어 볼까?":"Shall we eat them?","사과를 따 볼까?":"Shall we pick the apples?","고구마를 캐 볼까?":"Shall we dig up the sweet potatoes?","블루베리를 따 볼까?":"Shall we pick the blueberries?","수박을 따 볼까?":"Shall we pick the watermelons?","딸기를 따 볼까?":"Shall we pick the strawberries?","맛있는 사과!":"A yummy apple!","맛있는 고구마!":"A yummy sweet potato!","맛있는 블루베리!":"Yummy blueberries!","맛있는 수박!":"A yummy watermelon!","맛있는 딸기!":"A yummy strawberry!","감귤":"Tangerine","고구마":"Sweet potato","블루베리":"Blueberry","수박":"Watermelon","딸기":"Strawberry","귤 씨앗을 심어 볼까?":"Shall we plant a tangerine seed?","사과 씨앗을 심어 볼까?":"Shall we plant an apple seed?","씨고구마를 심어 볼까?":"Shall we plant a seed sweet potato?","블루베리 씨앗을 심어 볼까?":"Shall we plant a blueberry seed?","수박 씨앗을 심어 볼까?":"Shall we plant a watermelon seed?","딸기 모종을 심어 볼까?":"Shall we plant a strawberry seedling?","꽃이 피었어요!":"It is in flower!","나의 몸":"My body","어디를 눌러 볼까?":"Where shall we touch?","눈":"Eyes","코":"Nose","입":"Mouth","귀":"Ears","손":"Hands","발":"Feet","팔":"Arms","다리":"Legs","어깨":"Shoulders","무릎":"Knees","눈으로 봐요.":"I see with my eyes.","코로 냄새를 맡아요.":"I smell with my nose.","입으로 먹고 말해요.":"I eat and talk with my mouth.","귀로 소리를 들어요.":"I hear with my ears.","손으로 잡아요.":"I hold things with my hands.","발로 걸어요.":"I walk on my feet.","팔을 높이 들어요.":"I lift my arms up high.","다리로 뛰어요.":"I jump with my legs.","어깨를 으쓱해요.":"I shrug my shoulders.","무릎을 굽혀요.":"I bend my knees.","깜빡깜빡!":"Blink, blink!","찡긋!":"Wink!","킁킁!":"Sniff, sniff!","아~!":"Aah!","쫑긋!":"Listen!","짝짝짝!":"Clap, clap, clap!","쿵쿵쿵!":"Stomp, stomp, stomp!","만세!":"Hooray!","폴짝폴짝!":"Hop, hop!","으쓱으쓱!":"Shrug, shrug!","굽혔다 폈다!":"Bend and stretch!","콕콕!":"Boop, boop!","뽀뽀 쪽!":"Kiss, mwah!","꼭 막아요!":"Cover your ears!","안녕 안녕!":"Bye-bye!","살금살금!":"Tiptoe, tiptoe!","꼭 안아요!":"Big hug!","뻥!":"Kick!","토닥토닥!":"Pat, pat!","무릎 톡톡!":"Tap, tap!","빨간 풍선":"Red balloon","노란 풍선":"Yellow balloon","파란 풍선":"Blue balloon","초록 풍선":"Green balloon","보라 풍선":"Purple balloon","주황 풍선":"Orange balloon","선물 상자":"Gift box","하얀 눈사람":"White snowman","루돌프 사슴":"Rudolph the reindeer","딸랑딸랑 종":"Jingle bell","반짝반짝 별":"Twinkling star","뒤뚱뒤뚱 펭귄":"Waddling penguin","새콤한 감귤":"Tangy tangerine","빨간 사과":"Red apple","달콤한 고구마":"Yummy sweet potato","동글동글 블루베리":"Round blueberries","커다란 수박":"Big watermelon","새콤달콤 딸기":"Sweet and tangy strawberry"};
   // screen mode: follow the device, or force light or dark; remembered on this device
   let theme = 'system';
   try { const t = localStorage.getItem('kk-theme'); if (t === 'light' || t === 'dark') theme = t; } catch (e) {}
@@ -1042,7 +1063,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"ko":["이제 두 단어로 말해요: 빨간 풍선, 멍멍 강아지, 칙칙폭폭 기차… '나의 몸'은 부위마다 동작이 두 가지","새 놀이 '나의 몸': 눈·코·입·귀·손·발·팔·다리·어깨·무릎을 누르면 이름과 하는 일을 말하고 움직여요","동물 소리: 한+영일 때는 사는 곳 이야기가 끝난 뒤에 먹이가 나와요. 동물을 누르면 바로 나와요","놀이 중에는 전체 화면이 되어 뒤로가기 버튼이 숨어요. 뒤로가기 막기도 다시 고쳤어요","농장에 손가락 힌트, 설정·까꿍 나가기·마이크는 꾹 누르기, 동요 일시정지, 뒤로가기 막기, 첫 내려받기 전 용량 확인"],"en":["Two-word phrases now: Red balloon, Woof woof dog, Choo choo train… and every body part has two moves","New game \"My body\": touch eyes, nose, mouth, ears, hands, feet, arms, legs, shoulders or knees to hear what they do and see them move","Animal sounds: with both languages on, the food comes after the first line; a tap on the animal brings it at once","Games now fill the whole screen, so the back button stays hidden; the back guard is fixed too","Farm finger hints; settings, peekaboo exit and microphone need a long press; songs pause; back swipe is blocked; the first download asks first"]};
+  const NEWS = {"ko":["한·영 제목과 성탄절 그림을 보기 쉽게 바꿨어요. 모양 이름을 끝까지 듣고, 생일 마이크는 꾹 눌러 켜요.","이제 두 단어로 말해요: 빨간 풍선, 멍멍 강아지, 칙칙폭폭 기차… '나의 몸'은 부위마다 동작이 두 가지","새 놀이 '나의 몸': 눈·코·입·귀·손·발·팔·다리·어깨·무릎을 누르면 이름과 하는 일을 말하고 움직여요","동물 소리: 한+영일 때는 사는 곳 이야기가 끝난 뒤에 먹이가 나와요. 동물을 누르면 바로 나와요","놀이 중에는 전체 화면이 되어 뒤로가기 버튼이 숨어요. 뒤로가기 막기도 다시 고쳤어요"],"en":["Clearer bilingual titles and Christmas pictures. Hear each shape’s name before the cheer. Hold the microphone button to turn it on.","Two-word phrases now: Red balloon, Woof woof dog, Choo choo train… and every body part has two moves","New game \"My body\": touch eyes, nose, mouth, ears, hands, feet, arms, legs, shoulders or knees to hear what they do and see them move","Animal sounds: with both languages on, the food comes after the first line; a tap on the animal brings it at once","Games now fill the whole screen, so the back button stays hidden; the back guard is fixed too"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -1128,12 +1149,15 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       o.connect(g); g.connect(fxOut()); o.start(t); o.stop(t + dur + 0.08);
     } catch (e) {}
   }
-  const clips = new Map();
+  // Decoded Web Audio is much larger than the MP3s. Retain only recent clips.
+  const clips = new Map(), clipLimit = 48;
   function loadClip(url) {
     if (!clips.has(url)) {
       const a = audio();
       const p = a ? fetch(U(url)).then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); }).then(b => new Promise((res, rej) => a.decodeAudioData(b, res, rej))) : Promise.reject(new Error('no audio'));
-      p.catch(() => {}); clips.set(url, p);
+      p.catch(() => { if (clips.get(url) === p) clips.delete(url); });
+      clips.set(url, p);
+      if (clips.size > clipLimit) clips.delete(clips.keys().next().value);
     }
     return clips.get(url);
   }
@@ -1159,7 +1183,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       if (stopped) return;
       clips.delete(url); html = new Audio(U(url));
       html.addEventListener('ended', () => { if (!stopped && onEnd) onEnd(); });
-      html.play().catch(() => (fallback || sfx.pop)());
+      html.play().catch(() => { if (!stopped) (fallback || sfx.pop)(); });
     });
     return { stop() { stopped = true; try { if (src) src.stop(); } catch (e) {} if (html) html.pause(); } };
   }
@@ -1169,25 +1193,29 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   let speaking = null;
   // several keys said as one sentence: all of them in one language, then all of them in the next
   function voices(keys, onEnd) {
-    if (speaking) { speaking.stop(); speaking = null; }
-    let live = true, h = null; const queue = []; voiceLangs().forEach(l => keys.forEach(k => queue.push(voiceUrl(k, l))));
-    const next = () => { if (!live) return; const u = queue.shift(); if (!u) { if (onEnd) onEnd(); return; } h = playClip(u, next, next); };
+    if (speaking) speaking.stop();
+    const queue = voiceLangs().flatMap(l => keys.filter(k => VOICE_KEYS.includes(k)).map(k => ({ l, url: voiceUrl(k, l) })));
+    queue.forEach(item => loadClip(item.url));
+    let handle, pause, live = true;
+    const me = { stop() { live = false; clearTimeout(pause); if (handle) handle.stop(); } };
+    speaking = me;
+    const next = () => {
+      if (!live) return;
+      const item = queue.shift();
+      if (!item) { speaking = null; if (onEnd) onEnd(); return; }
+      const ended = () => {
+        if (!live) return;
+        if (queue.length && queue[0].l !== item.l) pause = setTimeout(next, 180);
+        else next();
+      };
+      handle = playClip(item.url, ended, next);
+    };
     next();
-    const me = { stop() { live = false; if (h) h.stop(); } };
-    return speaking = me;
+    return me;
   }
-  function voice(key, onEnd) {
-    if (speaking) { speaking.stop(); speaking = null; }
-    if (!VOICE_KEYS.includes(key)) { if (onEnd) onEnd(); return { stop() {} }; }
-    let live = true, h = null; const queue = voiceLangs();
-    const next = () => { if (!live) return; const l = queue.shift(); if (!l) { if (onEnd) onEnd(); return; } h = playClip(voiceUrl(key, l), next, next); };
-    next();
-    const me = { stop() { live = false; if (h) h.stop(); } };
-    return speaking = me;
-  }
+  function voice(key, onEnd) { return voices([key], onEnd); }
   const two = (k2, k1) => VOICE_KEYS.includes(k2) ? k2 : k1;      // the two-word way of saying it, when it has been recorded
   const BAL2 = { '빨강': ['빨간 풍선', 'bl_red'], '노랑': ['노란 풍선', 'bl_yellow'], '파랑': ['파란 풍선', 'bl_blue'], '초록': ['초록 풍선', 'bl_green'], '보라': ['보라 풍선', 'bl_purple'], '주황': ['주황 풍선', 'bl_orange'] };
-  const preloadVoice = prefix => VOICE_KEYS.filter(k => k.startsWith(prefix)).forEach(k => voiceLangs().forEach(l => loadClip(voiceUrl(k, l))));
   const twice = () => lang === 'both' ? 1100 : 0;      // extra time when a name is spoken in two languages
   const COLOR_KEY = { '빨강': 'col_red', '노랑': 'col_yellow', '파랑': 'col_blue', '초록': 'col_green', '보라': 'col_purple', '주황': 'col_orange' };
   const sfx = {
@@ -1342,7 +1370,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   function hold(btn, fn, ms = 800) {
     let t;
     const stop = () => { clearTimeout(t); btn.classList.remove('holding'); };
-    btn.addEventListener('pointerdown', () => { audio(); btn.classList.add('holding'); t = setTimeout(() => { stop(); fn(); }, ms); });
+    btn.addEventListener('pointerdown', () => { stop(); audio(); btn.classList.add('holding'); t = setTimeout(() => { stop(); fn(); }, ms); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
     btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
   }
@@ -1486,13 +1514,19 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const ride = /^(assets\/c_v_[a-z]+)\.png$/.exec(src);
     if (!face && !ride) return frame(src, 'pic');
     const d = el('div', 'pic frames'), base = (face || ride)[1];
-    const extra = (suffix, cls) => { const im = frame(base + suffix + '.png', 'fr ' + cls); im.onerror = () => im.remove(); return im; };
     const body = el('div', 'fbody'); d.append(body);
     body.style.setProperty('--pace', (2.4 + Math.random() * 1.6).toFixed(2) + 's'); body.style.setProperty('--lag', (-Math.random() * 3).toFixed(2) + 's');
     body.append(frame(src, 'fr f0'));
-    const whenReady = (im, cls) => { const ok = () => d.classList.add(cls); (im.decode ? im.decode() : Promise.reject()).then(ok, () => { if (im.complete && im.naturalWidth) ok(); else im.addEventListener('load', ok); }); };
-    if (face) { const wag = extra('_w', 'fw'); whenReady(wag, 'haswag'); body.append(wag, extra('_t', 'ft'), extra('_b', 'fb')); }
-    else { const alt = extra('_a', 'fa'); whenReady(alt, 'hasalt'); body.append(alt); }
+    const extra = (suffix, cls, ready) => {
+      const url = base + suffix + '.png';
+      if (!ASSETS.includes(url)) return;
+      const im = frame(url, 'fr ' + cls);
+      im.onerror = () => im.remove();
+      if (ready) im.onload = () => d.classList.add(ready);
+      body.append(im);
+    };
+    if (face) { extra('_w', 'fw', 'haswag'); extra('_t', 'ft'); extra('_b', 'fb'); }
+    else extra('_a', 'fa', 'hasalt');
     return d;
   };
   // flip a class on and off while the picture is on screen (mouth for faces, second frame for vehicles)
@@ -1545,11 +1579,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   const LIVES = { dog: 'yard', cat: 'home', panda: 'bamboo', bear: 'forest', polarbear: 'arctic', rabbit: 'forest', crocodile: 'river', sheep: 'ranch', goat: 'ranch', rooster: 'farm', hen: 'farm', horse: 'ranch', donkey: 'ranch', elephant: 'savanna', owl: 'forest', crow: 'forest', wolf: 'forest', goose: 'pond', frog: 'pond', dolphin: 'sea', lion: 'savanna', chick: 'farm', sparrow: 'park', whale: 'sea', pigeon: 'park', peacock: 'forest', pig: 'farm', duck: 'pond', cow: 'ranch' };
   const FLIERS = ['owl', 'crow', 'sparrow', 'pigeon'], SWIMMERS = ['dolphin', 'whale'], FACE_R = ['whale'], WADERS = ['crocodile', 'goose', 'frog', 'duck'], WATER = { pond: [0.47, 0.6], river: [0.52, 0.64] };      // WATER: from where to where the water is, down the picture      // FACE_R: drawn looking right
   const FOODS = {"meat":["고기","t_meat","🍖"],"fish":["생선","t_fish","🐟"],"bamboo":["대나무","e_bamboo","🎋"],"honey":["꿀","e_honey","🍯"],"carrot":["당근","t_carrot","🥕"],"grass":["풀","e_grass","🌿"],"seeds":["모이","e_seeds","🌾"],"banana":["바나나","t_banana","🍌"],"bug":["벌레","e_bug","🐛"],"berry":["열매","e_berry","🫐"],"shrimp":["새우","e_shrimp","🦐"],"apple":["사과","t_apple","🍎"],"milk":["우유","t_milk","🥛"]};
-  const EATS = { dog: 'meat', cat: 'fish', panda: 'bamboo', bear: 'honey', polarbear: 'fish', rabbit: 'carrot', crocodile: 'fish', sheep: 'grass', goat: 'grass', rooster: 'seeds', hen: 'seeds', horse: 'carrot', donkey: 'carrot', elephant: 'banana', owl: 'bug', crow: 'berry', wolf: 'meat', goose: 'grass', frog: 'bug', dolphin: 'fish', lion: 'meat', chick: 'seeds', sparrow: 'seeds', whale: 'shrimp', pigeon: 'seeds', peacock: 'berry', pig: 'apple', duck: 'bug', cow: 'milk' };
+  const EATS = { dog: 'meat', cat: 'fish', panda: 'bamboo', bear: 'honey', polarbear: 'fish', rabbit: 'carrot', crocodile: 'fish', sheep: 'grass', goat: 'grass', rooster: 'seeds', hen: 'seeds', horse: 'carrot', donkey: 'carrot', elephant: 'banana', owl: 'bug', crow: 'berry', wolf: 'meat', goose: 'grass', frog: 'bug', dolphin: 'fish', lion: 'meat', chick: 'seeds', sparrow: 'seeds', whale: 'shrimp', pigeon: 'seeds', peacock: 'berry', pig: 'apple', duck: 'bug', cow: 'grass' };
   const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? '이' : '가'; };      // 생선이, 고기가
   function animals(ctx) {
     const S = ctx.stage, grid = el('div', 'grid'); S.append(grid);
-    ANIMALS.forEach(a => a.snds.forEach(([file]) => loadClip('assets/' + file + '.mp3')));
     let shout = null, player = null, endT = null, k = 0;
     const cards = [];
     const fresh = () => {
@@ -1660,7 +1693,13 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     { const a = 'assets/c_m_basket.png'; if (ASSETS.includes(a)) { const im = document.createElement('img'); im.src = U(a); im.alt = ''; bag.append(im); } else bag.append(el('span', '', '🧺')); bag.append(bagN); }
     const INSIDE = ANIMALS.map(a => ({ n: a.n, art: 'assets/c_' + a.id + '_1.png', v: two('a2_' + a.id, 'a_' + a.id) })).concat([['사과', 't_apple', 'n_apple'], ['바나나', 't_banana', 'n_banana'], ['당근', 't_carrot', 'n_carrot']].map(r => ({ n: r[0], art: 'assets/c_' + r[1] + '.png', v: r[2] }))).filter(x => ASSETS.includes(x.art));
     let lastIn = null; const inside = () => { let x; do { x = pick(INSIDE); } while (INSIDE.length > 1 && x === lastIn); return lastIn = x; };
-    function word(text, hex) { const w = el('div', 'word', lang === 'ko' ? text : T(text) + (text === '열 개!' ? '' : '!')); w.style.color = hex; S.append(w); setTimeout(() => w.remove(), 1000); }
+    let label, resetCount;
+    function word(text, hex, keys) {
+      if (label) label.remove();
+      const w = label = el('div', 'word', text);
+      w.style.setProperty('--balloon', hex); S.append(w);
+      voices(keys, () => ctx.later(() => w.remove(), 350));
+    }
     // out of a popped balloon: down on a parachute, slowly; a touch catches it, and it goes into the basket. One that lands waits a while on the ground
     function drop(it, x, y, hex) {
       const d = el('button', 'bdrop'), sw = el('span', 'bsway'), ch = el('span', 'bchute'), im = document.createElement('img'); d.type = 'button'; d.setAttribute('aria-label', T(it.n));
@@ -1675,13 +1714,13 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const a = S.getBoundingClientRect(), r = d.getBoundingClientRect(), b = bag.getBoundingClientRect(); fall.cancel(); d.style.top = (r.top - a.top) + 'px'; d.classList.add('landed', 'caught'); void d.offsetWidth;
         d.style.left = (b.left - a.left + b.width / 2) + 'px'; d.style.top = (b.top - a.top + b.height / 2 - r.height * 0.7) + 'px'; d.style.scale = '0.3';
         sfx.pop(); [660, 880, 1175].forEach((fq, i) => tone(fq, 0.12, 'triangle', 0.14, i * 0.07)); burst(S, r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, ['💕', '✨', '⭐']);
-        word(it.n, hex); voice('p_caught', () => voice(it.v));
+        word(it.n, hex, ['p_caught', it.v]);
         ctx.later(() => { d.remove(); got++; bagN.textContent = got; bag.classList.remove('bounce'); void bag.offsetWidth; bag.classList.add('bounce'); }, 520);
       });
     }
     function spawn() {
       if (S.querySelectorAll('.balloon').length >= 7) return;
-      const c = pickW(COLORS, x => favW('c:' + x.n)), b = el('button', 'balloon'); b.type = 'button'; b.setAttribute('aria-label', T(c.n) + T(' 풍선'));
+      const c = pickW(COLORS, x => favW('c:' + x.n)), b = el('button', 'balloon'); b.type = 'button'; b.setAttribute('aria-label', T(BAL2[c.n][0]));
       const big = ++made % 9 === 0, it = big || Math.random() < 0.34 ? inside() : null; let hits = big ? 3 : 1;
       b.append(el('i')); if (big) b.classList.add('big');
       if (it) { const im = document.createElement('img'); im.className = 'bin'; im.src = U(it.art); im.alt = ''; im.draggable = false; b.append(im); }
@@ -1693,9 +1732,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       b.addEventListener('pointerdown', () => {
         if (--hits > 0) { sfx.boop(); b.style.scale = String(1 + (3 - hits) * 0.14); b.animate([{ rotate: '-7deg' }, { rotate: '7deg' }, { rotate: '0deg' }], { duration: 260 }); return; }      // the big one swells first
         const [x, y] = center(S, b); b.remove(); sfx.pop(); burst(S, x, y, ['✨', '⭐', '🎉']); if (big) { ctx.later(() => burst(S, x, y, ['🎉', '🌟', '✨']), 120); sfx.yay(); }
-        n++; count.textContent = '🎈 ' + n;
-        if (n >= 10) { word('열 개!', c.hex); sfx.yay(); voice('p_ten'); n = 0; ctx.later(() => count.textContent = '🎈 0', 1500); }
-        else { const b2 = BAL2[c.n] && VOICE_KEYS.includes(BAL2[c.n][1]) ? BAL2[c.n] : null; word(b2 ? b2[0] : c.n, c.hex); voice(b2 ? b2[1] : COLOR_KEY[c.n]); }
+        clearTimeout(resetCount); n++; count.textContent = '🎈 ' + n;
+        if (n >= 10) { word('열 개!', c.hex, ['p_ten']); sfx.yay(); n = 0; resetCount = ctx.later(() => count.textContent = '🎈 0', 1500); }
+        else { const b2 = BAL2[c.n] && VOICE_KEYS.includes(BAL2[c.n][1]) ? BAL2[c.n] : null; word(b2 ? b2[0] : c.n, c.hex, [b2 ? b2[1] : COLOR_KEY[c.n]]); }
         if (it && S.querySelectorAll('.bdrop:not(.caught):not(.gone)').length < 3) ctx.later(() => drop(it, x, y, c.hex), 250);
       });
       S.append(b);
@@ -1914,8 +1953,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       holes.innerHTML = ''; tray.innerHTML = ''; tray.className = 'tray'; deco.innerHTML = ''; deco.className = 'holes pic deco'; back.classList.remove('on'); if (cap) { cap.remove(); cap = null; } S.style.setProperty('--n', n); badge.textContent = '⭐'.repeat(n - 2);
       let pic = null; { const all = PICS.filter(x => x.p.length === n), last = seen[seen.length - 1]; let fitN = all.filter(x => !seen.includes(x.k)); if (!fitN.length) { seen = seen.filter(k => !all.some(x => x.k === k)); fitN = all.filter(x => x.k !== last || all.length === 1); } if (fitN.length) { pic = pick(fitN); seen.push(pic.k); } } holes.classList.toggle('pic', !!pic);
       const set = pic ? pic.p.map(q => Object.assign({}, SHAPES.find(x => x.k === q[0]), { q })) : shuffle(SHAPES).slice(0, n), cols = shuffle(COLORS); let left = n, began = 0, slips = 0;
-      const finish = () => {
-        const took = (performance.now() - began) / 1000; let up = false;
+      const finish = took => {
+        let up = false;
         if (n < 5 && took <= QUICK[n] && slips <= 2) { n++; up = true; } else if (n > 3 && took > SLOW[n]) n--;
         visit.shapes = n; keepVisit();
         sfx.yay(); if (pic) made(pic); else voice('p_allmatched');
@@ -1936,12 +1975,17 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const fit = () => {
           const [tx, ty, , hole] = target(); done = true; hole._full = true; if (hole._hex) p.firstChild.style.fill = hole._hex;
           p.style.transition = 'transform .35s'; p.style.transform = 'translate(' + tx + 'px,' + ty + 'px) rotate(' + (hole._r || 0) + 'deg) scale(' + (hole.offsetWidth / p.offsetWidth) + ')'; p.classList.remove('drag'); p.classList.add('in');
-          sfx.pop(); voice(two('sh2_' + (s.k === 'tri' ? 'triangle' : s.k), 'sh_' + (s.k === 'tri' ? 'triangle' : s.k)));
+          const last = --left === 0, took = (performance.now() - began) / 1000;
+          let finished = false;
+          const complete = () => { if (!finished) { finished = true; finish(took); } };
+          sfx.pop(); voice(two('sh2_' + (s.k === 'tri' ? 'triangle' : s.k), 'sh_' + (s.k === 'tri' ? 'triangle' : s.k)), () => {
+            if (last) ctx.later(complete, 220);
+          });
           ctx.later(() => burst(S, ...center(S, p)), 350);
-          if (--left === 0) ctx.later(finish, 1100);
+          if (last) ctx.later(complete, 8000); // a stalled audio request must not freeze the puzzle
         };
         p.addEventListener('pointerdown', e => {
-          if (done) return; audio(); drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; if (!began) began = performance.now();
+          if (done || drag) return; audio(); drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; if (!began) began = performance.now();
           try { p.setPointerCapture(e.pointerId); } catch (err) {}
           p.style.transition = 'none'; p.classList.add('drag');
         });
@@ -1957,8 +2001,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           } else if (miss < Math.max(54, size * 0.78)) fit();
           else { p.style.transition = 'transform .3s'; p.style.transform = ''; p.classList.remove('drag'); dx = dy = 0; sfx.boop(); slips++; }
         };
-        p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up);
-        p.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !done) { e.preventDefault(); dx = dy = 0; if (!began) began = performance.now(); fit(); } });
+        p.addEventListener('pointerup', up);
+        p.addEventListener('pointercancel', () => { drag = false; dx = dy = 0; if (!done) { p.style.transform = ''; p.classList.remove('drag'); } });
+        p.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !done && !drag) { e.preventDefault(); dx = dy = 0; if (!began) began = performance.now(); fit(); } });
       });
     }
     round();
@@ -1972,7 +2017,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     ['rabbit', '토끼', 1, [['🥕', 'yes'], ['🍖', 'no']]],
     ['dog', '강아지', 17, [['🍖', 'yes'], ['🥕', 'no']]],
     ['cat', '고양이', 17, [['🐟', 'yes'], ['🥕', 'no']]],
-    ['cow', '젖소', 1, [['🥛', 'yes'], ['🌾', 'yes']]]
+    ['cow', '젖소', 1, [['🥕', 'yes'], ['🌾', 'yes']]]
   ];
   const PET_CRY = { cow: [['cow', '음매'], ['cow_s2', '음매']] };      // voices of animals that are not in the animal-sounds game
   // where the mouth is, as a fraction of the picture: the middle of the mouth-open overlay
@@ -2432,8 +2477,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     // built-in lists: [id, name, language or null for both, carols only]
     const BASE = [['all', '모두', null, false], ['ko', '한국어 전체', 'ko', false], ['en', '영어 전체', 'en', false], ['carol', '캐롤 전체', null, true], ['carol-ko', '한국어 캐롤', 'ko', true], ['carol-en', '영어 캐롤', 'en', true]];
     const isCarol = t => t.s.carol || t.s.k === 's_jinglebells';
-    let cur = keep.get('kk-playlist', lang === 'en' ? 'en' : 'ko');
-    if (!BASE.some(b => b[0] === cur) && !lists.some(p => p.id === cur)) cur = 'ko';
+    const defaultList = lang === 'both' ? 'all' : lang, listKey = 'kk-playlist-' + lang;
+    const legacy = keep.get('kk-playlist', null);
+    let cur = keep.get(listKey, legacy && !['ko', 'en'].includes(legacy) ? legacy : defaultList);
+    if (!BASE.some(b => b[0] === cur) && !lists.some(p => p.id === cur)) cur = defaultList;
     const mode = Object.assign({ rep: 'off', shuf: false }, keep.get('kk-playmode', {}));
     let editing = null, armed = false;      // the custom list being edited; delete asked once already
     const custom = () => lists.find(p => p.id === cur);
@@ -2490,7 +2537,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       TRACKS.forEach(t => {
         if (!editing && !inList(t)) return;
         const b = el('button', 'card'); b.type = 'button'; b.hidden = !t.ok;
-        b.append(songPic(t.s), el('span', 'nm', t.n), el('span', 'lang', t.l === 'ko' ? '한' : 'EN'), el('span', 'tick', '✅'));
+        const title = el('span', 'nm');
+        title.textContent = lang === 'both' ? T(t.n) : t.n;
+        b.append(songPic(t.s), title, el('span', 'lang', t.l === 'ko' ? (lang === 'en' ? 'KO' : '한') : 'EN'), el('span', 'tick', '✅'));
         if (editing) b.classList.toggle('picked', editing.tracks.includes(t.id));
         b.addEventListener('click', () => {
           if (editing) {
@@ -2513,14 +2562,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 
     /* bar: lists, play options, editing */
     const chip = (txt, on, act, label) => { const b = el('button', '', ''); b.type = 'button'; b.textContent = txt; if (on != null) b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (label) b.setAttribute('aria-label', label); b.addEventListener('click', () => { sfx.pop(); act(); }); return b; };
-    const choose = id => { cur = id; editing = null; keep.set('kk-playlist', cur); bars(); draw(); };
+    const choose = id => { cur = id; editing = null; keep.set(listKey, cur); bars(); draw(); };
     function bars() {
       chips.textContent = ''; tools.textContent = ''; edit.textContent = ''; armed = false;
       BASE.forEach(([id, n]) => chips.append(chip(L(n), cur === id, () => choose(id))));
       lists.forEach(p => chips.append(chip(p.name || L('내 목록'), cur === p.id, () => choose(p.id))));
       chips.append(chip('＋ ' + L('새 목록'), null, () => {
         const p = { id: 'p' + Date.now().toString(36), name: L('내 목록') + ' ' + (lists.length + 1), tracks: [] };
-        lists.push(p); keep.set('kk-playlists', lists); cur = p.id; keep.set('kk-playlist', cur); editing = p; bars(); draw();
+        lists.push(p); keep.set('kk-playlists', lists); cur = p.id; keep.set(listKey, cur); editing = p; bars(); draw();
       }));
       const setMode = () => { keep.set('kk-playmode', mode); bars(); };
       tools.append(
@@ -2534,7 +2583,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         name.addEventListener('input', () => { p.name = name.value.trim() || L('내 목록'); keep.set('kk-playlists', lists); });
         const del = chip('🗑 ' + L('삭제'), null, () => {
           if (!armed) { armed = true; del.textContent = L('한 번 더 누르면 삭제'); return; }
-          lists = lists.filter(x => x !== p); keep.set('kk-playlists', lists); choose('ko');
+          lists = lists.filter(x => x !== p); keep.set('kk-playlists', lists); choose(defaultList);
         });
         edit.append(name, del, chip('✓ ' + L('완료'), null, () => { editing = null; bars(); draw(); }), el('span', '', '넣을 노래를 눌러 주세요'));
       }
@@ -2577,7 +2626,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const art = () => 'assets/c_x_' + x.id + '.png';
       const im = picEl(art());
       b.append(im, el('span', 'nm', x.n));
-      b.addEventListener('pointerdown', () => {
+      b.addEventListener('click', () => {
         if (shout) return;
         close(); const my = run;      // a new picture: the carol before it stops, this one's begins
         const big = picEl(art()); big.classList.add('move' + (1 + Math.floor(Math.random() * 7))); perform(big, true);
@@ -2593,7 +2642,11 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const back = el('span', 'shoutback', '‹'); back.setAttribute('role', 'button'); back.setAttribute('aria-label', T('그림 고르기'));
         back.addEventListener('pointerdown', e => { e.stopPropagation(); sfx.boop(); away(); }); shout.append(back);
         S.append(shout);
-        voice(two('x2_' + x.id, 'x_' + x.id), () => { if (run === my) xfx[x.fx](); });
+        voice(two('x2_' + x.id, 'x_' + x.id), () => {
+          if (run !== my) return;
+          xfx[x.fx]();
+          mine.push(setTimeout(startSong, 650));
+        });
         const sparkle = () => {
             if (shout) { const r = S.getBoundingClientRect(), bit = el('span', 'bit', pick(['❄', '⭐', '🎵', '✨'])); bit.style.left = (r.width * (0.2 + Math.random() * 0.6)) + 'px'; bit.style.top = (r.height * 0.3) + 'px'; bit.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); bit.style.setProperty('--dy', '-120px'); bit.style.setProperty('--r', '30deg'); S.append(bit); setTimeout(() => bit.remove(), 950); }
         };
@@ -2611,14 +2664,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           });
           mine.push(setTimeout(finish, (t + 0.6) * 1000));
         };
-        const start = 2.6 + twice() / 1000;
-        if (url) {
-          mine.push(setTimeout(() => {
-            if (run !== my) return;
-            sung = playSung(url, () => mine.push(setTimeout(finish, 500)), () => melody(0.2));
-            mine.push(setInterval(() => { if (shout) { pulse(big, 380); sparkle(); } }, 560));
-          }, start * 1000));
-        } else melody(start);
+        function startSong() {
+          if (run !== my) return;
+          if (!url) return melody(0);
+          sung = playSung(url, () => mine.push(setTimeout(finish, 500)), () => melody(0.2));
+          mine.push(setInterval(() => { if (shout) { pulse(big, 380); sparkle(); } }, 560));
+        }
       });
       grid.append(b);
     });
@@ -2928,7 +2979,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       } catch (e) {}
     }
     async function sing() {
-      hush(); const alive = () => S.classList.contains('g-bday');
+      hush(); const alive = () => wrap.isConnected;
       const again = () => { if (alive()) tune.push(setTimeout(sing, 1500)); };
       const have = []; for (const l of song.langs) if (await hasSung(song.k, l)) have.push(l);
       if (!alive()) return;
@@ -2984,14 +3035,15 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     let couple = 0.08, songMid = 0.3, buzz = 0, buzzLag = 0, spread = 0, streak = 0, calm = 0, histLow = [], histSong = [], histBreath = [], songTicks = 0, lastThin = null, backoff = 600, pending = 0, lastBase = 1, probe = 'idle', probeAt = 0, probeLow = 0, probeRef = 0, quietAt = 0, coolTill = 0, falseN = 0;      // telling breath from the song
     ctx.cleanup.push(() => { if (stream) stream.getTracks().forEach(t => t.stop()); });
     const NEED = 3;      // how much kept-up breath one candle takes (a small child's breath still has to be enough)
-    async function listen(asked) {
-      if (stream) return;
+    async function listen() {
+      if (stream || micBtn.disabled) return;
+      micBtn.disabled = true;
       try {
         if (!navigator.mediaDevices) throw 0;
         // plain capture, no call-style processing: with echo cancelling on, Android treats the page like a phone call and plays its sound
         // on the call volume, which ignores the media volume (even at zero)
         stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-        if (!S.isConnected || !S.classList.contains('g-bday')) { stream.getTracks().forEach(t => t.stop()); return; }
+        if (!wrap.isConnected) { stream.getTracks().forEach(t => t.stop()); return; }
         const a = audio(), an = a.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.5;
         a.createMediaStreamSource(stream).connect(an);
         const buf = new Uint8Array(an.frequencyBinCount), hz = a.sampleRate / an.fftSize;
@@ -3067,19 +3119,24 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         }, 50);
       } catch (e) {
         // refused or not there: the candles can still be touched, and the button asks once more
-        hasMic = false; stream = null; micBtn.hidden = !navigator.mediaDevices;
-        if (S.isConnected && !done) say.textContent = T(asked ? '마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.' : '초를 눌러서 꺼 봐!');
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        hasMic = false; stream = null; micBtn.disabled = false; micBtn.hidden = !navigator.mediaDevices;
+        if (wrap.isConnected && !done) say.textContent = T('초를 눌러서 꺼 봐!');
+        micBtn.title = T('마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.');
+        micBtn.firstChild.textContent = '🎤 ✕';
+        micBtn.setAttribute('aria-label', micBtn.title);
       }
     }
     // a long press, and the microphone is asked for when the finger lifts
     { let t0 = 0; const off = () => { t0 = 0; micBtn.classList.remove('holding'); };
-      micBtn.append(el('small', '', T('꾹 누르기').replace('\n', ' · ')));
+      micBtn.textContent = '🎤';
+      micBtn.setAttribute('aria-label', T('🎤 마이크 켜기') + ' · ' + T('꾹 누르기'));
+      micBtn.append(el('small', '', '꾹 누르기'));
       micBtn.addEventListener('pointerdown', e => { e.stopPropagation(); t0 = performance.now(); micBtn.classList.add('holding'); });
-      micBtn.addEventListener('pointerup', () => { const ok = t0 && performance.now() - t0 >= 700; off(); if (ok) { sfx.pop(); listen(true); } });
+      micBtn.addEventListener('pointerup', () => { const ok = t0 && performance.now() - t0 >= 700; off(); if (ok) { sfx.pop(); listen(); } });
       ['pointerleave', 'pointercancel'].forEach(ev => micBtn.addEventListener(ev, off)); }
-    listen(false);
-
-    bake(false); say.textContent = T('후~ 불어 봐!');
+    micBtn.hidden = !navigator.mediaDevices?.getUserMedia;
+    bake(false); say.textContent = T('초를 눌러서 꺼 봐!');
     ctx.later(sing, 1500 + twice());
   }
 
@@ -3139,7 +3196,6 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   const VREC = ['ambulance', 'police', 'fire', 'tractor', 'car', 'taxi', 'bus', 'truck', 'train', 'airplane', 'helicopter', 'boat', 'bicycle', 'motorcycle', 'rocket'];
   function vehicles(ctx) {
     const S = ctx.stage, grid = el('div', 'grid three'); S.append(grid);
-    VREC.forEach(id => loadClip('assets/v_' + id + '.mp3'));
     let shout = null, endT = null, k = 0;
     const cards = [];
     let player = null;
@@ -3655,18 +3711,16 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     clearTimeout(sleepT); sleepT = null;
     if (minutes > 0) sleepT = setTimeout(() => { stop(); visit.game = null; keepVisit(); show(sleep); sfx.soft(); voice('p_sleepy'); sleepT = null; }, minutes * 60000);
   }
-  // the game title shrinks to stay on one line, also after the screen is unfolded or turned
+  // fit each language on its own line, also after the screen is unfolded or turned
   const fitTitle = () => { const title = $('#game-title'); title.style.fontSize = ''; let px = parseFloat(getComputedStyle(title).fontSize) || 24; while (title.scrollWidth > title.clientWidth + 1 && px > 12) title.style.fontSize = (--px) + 'px'; };
   addEventListener('resize', fitTitle);
   function open(g) {
-    stop(); audio(); if (window.kkLock) window.kkLock(); if (window.kkFull) window.kkFull(); show(game); hopGuide($('#guide-bar')); const title = $('#game-title'); title.textContent = ''; title.append(el('span', 'em', g.e), ' ' + T(g.n).replace('\n', ' · '));
+    stop(); audio(); if (window.kkLock) window.kkLock(); if (window.kkFull) window.kkFull(); show(game); hopGuide($('#guide-bar')); const title = $('#game-title'); title.textContent = ''; if (lang === 'both') title.textContent = T(g.n); else title.append(el('span', 'em', g.e), ' ' + T(g.n));
     fitTitle();
     const c = { stage, timers: [], cleanup: [] };
     c.later = (f, ms) => { const t = setTimeout(f, ms); c.timers.push(t); return t; };
     c.every = (f, ms) => { const t = setInterval(f, ms); c.timers.push(t); return t; };
     ctx = c; visit.game = g.id; keepVisit(); g.start(c); voice('g_' + g.id);
-    if (g.id === 'peekaboo') ANIMALS.forEach(a => a.snds.forEach(([file]) => loadClip('assets/' + file + '.mp3')));
-    ({ animals: ['a_', 'a2_', 'h_', 'e_', 'hw_', 'hj_'], peekaboo: ['a_', 'a2_', 'p_'], vehicles: ['v_', 'v2_', 'm_', 'y_', 'r_', 'l_'], peel: ['fm_', 't_'], body: ['bd_'],  xmas: ['x_', 'x2_'], balloons: ['col_', 'bl_', 'p_', 'a_', 'a2_', 'n_'], drawing: ['col_', 'dr_'], shapes: ['sh_', 'sh2_', 'p_'], routine: ['t_'], family: ['f_'] }[g.id] || []).forEach(preloadVoice);
     if (!sleepT) arm();
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   }
@@ -3726,6 +3780,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   });
   function applyLang() {
     document.documentElement.lang = lang === 'en' ? 'en' : 'ko';
+    document.title = T('콩콩 놀이터').replace('\n', ' · ');
+    $('#guide-home').setAttribute('aria-label', T('안내 친구'));
+    $('#guide-bar').setAttribute('aria-label', T('안내 친구'));
     document.querySelectorAll('[data-t]').forEach(n => { n.textContent = n.closest('.seg') && lang === 'both' ? n.dataset.t : T(n.dataset.t); });
     paintOffline();
     document.querySelectorAll('#lang-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -3823,7 +3880,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const box = $('#dl-ask'); $('#dl-size').textContent = '📦 ' + count.toLocaleString() + ' · ' + mb + 'MB'; state.hidden = true; box.hidden = false;
       hold($('#dl-ok'), () => { if (box.hidden) return; box.hidden = true; state.hidden = false; sfx.pop(); go(); });
     };
-    const READY = "✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.", UPDATING = "⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.", SAVING = "⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.", FAILED = "내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.";
+    const UPDATING = "⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.", SAVING = "⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.", FAILED = "내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.";
+    window.kkDownloadFailed = () => set(FAILED);
     const news = $('#update-news');
     const tellNews = () => fetch('whatsnew.json?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(n => {
       const lines = n && (lang === 'en' ? n.en : n.ko); if (!Array.isArray(lines) || !lines.length) return;
@@ -3834,7 +3892,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     sw.addEventListener('controllerchange', offer);
     // the worker reports how far the download is, so a long first download does not look stuck
     sw.addEventListener('message', e => {
-      const m = e.data || {}; if (m.type !== 'kk-progress' || m.done >= m.total) return;
+      const m = e.data || {}; if (m.type !== 'kk-progress') return;
+      if (m.done >= m.total) { if (m.failed) set(FAILED); return; }
       const key = hadOne ? UPDATING : SAVING; state.dataset.t = key; state.textContent = T(key) + ' (' + m.done + '/' + m.total + ')';
     });
     sw.ready.then(reg => {
@@ -3843,7 +3902,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         if (hadOne) set("⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.");
         worker.addEventListener('statechange', () => {
           if (worker.state === 'activated') offer();
-          else if (worker.state === 'redundant') set(hadOne ? READY : FAILED);     // the download was dropped; the saved version keeps working
+          else if (worker.state === 'redundant') set(FAILED);     // the download was dropped; the saved version keeps working
         });
       };
       if (reg.installing) watch(reg.installing); else set("✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.");
@@ -3916,7 +3975,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 <script>
 // Everything is saved for offline use by the service worker. A device that has nothing saved yet is asked first.
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
-  const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {
+    window.kkDownloadFailed?.();
+  });
   let ok = false; try { ok = localStorage.getItem('kk-dl') === '1'; } catch (e) {}
   if (!ok) try { ok = !!(await navigator.serviceWorker.getRegistration()); } catch (e) {}
   if (ok || !window.kkAskDownload) return reg();
