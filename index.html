@@ -967,19 +967,6 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .tile img.em { height: clamp(58px, 18vw, 84px); }
 #game-title { text-align: center; line-height: 1.15; white-space: pre; }
 #game .bar { position: relative; flex: none; }
-#exit-lock { z-index: 3; position: relative; flex: none; width: 52px; height: 52px; padding: 0; border-radius: 50%; background: var(--surface); color: var(--muted); border: 2px solid var(--line); touch-action: none; cursor: grab; display: grid; place-items: center; }
-#exit-lock svg { width: 26px; height: 26px; }
-#exit-hint { display: none; position: absolute; inset: 0; z-index: 2; background: var(--surface); border-radius: 28px; align-items: center; justify-content: center; color: var(--fg); font-size: clamp(.8rem, 3.6vw, 1rem); white-space: pre-line; text-align: center; padding: 0 52px; pointer-events: none; }
-#exit-hint::after { content: '→'; position: absolute; right: 3px; width: 42px; height: 42px; border: 2px dashed var(--muted); border-radius: 50%; font-size: 24px; line-height: 40px; }
-.sliding #exit-hint { display: flex; }
-.ready #exit-lock { background: #b8f2c7; color: #17552c; }
-#exit-dialog { box-sizing: border-box; border: 0; padding: 20px; border-radius: 26px; color: var(--fg); background: var(--surface); width: min(88vw, 340px); max-height: 90dvh; overflow-y: auto; text-align: center; }
-#exit-dialog button { box-sizing: border-box; touch-action: manipulation; }
-#exit-dialog::backdrop { background: rgba(13,25,54,.5); }
-#exit-dialog h2 { font: 1.25rem var(--display); margin: 0 0 14px; }
-#exit-dialog button { display: block; width: 100%; border-radius: 16px; font: 1rem var(--display); color: var(--on-tile); padding: 8px; min-height: 48px; margin-top: 8px; background: var(--t6); }
-#exit-dialog #exit-resume { background: var(--t5); }
-#exit-dialog #exit-menu { background: var(--t3); }
 .edit-btn { max-width: calc(100% - 20px); white-space: pre-line; padding-block: 6px; }
 .g-xmas .grid { grid-template-rows: repeat(4, minmax(104px, 1fr)); overflow-y: auto; touch-action: pan-y; }
 .g-xmas .card.animal { padding: 5px 2px; gap: 2px; }
@@ -1049,20 +1036,11 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 
 <section id="game" class="screen" hidden>
   <div class="bar">
-    <button type="button" id="exit-lock" aria-describedby="exit-hint" aria-keyshortcuts="ArrowRight">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="4"/><path d="M7 10V7a5 5 0 0110 0v3M12 15v2"/></svg>
-    </button>
-    <span id="exit-hint" data-t="오른쪽 끝까지 밀기">오른쪽 끝까지 밀기</span>
+    <button type="button" class="hold" id="home"><span>🏠</span><small data-t="꾹 누르기">꾹 누르기</small></button>
     <h2 id="game-title"></h2>
     <div class="guide" id="guide-bar"></div>
   </div>
   <div id="stage"></div>
-  <dialog id="exit-dialog" aria-labelledby="exit-title">
-    <h2 id="exit-title" data-t="보호자 메뉴">보호자 메뉴</h2>
-    <button type="button" id="exit-resume" data-t="계속 놀기" autofocus>계속 놀기</button>
-    <button type="button" id="exit-cards" data-t="그림 다시 고르기">그림 다시 고르기</button>
-    <button type="button" id="exit-menu" data-t="다른 놀이 고르기">다른 놀이 고르기</button>
-  </dialog>
 </section>
 
 <section id="sleep" class="screen" hidden>
@@ -1090,7 +1068,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"version":"kongkong-70e2825b79","ko":["놀이를 바꾸려면 위쪽 자물쇠를 오른쪽 끝까지 밀어 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요.","한·영 제목과 성탄절 그림을 보기 쉽게 바꿨어요. 모양 이름을 끝까지 듣고, 생일 마이크는 꾹 눌러 켜요.","이제 두 단어로 말해요: 빨간 풍선, 멍멍 강아지, 칙칙폭폭 기차… '나의 몸'은 부위마다 동작이 두 가지"],"en":["Slide the lock all the way right to change games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice.","Clearer bilingual titles and Christmas pictures. Hear each shape’s name before the cheer. Hold the microphone button to turn it on.","Two-word phrases now: Red balloon, Woof woof dog, Choo choo train… and every body part has two moves"]};
+  const NEWS = {"version":"kongkong-a27c74ec76","ko":["놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요.","한·영 제목과 성탄절 그림을 보기 쉽게 바꿨어요. 모양 이름을 끝까지 듣고, 생일 마이크는 꾹 눌러 켜요.","이제 두 단어로 말해요: 빨간 풍선, 멍멍 강아지, 칙칙폭폭 기차… '나의 몸'은 부위마다 동작이 두 가지"],"en":["Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice.","Clearer bilingual titles and Christmas pictures. Hear each shape’s name before the cheer. Hold the microphone button to turn it on.","Two-word phrases now: Red balloon, Woof woof dog, Choo choo train… and every body part has two moves"]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -3909,7 +3887,6 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   try { const m = localStorage.getItem('kk-min'); if (m !== null && !isNaN(+m)) minutes = +m; } catch (e) {}
   const show = s => { [menu, game, sleep].forEach(x => x.hidden = x !== s); if (s === menu && window.kkMenu) window.kkMenu(); };
   function stop() {
-    window.kkCloseExit?.();
     if (!ctx) return;
     ctx.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); ctx.cleanup.forEach(f => f());
     if (speaking) { speaking.stop(); speaking = null; }
@@ -3992,7 +3969,6 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   function applyLang() {
     document.documentElement.lang = lang === 'en' ? 'en' : 'ko';
     document.title = T('콩콩 놀이터').replace('\n', ' · ');
-    $('#exit-lock').setAttribute('aria-label', T('보호자 메뉴') + ' · ' + T('오른쪽 끝까지 밀기'));
     $('#guide-home').setAttribute('aria-label', T('안내 친구'));
     $('#guide-bar').setAttribute('aria-label', T('안내 친구'));
     document.querySelectorAll('[data-t]').forEach(n => { n.textContent = n.closest('.seg') && lang === 'both' ? n.dataset.t : T(n.dataset.t); });
@@ -4155,88 +4131,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   });
   paint();
   const toMenu = () => { stop(); visit.game = null; keepVisit(); show(menu); };
-  // Slide across the header, release, then choose a destination.
-  {
-    const lock = $('#exit-lock'), rail = lock.parentElement, dialog = $('#exit-dialog');
-    const again = $('#exit-cards'), home = $('#exit-menu'), resume = $('#exit-resume');
-    let drag = null, hintTimer, closeTimer;
-    const reset = () => {
-      clearTimeout(hintTimer);
-      const id = drag?.id; drag = null;
-      if (id != null && lock.hasPointerCapture(id)) lock.releasePointerCapture(id);
-      rail.classList.remove('sliding', 'ready');
-      lock.style.transform = '';
-    };
-    const dismiss = () => {
-      reset(); clearTimeout(closeTimer);
-      if (dialog.open) dialog.close();
-    };
-    const ask = () => {
-      reset();
-      if (!ctx || game.hidden || dialog.open) return;
-      again.hidden = !stage.querySelector('.drive, .habitat, .shout');
-      dialog.showModal(); resume.focus({ preventScroll: true });
-      closeTimer = setTimeout(dismiss, 8000);
-    };
-    const hint = () => {
-      clearTimeout(hintTimer); rail.classList.add('sliding');
-      hintTimer = setTimeout(reset, 1800);
-    };
-    lock.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button !== 0 || drag || !ctx) return;
-      reset();
-      const r = rail.getBoundingClientRect();
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, distance: r.width - lock.offsetWidth };
-      lock.setPointerCapture(e.pointerId);
-      rail.classList.add('sliding');
-    });
-    const move = e => {
-      if (!drag || e.pointerId !== drag.id) return false;
-      const dx = e.clientX - drag.x;
-      if (Math.abs(e.clientY - drag.y) > 40 || dx < -26) { reset(); return false; }
-      const ready = drag.distance > 0 && dx >= drag.distance - 22;
-      rail.classList.toggle('ready', ready);
-      lock.style.transform = 'translateX(' + Math.min(drag.distance, Math.max(0, dx)) + 'px)';
-      return ready;
-    };
-    lock.addEventListener('pointermove', move);
-    lock.addEventListener('pointerup', e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (move(e)) ask();
-      else { reset(); hint(); }
-    });
-    for (const type of ['pointercancel', 'lostpointercapture']) lock.addEventListener(type, e => {
-      if (drag?.id === e.pointerId) reset();
-    });
-    lock.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' && !e.repeat) { e.preventDefault(); ask(); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hint(); }
-    });
-    document.addEventListener('pointerdown', e => { if (drag && e.pointerId !== drag.id) reset(); }, true);
-    // A quick tap after a swipe may not produce a compatibility click on mobile.
-    for (const button of [resume, home, again]) {
-      button.addEventListener('touchend', e => {
-        if (!dialog.open || e.touches.length || e.changedTouches.length !== 1) return;
-        const t = e.changedTouches[0];
-        if (document.elementFromPoint(t.clientX, t.clientY) !== button) return;
-        e.preventDefault();
-        button.click();
-      }, { passive: false });
-    }
-    resume.addEventListener('click', dismiss);
-    home.addEventListener('click', () => { if (dialog.open) { dismiss(); toMenu(); } });
-    again.addEventListener('click', () => {
-      if (!dialog.open) return;
-      const g = GAMES.find(item => item.id === visit.game);
-      dismiss(); if (g) open(g);
-    });
-    dialog.addEventListener('close', () => clearTimeout(closeTimer));
-    ['pagehide', 'blur', 'popstate'].forEach(ev => window.addEventListener(ev, dismiss));
-    document.addEventListener('visibilitychange', dismiss);
-    window.addEventListener('resize', reset);
-    window.kkCloseExit = dismiss;
-  }
-
+  hold($('#home'), toMenu);
   // the settings under the games answer only after a long press, and lock themselves again
   { const lk = $('#parent-lock'); let t = null;
     const lock = () => { clearTimeout(t); menu.classList.add('locked'); lk.hidden = false; };

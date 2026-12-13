@@ -25,15 +25,11 @@ const assert = require('node:assert/strict');
     const selectors = {xmas: '.card', birthday: '.candle', family: '.card', body: '.nkid',
       animals: '.card', vehicles: '.card', balloons: '.balloon', peekaboo: '.scratch', drawing: 'canvas',
       shapes: '.piece', routine: '.petnav.next', peel: '.gcard', songs: '.card:visible'};
-    const slide = async (fraction = 1) => {
-      const [x,y,w] = await p.evaluate(() => {
-        const r = document.querySelector('#exit-lock').getBoundingClientRect();
-        return [r.x + r.width / 2, r.y + r.height / 2, document.querySelector('.bar').clientWidth - r.width];
-      });
-      const touch = (type, distance) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x:x+distance,y}]});
-      await touch('touchStart',0);
-      for(let i=1;i<=4;i++) await touch('touchMove',w*fraction*i/4);
-      await touch('touchEnd',0);
+    const pressHome = async ms => {
+      const r = await p.locator('#home').boundingBox();
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x:r.x+r.width/2,y:r.y+r.height/2}]});
+      await p.waitForTimeout(ms);
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
     };
     const visible = sel => p.locator(sel).isVisible();
     let count = 0;
@@ -45,7 +41,7 @@ const assert = require('node:assert/strict');
       for (const id of ids) {
         await p.evaluate(id => document.getElementById('tile-'+id).click(),id);
         await p.locator('#game').waitFor();
-        assert.equal(await p.locator('#home,.shoutback,.dback,#update-bar').count(), 0);
+        assert.equal(await p.locator('#exit-lock,#exit-dialog,.shoutback,.dback,#update-bar').count(), 0);
         const target = p.locator('#stage '+selectors[id]).first();
         await target.waitFor();
         if (id === 'xmas' || id === 'songs') await target.evaluate(n=>n.click());
@@ -60,27 +56,14 @@ const assert = require('node:assert/strict');
           await p.locator('.drive').waitFor();
         }
         if (!count) {
-          await p.locator('#exit-lock').tap();
-          await p.waitForTimeout(70);
-          assert.equal(await visible('#exit-dialog'),false);
-          const lock = await p.locator('#exit-lock').boundingBox();
-          await p.mouse.move(lock.x+22,lock.y+22);
-          await p.mouse.down(); await p.waitForTimeout(1100); await p.mouse.up();
-          assert.equal(await visible('#exit-dialog'),false);
-          await slide(.45);
-          assert.equal(await visible('#exit-dialog'),false);
-          await slide(); await p.locator('#exit-resume').tap();
-          assert.equal(await visible('#game'),true);
+          await p.locator('#home').tap();
+          await p.waitForTimeout(900);
+          assert.equal(await visible('#game'), true);
+          await pressHome(420);
+          await p.waitForTimeout(500);
+          assert.equal(await visible('#game'), true);
         }
-        await slide();
-        assert.equal(await visible('#exit-dialog'),true,id+' '+run);
-        if (id === 'vehicles' || id === 'xmas') {
-          await p.locator('#exit-cards').tap();
-          assert.equal(await visible('#game'),true);
-          assert.equal(await p.locator('.shout,.drive').count(),0);
-          await slide();
-        }
-        await p.locator('#exit-menu').tap();
+        await pressHome(900);
         await p.locator('#menu').waitFor();
         assert.equal(await p.locator('#stage > *').count(),0);
         count++;
