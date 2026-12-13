@@ -597,7 +597,7 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
     linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--c1) - var(--g1)), transparent 0, transparent calc(var(--c1) + var(--g1)), #f3ece4 0) top / 100% var(--t) no-repeat,
     linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--c2) - var(--g2)), transparent 0, transparent calc(var(--c2) + var(--g2)), #f3ece4 0) bottom / 100% calc(var(--t) * 1.6) no-repeat,
     linear-gradient(90deg, transparent 0, transparent calc((var(--c1) + var(--c2)) / 2 - (var(--g1) + var(--g2)) / 2), var(--cross-road,#9d8c83) 0, var(--cross-road,#9d8c83) calc((var(--c1) + var(--c2)) / 2 + (var(--g1) + var(--g2)) / 2), transparent 0) center / 100% calc(var(--t) * 1.4) no-repeat,
-    repeating-linear-gradient(90deg, #f3ece4 0, #f3ece4 calc(var(--t) * 7), transparent 0, transparent calc(var(--t) * 13)) center / 100% calc(var(--t) * 1.1) no-repeat,
+    linear-gradient(#ffe39a,#ffe39a) center / 100% var(--t) no-repeat,
     var(--cross-road,#9d8c83); }
 .dpan { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 .dpanin { position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; }
@@ -633,7 +633,13 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .dtap { position: absolute; z-index: 6; width: min(17vw, 10vh); height: auto; font-size: min(15vw, 9vh); line-height: 1; translate: -30% 10%; pointer-events: none; animation: dtap .8s ease-in-out infinite; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); }
 @keyframes dtap { 50% { transform: translateY(-16%) scale(1.12); } }
 .dzebra, .dstopline { position: absolute; left: 0; right: 0; width: auto; z-index: 1; transform: none !important; --c1: 50%; --c2: 50%; --g1: 20px; --g2: 40px; }
-.dzebra { background: repeating-linear-gradient(90deg, #f6f1ea 0, #f6f1ea calc(var(--g2) * .1), transparent 0, transparent calc(var(--g2) * .2)); clip-path: polygon(calc(var(--c1) - var(--g1) * .9) 0, calc(var(--c1) + var(--g1) * .9) 0, calc(var(--c2) + var(--g2) * .9) 100%, calc(var(--c2) - var(--g2) * .9) 100%); }
+.dzebra > i {
+  position:absolute; inset:0; background:#fffaf2;
+  clip-path:polygon(calc(var(--c1) + var(--g1) * (var(--x) - .052)) 0,
+                    calc(var(--c1) + var(--g1) * (var(--x) + .052)) 0,
+                    calc(var(--c2) + var(--g2) * (var(--x) + .052)) 100%,
+                    calc(var(--c2) + var(--g2) * (var(--x) - .052)) 100%);
+}
 .dstopline { background: #f6f1ea; clip-path: polygon(calc(var(--c1) + var(--g1) * .04) 0, calc(var(--c1) + var(--g1) * .9) 0, calc(var(--c2) + var(--g2) * .9) 100%, calc(var(--c2) + var(--g2) * .04) 100%); }
 .dcrosser { position: absolute; left: 0; height: auto; z-index: 9; pointer-events: none; }
 .dlamp img { display: block; width: 100%; height: auto; }
@@ -1196,6 +1202,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 :root[data-art="ink"] .drive.k-sky.above .main .dtexin {
   background-image:radial-gradient(ellipse 16% 6% at 32% 35%,white 90%,transparent),radial-gradient(ellipse 12% 5% at 70% 86%,white 90%,transparent) !important;
 }
+/* The camera stays in its lane. Only the verge and the scenery travel past it. */
+.drive:is(.k-road,.k-rail,.k-sea) .dtexin { animation-name:none; }
+.drive.k-road:not(.v-tractor) .main .dtexin {
+  left:34.8%; right:34.8%; background:#a18f84;
+  background-image:linear-gradient(90deg,#79675e 1%, #fff5e8 1% 3%, transparent 3% 48.5%, #ffe599 48.5% 51.5%, transparent 51.5% 97%, #fff5e8 97% 99%,#79675e 99%) !important;
+  background-size:100% 100%;
+}
+:root[data-art="ink"] .drive.k-road:not(.v-tractor) .main .dtexin { background-color:#969eb0; }
 .drive.k-sea { --hz:39%; }
 .drive.k-sea .dsky, .drive.v-airplane .dsky { background:linear-gradient(#68c7ff 32%, #e5fbff) !important; }
 .drive.k-sea .main { opacity:0; }
@@ -1208,6 +1222,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   .drive.k-sea .sea-cloud.far { width:min(10%,13vh); left:59%; bottom:calc(106% - var(--hz)); }
 }
 @keyframes sea-drift { to { translate:70% -8%; } }
+.sea-surface { position:absolute; inset:calc(14% / 1.28); pointer-events:none; }
 .sea-ring { position:absolute; translate:-50% -50%; border:3px solid white; border-radius:50%; aspect-ratio:3.6; box-shadow:0 3px 0 #176f9a69; pointer-events:none; }
 .sea-jump { position:absolute; width:min(22%,20vh); pointer-events:none; }
 .v-airplane .dworld { transition:translate 2s ease-in-out,rotate .55s ease-out; }
@@ -1261,9 +1276,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 :root[data-art="ink"] .drive .dtex.side .dtexin { background-image:radial-gradient(ellipse 4% 2% at 25% 30%,#78a357 95%,transparent), radial-gradient(ellipse 3% 1% at 70% 75%,#78a357 95%,transparent) !important; }
 /* Match the verge to the projected road and crossing (half width 0.152 of the strip).
    Keep the parent strip full size so the perspective, speed and lane offsets stay in sync. */
-:root[data-art="ink"] :is(.drive.k-road:not(.v-tractor), .drive.k-rail) .main .dtexin { left:34.8%; right:34.8%; }
+:root[data-art="ink"] .drive.k-rail .main .dtexin { left:34.8%; right:34.8%; }
 :root[data-art="ink"] .drive.v-tractor .main .dtexin { left:29%; right:29%; }
-:root[data-art="ink"] :is(.drive.k-road .main, .drive.k-sky .strip) .dtexin { background-color:#969eb0; background-image:linear-gradient(90deg,#151417 1%,#fff 1% 3%,transparent 3% 97%,#fff 97% 99%,#151417 99%),linear-gradient(0deg,transparent 22%,white 22% 72%,transparent 72%) !important; background-size:100% 100%,3% var(--th); background-position:center top; }
+:root[data-art="ink"] .drive.k-sky .strip .dtexin { background-color:#969eb0; background-image:linear-gradient(90deg,#151417 1%,#fff 1% 3%,transparent 3% 97%,#fff 97% 99%,#151417 99%),linear-gradient(0deg,transparent 22%,white 22% 72%,transparent 72%) !important; background-size:100% 100%,3% var(--th); background-position:center top; }
 :root[data-art="ink"] .drive.v-tractor .main .dtexin { background-color:#dba468; background-image:repeating-linear-gradient(90deg,#dba468 0 16%,#bb8146 16% 19%,#dba468 19% 81%,#bb8146 81% 84%,#dba468 84%) !important; }
 :root[data-art="ink"] .drive.k-rail .main .dtexin { background-color:#eaca94; background-image:linear-gradient(90deg,transparent 14%,#171314 14% 15%,#abaebe 15% 19%,#171314 19% 20%,transparent 20% 80%,#171314 80% 81%,#abaebe 81% 85%,#171314 85% 86%,transparent 86%), repeating-linear-gradient(#9d623d 0 7%,#412817 7% 9%,transparent 9% 25%) !important; }
 @media (min-aspect-ratio:1/1) {
@@ -1490,7 +1505,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 /* bicycle: flowers and a butterfly */
 .vp-flower { animation: vp-pop .35s ease-out backwards; }
 .vp-flower::before { content: ''; position: absolute; left: 45%; bottom: 0; width: 10%; height: 56%; background: #5fae4a; border-radius: 1vmin; }
-.vp-flower::after { content: ''; position: absolute; left: 14%; top: 0; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ffd84a 0 26%, var(--c, #ff7aa8) 28%); border: 3px dotted rgba(255, 255, 255, .9); box-sizing: border-box; }
+.vp-flower::after { content: ''; position: absolute; left: 14%; top: 0; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ffd84a 0 26%, var(--c, #ff7aa8) 28%); border: 1.5px solid #4a3728; box-sizing: border-box; }
 .vp-flower.c1 { --c: #ffb13d; } .vp-flower.c2 { --c: #b98cff; } .vp-flower.c3 { --c: #ff6b5e; } .vp-flower.c4 { --c: #6fc7ff; }
 .vp-butterfly { left: -12%; width: 9vmin; height: 7vmin; animation: vp-flit 4.2s linear forwards; }
 .vp-butterfly.rtl { animation-direction: reverse; }
@@ -1704,7 +1719,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"version":"kongkong-b35ee2c8a4","ko":["탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 친구를 태워 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요."],"en":["Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or lower a helicopter basket to pick up a friend.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice."]};
+  const NEWS = {"version":"kongkong-00f4ac614b","ko":["교차로에서 차가 앞을 보고 달려요. 중앙선과 횡단보도가 제자리를 지키고, 돌고래는 뛰어오른 뒤 물속으로 쏙 들어가요.","탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 친구를 태워 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요."],"en":["Cars face the way they travel at crossings. Road markings stay in place, and dolphins dive back into the waves after each jump.","Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or lower a helicopter basket to pick up a friend.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice."]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -4416,7 +4431,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const KIND = { train: 'rail', airplane: 'sky', helicopter: 'sky', boat: 'sea', rocket: 'space' };      // everything else drives on a road
     const HELM = { bus: 'big', truck: 'big', fire: 'big', tractor: 'big', bicycle: 'rider', motorcycle: 'rider', airplane: 'yoke', helicopter: 'yoke', rocket: 'stick', boat: 'helm', train: 'lever' };
     const HELMPIC = { wheel: 'd_wheel', big: 'd_wheel_bus', yoke: 'd_yoke_jet', helm: 'd_helm', lever: 'd_lever', stick: 'd_rocket' };      // the motorbike's and the bicycle's handlebars are part of their own picture
-    const SCENERY = { road: ['d_tree', 'd_pine', 'd_house', 'd_tree', 'd_sign', 'd_house', 'd_stop', 'd_light', 'd_mountain'], farm: ['d_tree', 'd_cow', 'd_pine', 'd_cow', 'd_house', 'd_mountain'], rail: ['d_pine', 'd_tree', 'd_pine', 'd_house', 'd_mountain', 'd_light'], sky: ['d_cloud'], sea: ['d_island', 'd_sailboat', 'd_dolphin', 'd_island', 'd_sailboat'], space: ['d_star', '✨', 'd_planet', 'd_comet', 'd_star', '✨', '✨'] };
+    const SCENERY = { road: ['d_tree', 'd_pine', 'd_house', 'd_tree', 'd_sign', 'd_house', 'd_stop', 'd_light', 'd_mountain'], farm: ['d_tree', 'd_cow', 'd_pine', 'd_cow', 'd_house', 'd_mountain'], rail: ['d_pine', 'd_tree', 'd_pine', 'd_house', 'd_mountain', 'd_light'], sky: ['d_cloud'], sea: ['d_island', 'd_sailboat', 'd_buoy'], space: ['d_star', '✨', 'd_planet', 'd_comet', 'd_star', '✨', '✨'] };
     const DASH = { car: 'd_dash_car', taxi: 'd_dash_car', ambulance: 'd_dash_car', police: 'd_dash_car', bus: 'd_dash_big', truck: 'd_dash_big', fire: 'd_dash_big', train: 'd_dash_train', boat: 'd_dash_boat', rocket: 'd_dash_rocket',
       airplane: 'd_dash_jet', helicopter: 'd_dash_heli', motorcycle: 'd_rider_moto', bicycle: 'd_rider_bike', tractor: 'd_rider_tractor' };
     const FITTED = ['d_dash_jet', 'd_dash_heli', 'd_rider_moto', 'd_rider_bike', 'd_rider_tractor'];      // shown in their own proportions, standing on the bottom edge
@@ -4585,12 +4600,16 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           road: [['d_tree', -0.3, 0.2], ['d_tree', 0.3, 0.2], ['d_house', -0.36, 0.3, 1], ['d_pine', 0.3, 0.17], ['d_pine', -0.3, 0.17], ['d_tree', 0.3, 0.2], ['d_tree', -0.3, 0.2], ['d_house', 0.36, 0.3], ['d_tree', 0.3, 0.2], ['d_stop', -0.24, 0.11], ['d_pine', -0.3, 0.17], ['d_pine', 0.3, 0.17]],
           farm: [['d_tree', -0.34, 0.2], ['d_cow', 0.36, 0.2], ['d_pine', -0.34, 0.17], ['d_tree', 0.34, 0.2], ['d_cow', -0.38, 0.2], ['d_house', 0.4, 0.3], ['d_tree', -0.34, 0.2], ['d_pine', 0.34, 0.17]],
           rail: [['d_pine', -0.3, 0.17], ['d_pine', 0.3, 0.17], ['d_tree', -0.3, 0.2], ['d_light', 0.24, 0.095], ['d_pine', 0.3, 0.17], ['d_house', -0.38, 0.3, 1], ['d_tree', 0.3, 0.2], ['d_pine', -0.3, 0.17]],
-          sea: [['d_buoy', 0.08, 0.035], ['d_island', -0.24, 0.13], ['d_dolphin', 0.13, 0.05], ['d_buoy', -0.08, 0.035], ['d_sailboat', 0.22, 0.09], ['d_dolphin', -0.16, 0.06], ['d_island', 0.27, 0.13], ['d_sailboat', -0.22, 0.09]]
+          sea: [['d_buoy', 0.08, 0.035], ['d_island', -0.24, 0.13], ['d_buoy', -0.08, 0.035], ['d_sailboat', 0.22, 0.09], ['d_island', 0.27, 0.13], ['d_sailboat', -0.22, 0.09]]
         }[v.id === 'tractor' ? 'farm' : kind];
         const tin = tex.firstChild, items = []; let geo = null, k = 0, sinceRow = 0, last = performance.now(), driven = 0;
         // which side of the road: to the right of its middle, by this share of the strip's width (the road is 0.30 of it wide)
         const lane = kind === 'road' && v.id !== 'tractor' ? (v.id === 'bicycle' ? 0.105 : 0.075) : 0;
-        let spd = 0, anims = null;      // 0 standing, 1 full speed
+        // Move the verge, sleepers and farm tracks by the distance used for scenery.
+        const movingTiles = [...ground.querySelectorAll('.dtex.side .dtexin')];
+        if (kind === 'rail' || v.id === 'tractor') movingTiles.push(tin);
+        let tilePhase = 0;
+        let spd = 0;      // 0 standing, 1 full speed
         const measure = () => {
           const p = parseFloat(ground.style.perspective) || 300, W = tex.offsetWidth, far = p * 0.97 / SIN;
           tex.style.marginLeft = (-lane * W) + 'px';
@@ -4622,11 +4641,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           }
           const [s0, sy] = at(it.y);
           const width = it.bob ? Math.min(geo.W, geo.view * 11) : geo.W;
-          it.e.style.width = (it.w * width) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
+          it.e.style.width = (it.w * width) + 'px';
+          it.e.style.zIndex = (it.landmark ? 10000 : 10) + Math.round(it.y);
           // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
           const near = it.y / geo.far, sc = s0;      // as large as the road itself is at that distance; far away it comes out of the haze
-          const rise = Math.max(0, 1 - near / 0.13);      // how much of it is still below the horizon
-          it.e.style.opacity = Math.min(1, 0.6 + near / 0.25);
+          // Fade oncoming traffic in at its projected contact point. Lifting a car
+          // out of the scenery would move its wheels backwards during the reveal.
+          const rise = it.own ? 0 : Math.max(0, 1 - near / 0.13);
+          it.e.style.opacity = Math.min(1, it.own ? near / .13 : .6 + near / .25);
           const cut = rise + (ocean ? it.foot : 0);
           it.e.style.clipPath = cut > 0 ? 'inset(-300% -300% ' + (cut * 100).toFixed(1) + '% -300%)' : '';
           const xe = it.own ? it.x : it.x + lane * (it.x >= 0 ? 0.7 : 0.3);
@@ -4635,7 +4657,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
         let keepClear = 0;
-        G = { put, hold: false, crossing: () => !!cross, flip() { items.forEach(it => { if (!it.len) { it.x = -it.x; it.flip = !it.flip; } }); }, drop(it) { const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.e.remove(); }, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
+        G = { put, hold: false, crossing: () => !!cross, flip() { items.forEach(it => { if (!it.len && !it.own) { it.x = -it.x; it.flip = !it.flip; } }); }, drop(it) { const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.e.remove(); }, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
         // the way is already lined when the ride begins
         for (let y = geo.far - geo.gap; y > 0; y -= geo.gap) { const r = ROWS[k++ % ROWS.length]; put(r[0], r[1], r[2], y, r[3]); }
         // crossroads with a light: only for the ordinary road vehicles (the ones with sirens do not wait)
@@ -4647,16 +4669,46 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const wait = (ms, fn) => later(ms, fn);
         const step = now => {
           if (!alive) return; requestAnimationFrame(step);
-          const dt = Math.min(0.1, (now - last) / 1000); last = now;
+          const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
           // pulling away and braking take a moment
           const halted = D.classList.contains('stopped'); spd += ((halted ? 0 : 1) - spd) * Math.min(1, dt * (halted ? 4.2 : 1.5)); if (halted && spd < 0.03) spd = 0;
-          if (!anims || !anims.length) { anims = tin.getAnimations(); const w2 = ground.querySelector('.dtex.side .dtexin'); if (w2) anims = anims.concat(w2.getAnimations()); }
-          anims.forEach(a => { if (spd <= 0) { if (a.playState !== 'paused') a.pause(); } else { a.playbackRate = spd; if (a.playState === 'paused') a.play(); } });
           {
             if (ocean) ocean.paint(now,spd);
             const d = geo.v * dt * spd; driven += dt * spd; sinceRow += d;
-            if (lane && ONCOMING.length && !cross && !halted && driven > nextOn) { nextOn = driven + 5 + Math.random() * 6; put(pick(ONCOMING), -lane, 0.14, 0).own = 0.7; }
-            for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.y += d + (it.own ? geo.v * dt * it.own : 0); if (it.y - (it.len || 0) > geo.far * 1.02 || at(it.y - (it.len || 0))[1] > geo.view * 4) { it.e.remove(); items.splice(i, 1); if (cross && (it === cross.band)) cross = null; } }
+            if (movingTiles.length && geo.W) {
+              const tile = geo.W * .672;
+              tilePhase = (tilePhase + d / tile) % 1;
+              const shift = 'translateY(' + (tilePhase * tile) + 'px)';
+              for (const surface of movingTiles) surface.style.transform = shift;
+            }
+            if (lane && ONCOMING.length && geo.W > 0) {
+              nextOn -= dt;
+              // Keep the intersection clear for cross traffic. Existing cars continue.
+              if (nextOn <= 0 && (!cross || cross.state === 'green') && !items.some(it => it.own)) {
+                const car = put(pick(ONCOMING), -0.075, 0.14, 0);
+                car.own = 0.7;
+                car.depth = 0;
+                nextOn = 5 + Math.random() * 6;
+              }
+            }
+            for (let i = items.length - 1; i >= 0; i--) {
+              const it = items[i];
+              if (it.own) {
+                // Preserve projected depth across resizes. Add road travel exactly once.
+                const travel = d + geo.W * 0.672 * it.own * dt;
+                it.depth += travel / geo.far;
+                it.y = it.depth * geo.far;
+                if (it.depth >= 1 || at(it.y)[1] > geo.view * 4) G.drop(it);
+                continue;
+              }
+              it.y += d;
+              const farEdge = it.y - (it.len || 0);
+              if (farEdge > geo.far * 1.02 || at(farEdge)[1] > geo.view * 4) {
+                it.e.remove();
+                items.splice(i, 1);
+                if (it === cross?.band) cross = null;
+              }
+            }
             const brake = geo.v * spd / 4.2;      // how far it still rolls while braking
             items.forEach(it => { if (it.arrive && it.y + brake >= geo.stopY * (it.k || 1)) { const fn = it.arrive; it.arrive = null; fn(); } });      // the place the vehicle was driving to
             if (sinceRow >= geo.gap) { sinceRow -= geo.gap; if (!(cross && cross.band.y < geo.gap * 1.5)) { const r = ROWS[k++ % ROWS.length]; if (keepClear > 0 && r[1] > 0) keepClear--; else put(r[0], r[1], r[2], 0, r[3]); } }
@@ -4664,7 +4716,15 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
               // the crossing road, flat on the ground, and the light at its near right corner
               for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (!it.own && !it.len && !it.arrive && it.y < geo.W * 0.5 + geo.gap * 1.1) { it.e.remove(); items.splice(i, 1); } }      // nothing stands where the other road runs
               const band = put(el('div', 'dcross'), 0, 0, 0); band.len = geo.W * 0.34;
-              put(el('div', 'dzebra'), 0, 0, band.len * 1.05).len = band.len * 0.23; put(el('div', 'dstopline'), 0, 0, band.len * 1.3).len = band.len * 0.035;
+              const zebra = el('div', 'dzebra');
+              // Each stripe has a fixed lateral offset from the road centre at both ends.
+              for (let i = -4; i <= 4; i++) {
+                const stripe = el('i', '');
+                stripe.style.setProperty('--x', i * .2);
+                zebra.append(stripe);
+              }
+              put(zebra, 0, 0, band.len * 1.05).len = band.len * 0.23;
+              put(el('div', 'dstopline'), 0, 0, band.len * 1.3).len = band.len * 0.035;
               const post = el('div', 'dlamp red'); post.append(dimg('d_light', ''), el('i', 'l1'), el('i', 'l2'), el('i', 'l3'));
               cross = { band, lamp: put(post, 0.25, 0.2, band.len * 1.42), state: 'red' };
               put('d_sign', 0.32, 0.1, band.len * 1.42 + geo.gap * 0.24);      // the turning sign, a little before the crossing
@@ -4673,11 +4733,21 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
               cross.state = 'wait'; D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); sayL('빨간불! 멈춰요');
               const c = cross;
               wait(900, () => {      // someone else has the green light and drives across
-                const other = dimg('v_' + pick(['car', 'taxi', 'bus', 'truck'].filter(x => x !== v.id)), 'dcrosser'), a = at(c.band.y), b = at(c.band.y + c.band.len);
+                const model = pick(['car', 'taxi', 'bus', 'truck'].filter(x => x !== v.id));
+                const other = dimg('v_' + model, 'dcrosser'), a = at(c.band.y), b = at(c.band.y + c.band.len);
                 other.style.top = ((a[1] + b[1]) / 2) + 'px'; other.style.width = Math.min(geo.W * 0.3 * (a[0] + b[0]) / 2, D.offsetHeight * 0.34) + 'px'; objs.append(other);
-                const far0 = objs.offsetWidth, toRight = false, x1 = geo.mid - far0 * 0.5 - other.offsetWidth, x2 = geo.mid + far0 * 0.5, turn = toRight ? ' scaleX(-1)' : '';
-                other.animate([{ transform: 'translate(' + (toRight ? x1 : x2) + 'px, -78%)' + turn }, { transform: 'translate(' + (toRight ? x2 : x1) + 'px, -78%)' + turn }], { duration: 2000, easing: 'linear', fill: 'forwards' });
-                setTimeout(() => other.remove(), 2050);
+                other.dataset.vehicle = model;
+                const orient = () => {
+                  const rightFacing = ink && (model === 'taxi' || model === 'truck') &&
+                    other.getAttribute('src') !== U('assets/c_v_' + model + '.png');
+                  other.style.scale = rightFacing ? '-1 1' : '1 1';
+                };
+                other.addEventListener('load', orient);
+                if (other.complete && other.naturalWidth) orient();
+                // Translate the car in world coordinates, mirror the drawing in its own space.
+                other.animate([{ translate: objs.offsetWidth + 'px -78%' }, { translate: '-100% -78%' }],
+                  { duration: 2000, easing: 'linear', fill: 'forwards' });
+                later(2050, () => other.remove());
               });
               wait(3300, () => { c.lamp.e.classList.remove('red'); c.lamp.e.classList.add('green'); c.state = 'green'; tone(880, 0.12, 'sine', 0.14); tone(1320, 0.18, 'sine', 0.12, 0.12); sayL('초록불! 출발!'); });
               wait(4300, () => { D.classList.remove('stopped'); nextCross = driven + 9 + Math.random() * 5; });
@@ -4713,45 +4783,89 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         }, ms);
         mt.push(id);
       };
-      const transient = (node, frames, duration) => {
-        port.append(node);
+      // Keep water effects in the moving sea, below the nearer pier and passengers.
+      const waterLayer = ocean ? el('div', 'sea-surface') : null;
+      if (waterLayer) objs.before(waterLayer);
+      const transient = (node, frames, duration, layer = port) => {
+        layer.append(node);
         node.animate(frames, {duration, easing:'ease-out', fill:'both'}).onfinish = () => node.remove();
       };
       let lastSplash = -Infinity, lastLeap = -Infinity;
+      const dive = (x, y) => {
+        const w = D.clientWidth, h = D.clientHeight;
+        if (performance.now() - lastLeap < 1500 || waterLayer.querySelector('.sea-dive')) return;
+        lastLeap = performance.now();
+        const water = Math.min(h * .61, Math.max(h * .43, y));
+        const depth = (water / h - .43) / .18;
+        const size = Math.min(w * .19, h * .20) * (.54 + .46 * depth);
+        if (!(size > 0) || !Number.isFinite(x)) return;
+        const span = size * 1.65, margin = size * .65;
+        const leftward = x > w / 2;
+        const across = px => leftward ? w - px : px;
+        const start = Math.max(margin, Math.min(across(x), w - margin - span));
+        const mask = el('div', 'sea-dive');
+        mask.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:' + water + 'px;overflow:hidden;pointer-events:none';
+        if (leftward) mask.style.scale = '-1 1';
+        const fish = dimg('d_dolphin', 'sea-jump');
+        fish.style.cssText = 'position:absolute;left:0;top:100%;width:' + size + 'px;height:' + size + 'px;object-fit:contain;pointer-events:none';
+        mask.append(fish);
+        waterLayer.append(mask);
+        // The centre crosses the surface at 200 ms and 1000 ms.
+        const frames = Array.from({length:49}, (_, i) => {
+          const t = i / 32 - .25;
+          const dx = start + span * t - size / 2;
+          const dy = -size * (.5 + 3.2 * t * (1 - t));
+          const angle = .42 + Math.atan2(3.2 * size * (2 * t - 1), span) * .72;
+          return {transform:'translate(' + dx + 'px,' + dy + 'px) rotate(' + angle + 'rad)'};
+        });
+        const jump = fish.animate(frames, {duration:1200, easing:'linear', fill:'both'});
+        jump.onfinish = jump.oncancel = () => mask.remove();
+        const ripple = (cx, delay) => later(delay, () => {
+          if (!port.isConnected || w !== D.clientWidth || h !== D.clientHeight) return;
+          const ring = el('i', 'sea-ring');
+          ring.style.cssText = 'left:' + across(cx) + 'px;top:' + water + 'px;width:' + size * 1.2 + 'px;pointer-events:none';
+          transient(ring, [{scale:.1,opacity:1},{scale:1,opacity:0}], 690, waterLayer);
+        });
+        ripple(start, 200);
+        ripple(start + span, 1000);
+        ripple(start + span, 1120);
+      };
+      if (ocean) {
+        const cruise = () => {
+          if (!D.classList.contains('stopped') && performance.now() - lastLeap > 6500) {
+            dive(D.clientWidth * (.22 + Math.random() * .16), D.clientHeight * .5);
+          }
+          later(8500 + Math.random() * 5500, cruise);
+        };
+        later(2600, cruise);
+        const submerge = () => waterLayer.querySelector('.sea-dive')?.remove();
+        addEventListener('resize', submerge);
+        ctx.cleanup.push(() => removeEventListener('resize', submerge));
+      }
       const playSea = e => {
+        if (D.classList.contains('stopped')) return true;
         if (wheel.contains(e.target) || e.clientY > wheel.getBoundingClientRect().top + wheel.offsetHeight*.3) return false;
         const now = performance.now();
         if (now-lastSplash < 200) return true;
         lastSplash = now;
         const r = D.getBoundingClientRect(), x = e.clientX-r.left;
-        const y = Math.max(r.height*.375, Math.min(r.height*.64, e.clientY-r.top));
+        const y = Math.max(r.height*.43, Math.min(r.height*.61, e.clientY-r.top));
         const depth = y/r.height;
         ocean.steer(x/r.width*2-1);
         for (const delay of [0,115]) later(delay, () => {
           const ring = el('i','sea-ring');
           ring.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+Math.min(r.width*.48,260)*(depth-.25)*2.3+'px';
-          transient(ring,[{scale:.08,opacity:1},{scale:1,opacity:0}],800);
+          transient(ring,[{scale:.08,opacity:1},{scale:1,opacity:0}],800, waterLayer);
         });
         hiss(.22,.09,0,650,2700); swoop(0,430,820,.12,'sine',.06);
         const hit = [...objs.querySelectorAll('[data-sea]')].find(node=>{
           const b=node.getBoundingClientRect();
           return e.clientX>b.left-12 && e.clientX<b.right+12 && e.clientY>b.top-12 && e.clientY<b.bottom+12;
         });
-        if (hit && hit.dataset.sea !== 'd_dolphin') {
+        if (hit) {
           hit.animate([{translate:'0 0'},{translate:'0 -17px'},{translate:'0 0'}],530);
           tone(940,.33,'sine',.10);
-        } else if(now-lastLeap>1350) {
-          lastLeap=now;
-          const dolphin = dimg('d_dolphin','sea-jump');
-          const dir = x < r.width/2 ? 1 : -1;
-          dolphin.style.cssText = 'left:'+x+'px;top:'+y+'px;scale:'+dir+' 1';
-          transient(dolphin, [
-            {transform:'translate(-50%,-25%) rotate(-35deg) scale(.4)',opacity:0},
-            {transform:'translate(0,-126%) rotate(-10deg)',opacity:1,offset:.42},
-            {transform:'translate(42%,-80%) rotate(18deg)',opacity:1,offset:.72},
-            {transform:'translate(85%,-18%) rotate(42deg) scale(.45)',opacity:0}
-          ],1100);
-        }
+        } else dive(x,y);
         return true;
       };
       if (v.id === 'helicopter') {
@@ -4969,7 +5083,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const down = () => { sayF('착륙해요!'); alt(1); through(false, under); };
           const under = () => { alt(3); after(3600, final); };      // below the cloud: the land is back
           const final = () => { alt(0); D.classList.remove('passing'); D.classList.add('onstrip'); pace(run, 1.8); after(4600, touch); };
-          const touch = () => { D.classList.add('aground'); pace(field, 0); tone(110, 0.2, 'sine', 0.18); hiss(0.5, 0.12, 0, 700, 300); ramp(run, 1.8, 0, 5200); after(5400, halt); };
+          const touch = () => { D.classList.remove('sinking'); D.classList.add('aground'); pace(field, 0); tone(110, 0.2, 'sine', 0.18); hiss(0.5, 0.12, 0, 700, 300); ramp(run, 1.8, 0, 5200); after(5400, halt); };
           const halt = () => { D.classList.add('atport'); sayF('도착했어요!'); sfx.yay(); after(3600, taxi); };
           taxi();
         }
@@ -5006,8 +5120,21 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const road = () => { return G && !G.crossing() ? G : null; };      // nothing is set down where a crossing lies
         const far = () => Math.max(120, D.offsetHeight * 0.5) * 0.97 / Math.sin(84 * Math.PI / 180);      // the length of the ground, as the ride measures it
         // something standing on the ground: the ride moves the outer one, the inner one is ours to animate
-        const stand = (cls, x, w, y, inner) => { const g = road(); if (!g) return null; const o = el('i', 'vp-it'), b = inner || el('b', cls); if (inner) inner.classList.add(...cls.split(' ')); o.append(b); const it = g.put(o, x, w, y); it.b = b; return it; };
-        const whenNear = (it, fn) => { const tick = () => { if (!it.e.isConnected) return; const b = it.e.getBoundingClientRect(), r = D.getBoundingClientRect(); if (b.bottom - r.top > r.height * 0.5 && b.width > r.width * 0.07) return fn(); later(220, tick); }; later(220, tick); };
+        const stand = (cls, x, w, y, inner) => { const g = road(); if (!g) return null; const o = el('i', 'vp-it'), b = inner || el('b', cls); if (inner) inner.classList.add(...cls.split(' ')); o.append(b); const it = g.put(o, x, w, y); it.b = b; it.landmark = cls === 'vp-place' || cls === 'vp-bush'; return it; };
+        const whenNear = (it, fn) => {
+          const tick = () => {
+            if (!it.e.isConnected) return;
+            const b = it.e.getBoundingClientRect(), r = D.getBoundingClientRect();
+            // In portrait the shoulder leaves the window sooner. Allow time for
+            // the friend to emerge before the tree passes the left edge.
+            const visible = b.right > r.left && b.left < r.right;
+            const threshold = it.b.classList.contains('vp-bush') ? .475 : .485;
+            if (visible && b.bottom - r.top > r.height * threshold &&
+                b.width > Math.min(r.width, r.height) * .055) return fn();
+            later(100, tick);
+          };
+          later(100, tick);
+        };
         const fly = (node, x0, y0, x1, y1, ms, s1) => { node.classList.add('vp-fly'); node.style.left = x0 + 'px'; node.style.top = y0 + 'px'; L.append(node);
           node.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, { transform: 'translate(calc(-50% + ' + (x1 - x0) + 'px), calc(-50% + ' + (y1 - y0) + 'px)) scale(' + (s1 == null ? 0.5 : s1) + ')' }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }); return node; };
         const mid = node => { const a = D.getBoundingClientRect(), b = node.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2]; };
@@ -5078,8 +5205,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             const PLACES = ['d_house', 'q_hospital', 'd_tree', 'q_firestation', 'q_policestation', 'd_pine'].filter(have), name = PLACES[n % PLACES.length]; if (!name) return false;
             const nav = L.querySelector('.vp-nav') || add('vp-nav'); nav.textContent = ''; nav.append(dimg(name, '')); nav.classList.remove('bounce', 'there'); void nav.offsetWidth; nav.classList.add('on', 'bounce');
             tone(1175, 0.1, 'sine', 0.11); tone(1568, 0.14, 'sine', 0.09, 0.1); hold(2600);
-            const it = stand('vp-place', 0.37, /^d_(tree|pine)$/.test(name) ? 0.24 : 0.36, 0, dimg(name, '')); if (!it) return; const turn = n;
-            whenNear(it, () => { it.b.classList.add('vp-hop'); const [x, y] = mid(it.e); burst(D, x, y, ['💖', '✨']); tone(1047, 0.12, 'sine', 0.11); tone(1568, 0.2, 'sine', 0.09, 0.12); if (turn === n) { nav.classList.add('there'); later(1600, () => { if (turn === n) nav.classList.remove('on', 'there'); }); } });
+            // Missions clear the right shoulder when they start. Keep discoveries on the left.
+            const it = stand('vp-place', -0.37, /^d_(tree|pine)$/.test(name) ? 0.24 : 0.36, 0, dimg(name, '')); if (!it) return; const turn = n;
+            whenNear(it, () => { it.b.classList.add('vp-hop'); const [x, y] = mid(it.e); burst(D, x, y - it.e.getBoundingClientRect().height * .7, ['💖', '✨']); tone(1047, 0.12, 'sine', 0.11); tone(1568, 0.2, 'sine', 0.09, 0.12); if (turn === n) { nav.classList.add('there'); later(1600, () => { if (turn === n) nav.classList.remove('on', 'there'); }); } });
             later(12000, () => { if (turn === n) nav.classList.remove('on', 'there'); });
           },
           // the lorry: every box makes it heavier and lower; the fourth touch tips the whole load out
@@ -5106,7 +5234,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           bicycle() {
             const g = road(); if (!g) return false; const F = far();
             [0, 1, 2, 3].forEach(k => tone(2200 + (k % 2) * 300, 0.12, 'sine', 0.16, k * 0.08)); hold(700);
-            if (live().length < 36) for (let i = 0; i < 6; i++) { const it = stand('vp-flower c' + (n % 5), (i % 2 ? 1 : -1) * (0.2 + (i % 3) * 0.035), 0.06, F * (0.06 + i * 0.1)); if (it) { it.b.style.animationDelay = (i * 0.07) + 's'; mine.push(it); } }
+            if (live().length < 36) for (let i = 0; i < 6; i++) { const it = stand('vp-flower c' + (n % 5), (i % 2 ? 1 : -1) * (0.2 + (i % 3) * 0.035), 0.085, F * (0.06 + i * 0.1)); if (it) { it.b.style.animationDelay = (i * 0.07) + 's'; mine.push(it); } }
             if (n % 3 === 0) { const b = add('vp-butterfly', 4200); b.style.top = (18 + Math.random() * 16) + '%'; if (n % 2) b.classList.add('rtl'); }
           },
           // the motorbike: each touch soon after the last is one gear up; the road swings wider and the wind rushes faster
@@ -5139,10 +5267,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           police() {
             const g = road(); if (!g) return false; const F = far(), c = L._clue = (L._clue || 0) + 1; hold(900);
             add('vp-beam', 900); tone(990, 0.07, 'sine', 0.09); tone(1320, 0.09, 'sine', 0.08, 0.09);
-            for (let i = 0; i < 5; i++) { const it = stand('vp-print' + (i % 2 ? ' r' : ''), (i % 2 ? 0.035 : -0.005) + (c === 3 ? i * 0.035 : 0), 0.035, F * (0.52 - i * 0.1)); if (it) { it.b.style.animationDelay = (i * 0.09) + 's'; later(i * 90, () => tone(700 - i * 40, 0.04, 'triangle', 0.06)); } }
+            for (let i = 0; i < 5; i++) { const it = stand('vp-print' + (i % 2 ? ' r' : ''), (i % 2 ? 0.035 : -0.005) - (c === 3 ? i * 0.04 : 0), 0.035, F * (0.52 - i * 0.1)); if (it) { it.b.style.animationDelay = (i * 0.09) + 's'; later(i * 90, () => tone(700 - i * 40, 0.04, 'triangle', 0.06)); } }
             if (c < 3) return;
-            L._clue = 0; const bush = stand('vp-bush', 0.3, 0.2, F * 0.04, have('d_tree') ? dimg('d_tree', '') : el('b', 'vp-blob')); if (!bush) return;
-            whenNear(bush, () => { bush.b.classList.add('vp-rustle'); hiss(0.5, 0.06, 0, 2000, 3000); later(600, () => { const f = friend('vp-peek'); bush.e.append(f); const [x, y] = mid(bush.e); burst(D, x, y, ['⭐', '✨', '💛']); sfx.yay(); }); });
+            L._clue = 0; const bush = stand('vp-bush', -0.3, 0.2, F * 0.04, have('d_tree') ? dimg('d_tree', '') : el('b', 'vp-blob')); if (!bush) return;
+            whenNear(bush, () => { bush.b.classList.add('vp-rustle'); hiss(0.5, 0.06, 0, 2000, 3000); later(600, () => { const f = friend('vp-peek'); bush.e.append(f); const [x, y] = mid(bush.e); burst(D, x, y - bush.e.getBoundingClientRect().height, ['⭐', '✨', '💛']); sfx.yay(); }); });
           }
         };
         return { play(px, py) { if (performance.now() < until) return true; const fn = PLAY[id]; if (!fn) return false; n++; const r = fn(px, py) !== false; lastAt = performance.now(); if (!r) n--; return r; } };
@@ -5313,12 +5441,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
               beam.style.left = x+'px'; beam.style.top = (y-a.height*.05)+'px';
               transient(beam,[{rotate:'-30deg',opacity:0},{rotate:'0deg',opacity:1},{rotate:'40deg',opacity:0}],2350);
               tone(740,.34,'sine',.1); tone(990,.4,'sine',.09,.35);
+            } else if (st.pic === 'd_island') {
+              dive(D.clientWidth * .21, D.clientHeight * .51);
             } else {
-              const art = st.pic === 'd_harbor' ? 'p_box' : st.pic === 'd_beach' ? 'd_sailboat' : 'd_dolphin';
+              const art = st.pic === 'd_harbor' ? 'p_box' : 'd_sailboat';
               const item = dimg(art,'sea-jump');
               item.style.left='10%'; item.style.top='45%';
               const path = art === 'p_box' ? ['0% 75%','45% -100%','150% -35%'] :
-                art === 'd_sailboat' ? ['-80% 25%','35% 18%','160% 10%'] : ['0 25%','40% -80%','120% 15%'];
+                ['-80% 25%','35% 18%','160% 10%'];
               transient(item,path.map((translate,i)=>({translate,opacity:i===1?1:0})),2300);
             }
           }

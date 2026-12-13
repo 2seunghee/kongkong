@@ -359,12 +359,20 @@ function resolveOutDir(rawOut) {
     };
 
     const exerciseBoatInput = async (box, runDir) => {
+      // A dolphin must never be a permanent piece of passing scenery.
+      const fixed = page.locator('.drive [data-sea="d_dolphin"]');
+      assert.equal(await fixed.count(), 0, 'boat: dolphin is fixed above the waves');
       const wheelBox = await page.locator('#stage .drive .dwheel').boundingBox();
       const waterY = Math.max(
         box.y + box.height * 0.38,
         Math.min(box.y + box.height * 0.56, wheelBox ? wheelBox.y - 16 : box.y + box.height * 0.52)
       );
-      const waterX = box.x + box.width * 0.34;
+      const waterX = await page.evaluate(({ box, waterY }) => {
+        const objects = [...document.querySelectorAll('.drive [data-sea]')].map(el => el.getBoundingClientRect());
+        return [.34, .44, .24, .54, .66, .76].map(f => box.x + box.width * f).find(x =>
+          objects.every(b => waterY < b.top - 20 || waterY > b.bottom + 20 || x < b.left - 20 || x > b.right + 20));
+      }, { box, waterY });
+      assert.ok(Number.isFinite(waterX), 'boat: no open water to tap');
 
       // Tap water surface -> expect .sea-ring
       await page.mouse.move(waterX, waterY);
@@ -381,8 +389,39 @@ function resolveOutDir(rawOut) {
       const ringCount = await page.locator('#stage .drive .sea-ring').count();
       assert.ok(ringCount >= 1, 'boat: expected .sea-ring on water tap');
 
+      // Sample real playback on either side of the apex. A still or fading
+      // dolphin must not count as a jump, even if the touch made a ripple.
+      const dive = page.locator('.drive .sea-dive');
+      await dive.waitFor({state: 'attached', timeout: 1800});
+      const sampleJump = dive.evaluate(async mask => {
+        const fish = mask.querySelector('img');
+        await fish.decode();
+        const end = performance.now() + 2200;
+        let highest = Infinity, rising = false, falling = false, prev;
+        while (mask.isConnected) {
+          // The mask tilts with the boat. Measure the centre in its local
+          // coordinates, where the waterline is the bottom of the mask.
+          const motion = new DOMMatrixReadOnly(getComputedStyle(fish).transform);
+          const y = fish.offsetTop + fish.offsetHeight / 2 + motion.m42 - mask.clientHeight;
+          if (y < prev - .2) rising = true;
+          if (y > prev + .2 && y >= 0) falling = true;
+          prev = y;
+          highest = Math.min(highest, y);
+          if (performance.now() > end) break;
+          await new Promise(requestAnimationFrame);
+        }
+        return {rising, falling, highest, gone: !mask.isConnected};
+      }, null);
       if (runDir) {
+        await page.waitForTimeout(350);
         await page.screenshot({ path: path.join(runDir, 'boat-splash.png') });
+      }
+      const jump = await sampleJump;
+      assert.ok(jump.rising && jump.highest < -5 && jump.falling && jump.gone,
+        'boat: expected a leap followed by submersion ' + JSON.stringify(jump));
+      assert.equal(await fixed.count(), 0);
+      if (runDir) {
+        await page.screenshot({ path: path.join(runDir, 'boat-landing.png') });
       }
 
       // Drag right across water -> verify steer response too
@@ -402,7 +441,7 @@ function resolveOutDir(rawOut) {
         }
       }
 
-      return { mode: 'boat', seaRings: ringCount, afterLeft, afterRight };
+      return { mode: 'boat', seaRings: ringCount, jump, afterLeft, afterRight };
     };
 
     const exerciseAirplaneInput = async (box, runDir) => {
