@@ -71,8 +71,14 @@ for (const style of ['ink', 'water']) {
   const ink = style === 'ink';
   assert.equal(pictures.get('rabbit')[1], ink ? 4 : 5);
   assert.equal(pictures.get('donkey')[1], ink ? 11 : 12);
-  assert.equal(pictures.get('polarbear')[0], ink ? 'assets/ink_play.webp' : 'assets/story_friends.webp');
-  assert.equal(pictures.get('polarbear')[1], ink ? 14 : 4);
+  assert.equal(pictures.get('polarbear')[0], ink ? 'assets/ink_friends.webp' : 'assets/story_friends.webp');
+  assert.equal(pictures.get('polarbear')[1], ink ? 15 : 4);
+  if (ink) {
+    assert.equal(pictures.get('horn')[1], 14);
+    for (const name of ['q_rider','m_tree','g_sweetpotato_plant','d_tower','m_fruit','h_pond','g_tangerine_young']) {
+      assert.ok(pictures.has(name), 'missing ink art for ' + name);
+    }
+  }
   console.log(style, pictures.size, 'illustrations');
 }
 let recorded = 0, slots = 0;
