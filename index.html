@@ -904,7 +904,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 @keyframes petInR { from { transform: translateX(70%); opacity: 0; } }
 @keyframes petInL { from { transform: translateX(-70%); opacity: 0; } }
 @keyframes nope { 0%, 100% { transform: translateX(0) rotate(0); } 15%, 45%, 75% { transform: translateX(-7%) rotate(-7deg); } 30%, 60%, 90% { transform: translateX(7%) rotate(7deg); } }
-.pic.frames.aah img.ft, .pic.frames.eyes-shut img.fb, .pic.frames.teeth img.fe { opacity: 1; }
+.pic.frames:is(.aah,.hungry) img.ft, .pic.frames.eyes-shut img.fb, .pic.frames.teeth img.fe { opacity: 1; }
 .pic.frames img.fe { opacity: .001; }
 .petnav { position: absolute; top: 50%; margin-top: -30px; width: 46px; height: 60px; border-radius: 18px; background: var(--surface); border: 2px solid var(--line); color: var(--fg); font-size: 2rem; line-height: 1; z-index: 4; }
 .petnav.prev { left: 0; } .petnav.next { right: 0; }
@@ -1096,7 +1096,31 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .cake .candle.front { bottom:43.5%; }
 .illustrated .smile, .illustrated .sleep-mask { display:none; position:absolute; pointer-events:none; left:var(--mx); top:var(--my); translate:-50% -50%; }
 .illustrated.teeth .smile { display:block; width:17%; aspect-ratio:2.1; background:linear-gradient(transparent 45%,#ead1b1 46% 54%,transparent 55%),repeating-linear-gradient(90deg,#fffcf5 0 23%,#efdbc7 24% 25%); border:2px solid #87462e; border-radius:32% 32% 70% 70%; }
-.illustrated.aah .smile, .illustrated.sing .smile, .guide .illustrated.talk .smile { display:block; width:10%; aspect-ratio:1.06; background:radial-gradient(ellipse at 50% 105%,#ff948e 40%,#89322a 45%); border-radius:35% 35% 60% 60%; }
+.illustrated.sing .smile, .guide .illustrated.talk .smile { display:block; width:10%; aspect-ratio:1.06; background:radial-gradient(ellipse at 50% 105%,#ff948e 40%,#89322a 45%); border-radius:35% 35% 60% 60%; }
+/* The top of the jaw stays on the drawn smile. Watercolours already have open mouths. */
+.illustrated .jaw {
+  position:absolute; pointer-events:none; left:var(--mx); top:var(--my);
+  translate:-50% -25%; transform-origin:50% 25%; scale:.74 0;
+  transition:scale .12s ease-in-out;
+}
+.illustrated:is(.hungry,.aah) .jaw { scale:1 .82; }
+.pet .illustrated.chewing .jaw { animation:chew-jaw .3s ease-in-out .09s 3; }
+.pet .pic.chewing .fbody { animation:chew-nod .3s ease-in-out 4; }
+@keyframes chew-jaw {
+  0%,100% { scale:.74 0; }
+  32% { scale:.9 .52; }
+  78% { scale:.74 0; }
+}
+@keyframes chew-nod {
+  0%,100% { transform:none; }
+  30% { transform:scale(1.015,.966); }
+}
+.hwrap .illustrated.sing .smile { display:none; }
+.hwrap .illustrated.biting { animation:chew-nod .24s ease-in-out 6; }
+@media (prefers-reduced-motion:reduce) {
+  .illustrated .jaw { transition:none; }
+  .pet .pic.chewing .fbody, .pet .illustrated.chewing .jaw, .hwrap .illustrated.biting { animation:none; }
+}
 .asleep .illustrated .sleep-mask {
   display:block; left:calc(var(--mx) - 4%); top:calc(var(--my) - 12%); width:44%; height:19%;
   background:radial-gradient(ellipse 15% 45% at 26% 25%,#7865af 55%,#fff 60% 69%,transparent 75%),
@@ -1399,7 +1423,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"version":"kongkong-ae7e94430e","ko":["메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요."],"en":["Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice."]};
+  const NEWS = {"version":"kongkong-8e1accc619","ko":["메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요."],"en":["Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice."]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2097,23 +2121,23 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     pigeon:[73,26], peacock:[57,37], pig:[65,49], duck:[24,39], cow:[73,46], tuxedo:[61,45],
     poodle:[60,46], kitten:[60,48], puppy:[60,46], tabby:[63,50], blackcat:[63,49],
     whitecat:[63,49], calico:[64,50], siamese:[62,51], fluffy:[59,50], browncat:[61,51],
-    graycat:[63,51], brownpoodle:[60,51], beagle:[64,49], corgi:[60,52], shiba:[60,50],
+    graycat:[63,51], brownpoodle:[60,51], beagle:[59,49], corgi:[60,52], shiba:[60,50],
     dalmatian:[60,47], lab:[57,47], pug:[60,49], schnauzer:[60,49]
   };
   const inkMouths = {
-    dog_turn:[62,37], rabbit_turn:[59,37], horse_turn:[72,39],
-    cat_turn:[64,46], panda_turn:[44,40], bear_turn:[44,40], crocodile_turn:[38,36],
+    dog_turn:[61.5,39], rabbit_turn:[62,39], horse_turn:[72,39],
+    cat_turn:[65.5,46.5], panda_turn:[44,40], bear_turn:[49.75,40.75], crocodile_turn:[38,36],
     sheep_turn:[67,38], goat_turn:[34,38], rooster_turn:[68,31], hen_turn:[35,28],
     donkey_turn:[62,49], elephant_turn:[65,46], owl_turn:[52,41], crow_turn:[61,45],
     polarbear_turn:[75,32],
     wolf_turn:[64,42], goose_turn:[58,28], frog_turn:[64,33], dolphin_turn:[73,40],
     lion_turn:[57,42], chick_turn:[69,40], sparrow_turn:[68,40], whale_turn:[23,48],
     pigeon_turn:[63,25], peacock_turn:[24,29], pig_turn:[50,43], duck_turn:[36,48],
-    cow_turn:[66,38], tuxedo_turn:[61,56], poodle_turn:[62,39], penguin_turn:[76,49],
-    tabby_turn:[68,43], blackcat_turn:[73,43], whitecat_turn:[65,69], calico_turn:[59,42],
-    siamese_turn:[67,38], fluffy_turn:[60,39], browncat_turn:[58,39], graycat_turn:[60,40],
-    brownpoodle_turn:[62,37], beagle_turn:[65,38], corgi_turn:[68,39], shiba_turn:[64,39],
-    dalmatian_turn:[63,35], lab_turn:[61,40], pug_turn:[53,31], schnauzer_turn:[65,37],
+    cow_turn:[67.25,39.75], tuxedo_turn:[61,56.25], poodle_turn:[62.5,40], penguin_turn:[76,49],
+    tabby_turn:[68,43.75], blackcat_turn:[73.5,43.75], whitecat_turn:[65,69], calico_turn:[58.5,42.75],
+    siamese_turn:[67,38], fluffy_turn:[60,39], browncat_turn:[58,38.25], graycat_turn:[60,39.25],
+    brownpoodle_turn:[62,39], beagle_turn:[66,37.5], corgi_turn:[68,40.25], shiba_turn:[63.5,40.25],
+    dalmatian_turn:[63,34.5], lab_turn:[61,40.5], pug_turn:[54,32], schnauzer_turn:[65,37.25],
     dog:[63,29], cat:[77,33], panda:[53,32], bear:[45,29], rabbit:[68,29], polarbear:[77,25],
     cow:[75,26], goat:[32,27], sheep:[73,29], pig:[64,32], duck:[34,44], chick:[76,31],
     elephant:[64,43], lion:[62,30], rooster:[71,26], hen:[45,27], horse:[78,32], donkey:[66,46],
@@ -2124,6 +2148,27 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     fluffy:[70,28], browncat:[62,24], graycat:[67,23], brownpoodle:[66,29], beagle:[73,25],
     corgi:[78,28], shiba:[71,24], dalmatian:[71,20], lab:[71,31], pug:[56,25], schnauzer:[71,27]
   };
+  // Width in percent of the full portrait and angle of the smile in degrees.
+  const jaws = {
+    bear_turn:[10,-4], rabbit_turn:[9,5], cow_turn:[10,5],
+    dog_turn:[11,7], poodle_turn:[8.5,3], brownpoodle_turn:[10,0],
+    beagle_turn:[10,0], corgi_turn:[10,0], shiba_turn:[11,-4], dalmatian_turn:[10,-4],
+    lab_turn:[12,5], pug_turn:[8,-12], schnauzer_turn:[9,-9],
+    cat_turn:[10,3], tabby_turn:[8,-9], blackcat_turn:[8,-3], whitecat_turn:[9,-6],
+    calico_turn:[9,-8], tuxedo_turn:[9,-4], siamese_turn:[9,-10], fluffy_turn:[10,-10],
+    browncat_turn:[9,-9], graycat_turn:[10,-5]
+  };
+  function makeJaw([width, angle]) {
+    const jaw = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    jaw.setAttribute('viewBox','0 0 44 32');
+    jaw.setAttribute('aria-hidden','true');
+    jaw.classList.add('jaw');
+    jaw.style.width = width + '%';
+    jaw.style.rotate = angle + 'deg';
+    jaw.innerHTML = '<path d="M3 2 Q22 14 41 2 C38 39 7 39 3 2Z" fill="#67272c" stroke="#201316" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '<path d="M10 20 Q20 13 34 20 Q23 35 10 20Z" fill="#ff8d87"/>';
+    return jaw;
+  }
   function bookCharacter(src, name) {
     const frame = el('div','pic frames illustrated'), body = el('div','fbody'), im = new Image();
     im.className = 'fr f0'; im.alt = ''; im.draggable = false;
@@ -2136,6 +2181,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       frame.style.setProperty('--mx', x + '%'); frame.style.setProperty('--my', y + '%');
       frame.classList.add('hasteeth');
       body.append(el('i','smile'), el('i','sleep-mask'));
+      if (artStyle === 'ink' && jaws[name]) body.append(makeJaw(jaws[name]));
     }
     return frame;
   }
@@ -2226,8 +2272,16 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         if (ate || !alive || !f) return; ate = true; eatNow = null; f.style.pointerEvents = 'none'; if (!said2) { said2 = true; tell('나는 ' + food + josa(food) + ' 좋아요. 냠냠!', 'e_' + fk, 2600, () => {}); }
         mouth.then(([mx, my]) => {
           if (!alive) return; f.style.left = (mx * 100) + '%'; f.style.top = (my * 100 + 5) + '%';
-          [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => { if (!alive) return; f.style.scale = sz; pulse(p, 240); sfx.bite(0, i); sfx.bite(0.2, i + 1); }, 600 + i * 480));
-          ctx.later(() => { if (!alive) return; f.remove(); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.style.transition = ''; wrap.classList.add(mv); }, 600 + 3 * 480 + 150);
+          [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => {
+            if (!alive) return;
+            f.style.scale = sz;
+            f.style.top = (my * 100 + 5 * sz) + '%';
+            if (p.classList.contains('illustrated')) {
+              if (i === 0) p.classList.add('biting');
+            } else pulse(p, 240);
+            sfx.bite(0, i); sfx.bite(0.2, i + 1);
+          }, 600 + i * 480));
+          ctx.later(() => { if (!alive) return; f.remove(); p.classList.remove('biting'); sfx.yay(); burst(S, ...center(S, wrap), ['💕', '✨', '😋']); wrap.style.transition = ''; wrap.classList.add(mv); }, 600 + 3 * 480 + 150);
           ctx.later(end, 600 + 3 * 480 + 2600);
         });
       };
@@ -2912,7 +2966,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k === at));
       tray.textContent = ''; p.foods.forEach(([ch]) => tray.append(foodBtn(ch)));
       muddy(pic, p);
-      say.textContent = T(p.n); if (!quiet) { sfx.pop(); const n = ++touchN; voice(two('a2_' + p.id, 'a_' + p.id), () => { if (pic === shown && n === touchN && !busy && !zzz) cryNow(); }); }      // its name, then its call
+      say.textContent = T(p.n); if (!quiet) { sfx.pop(); const n = ++touchN; voice(two('a2_' + p.id, 'a_' + p.id), () => { if (pic === mine && n === touchN && !busy && !zzz && tray.hidden) cryNow(); }); }      // its name, then its call
     }
     const bathPic = (name, cls) => { const im = document.createElement('img'); im.className = cls; illustrate(im, 'assets/c_t_' + name + '.png'); im.alt = ''; im.draggable = false; return im; };
     // ---- mud: while playing, a splash at a time lands somewhere on the body or face ----
@@ -3032,8 +3086,10 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     // the animal's own recorded call, with its mouth open while it lasts; returns the sound word, or null when it has no call
     function cryNow() {
       const a = ANIMALS.find(x => x.id === pets[at].id) || (PET_CRY[pets[at].id] && { snds: PET_CRY[pets[at].id] }), me = pic; if (!a) return null;
-      const [file, word] = animalCall(a); me.classList.add('aah');
-      if (crying) crying.stop(); const shut = () => me.classList.remove('aah');
+      const [file, word] = animalCall(a);
+      if (crying) crying.stop();
+      if (tray.hidden) me.classList.add('aah');
+      const shut = () => me.classList.remove('aah');
       crying = playClip('assets/' + file + '.mp3', shut, shut); ctx.later(shut, 2200);
       return word;
     }
@@ -3043,7 +3099,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     rest();
     ctx.every(() => {
       if (bath && !bath.done && performance.now() - bath.t > 8000) { bath.t = performance.now(); if (++bath.asked >= 3) rinse(); else { bath.sponge.classList.add('hint'); tell('쓱싹쓱싹! 문질러 주세요'); } }
-      if (performance.now() < idleAt || busy || zzz || !pic || downX !== null || S.querySelector('.morsel')) return;
+      if (performance.now() < idleAt || busy || zzz || !pic || !tray.hidden || downX !== null || S.querySelector('.morsel')) return;
       rest();
       const act = pick(['hop', 'tickle', 'spin', 'jump', 'peek', 'wag', 'wag', 'smile']), me = pic;
       if (act === 'wag') { let n = 0; const wag = () => { me.classList.toggle('wag'); if (++n < 8) ctx.later(wag, 140); else me.classList.remove('wag'); }; wag(); }
@@ -3076,13 +3132,18 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     // the food has been let go: it flies in an arc to the mouth, and the animal's taste decides what happens
     function feed(ch, m, from) {
       busy = true; rest();
-      const me = pic, p = pets[at], to = mouthXY(), likes = (p.taste[ch] || 'yes') !== 'no';
+      const me = pic, p = pets[at], likes = (p.taste[ch] || 'yes') !== 'no';
+      const to = mouthXY(), jaw = me.querySelector('.jaw');
+      if (jaw) to[1] += jaw.clientHeight * .24;
       const over = () => { if (pic === me) busy = false; };
       const r = me.getBoundingClientRect(), end = likes ? to : [to[0], to[1] + r.height * 0.2];      // refused food stops short of the mouth
-      const dx = end[0] - from[0], dy = end[1] - from[1], ms = Math.max(340, Math.min(620, Math.hypot(dx, dy) * 2.2)), size = likes ? 0.3 : 0.8;
+      const dx = end[0] - from[0], dy = end[1] - from[1], distance = Math.hypot(dx, dy);
+      const ms = Math.max(180, Math.min(620, distance * 2.2)), size = likes ? 0.08 : 0.8;
       const at2 = (k, lift, sc, rot) => 'translate(calc(-50% + ' + (dx * k) + 'px), calc(-50% + ' + (dy * k - lift) + 'px)) scale(' + sc + ') rotate(' + rot + 'deg)';
-      m.animate([{ transform: at2(0, 0, 1, 0), offset: 0 }, { transform: at2(0.5, 70, (1 + size) / 2, 200), offset: 0.5 }, { transform: at2(1, 0, size, 360), offset: 1 }], { duration: ms, easing: 'linear', fill: 'forwards' });
-      if (likes) me.classList.add('aah'); else me.classList.remove('aah');
+      m.animate([{ transform: at2(0, 0, 1, 0) },
+        { transform: at2(.5, Math.min(70, distance * .2), likes ? .62 : .9, -12), offset:.5 },
+        { transform: at2(1, 0, size, 0) }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+      me.classList.toggle('hungry', likes);
       tone(420, 0.1, 'sine', 0.06); tone(620, 0.1, 'sine', 0.05, 0.08);      // whoosh
       ctx.later(() => {
         if (pic !== me) return m.remove();
@@ -3094,10 +3155,15 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           ctx.later(() => { m.remove(); me.classList.remove('eyes-shut'); over(); }, 1100);
           return;
         }
-        // chew: the mouth closes on the food and opens a few more times
-        let n = 0; const chew = () => { me.classList.toggle('aah', n % 2 === 1); pulse(me, 160); if (++n < 7) ctx.later(chew, 170); else me.classList.remove('aah'); };
-        p.brushed = false; played(0.25); m.remove(); chew(); sfx.munch(4, 0.3); move('hop'); tell('냠냠! 맛있다!'); burst(S, to[0], to[1], ['💕', '✨', '😋']);
-        ctx.later(over, 1300);
+        // Close on contact, then reopen between the next three bites.
+        m.remove(); me.classList.replace('hungry','chewing');
+        p.brushed = false; played(0.25); sfx.munch(4, 0.3); tell('냠냠! 맛있다!');
+        ctx.later(() => {
+          me.classList.remove('chewing');
+          if (pic !== me) return;
+          burst(S, ...mouthXY(), ['💕', '✨', '😋']);
+          over();
+        }, 1250);
       }, ms + 20);
     }
     function foodBtn(ch) {
@@ -3113,7 +3179,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       b.addEventListener('pointermove', e => {
         if (!held) return; const [x, y] = where(e);
         held.style.left = x + 'px'; held.style.top = y + 'px';
-        pic.classList.toggle('aah', startY - e.clientY > 14 && (pets[at].taste[ch] || 'yes') !== 'no');      // the mouth opens as soon as food it likes is on its way
+        pic.classList.toggle('hungry', startY - e.clientY > 14 && (pets[at].taste[ch] || 'yes') !== 'no');
       });
       const drop = e => {
         if (!held) return; const m = held; held = null; m.classList.remove('held'); b.classList.remove('taken');
@@ -3121,7 +3187,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const onPet = x > r.left - a.left - 12 && x < r.right - a.left + 12 && y > r.top - a.top - 12 && y < r.bottom - a.top + 12;
         if (e.type === 'pointerup' && !busy && (onPet || startY - e.clientY > 18)) return feed(ch, m, [x, y]);
         // let go without moving up: the food goes back to its place
-        pic.classList.remove('aah');
+        pic.classList.remove('hungry');
         const home = center(S, b); glide2(m, home[0] - x, home[1] - y, 0.6, 280, { opacity: 0 }); setTimeout(() => m.remove(), 300);
         if (e.type === 'pointerup' && !busy) tell('위로 휙 던져 주세요');
       };
@@ -3155,7 +3221,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         [.55, .85, 1.15, 1.45, 1.75].forEach(t => tone(900, 0.08, 'triangle', 0.08, t));
         ctx.later(() => { me.classList.remove('aah', 'teeth', 'still'); pet.brushed = true; if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.sparkle(); tell('이가 반짝반짝!'); busy = false; }, 2400 + twice());
       } },
-      { id: 'eat', e: '🍚', n: '밥 먹기', c: '--t2', run() { busy = false; tray.hidden = !tray.hidden; if (!tray.hidden) { sfx.pop(); tell('뭘 먹을까?'); } } },
+      { id: 'eat', e: '🍚', n: '밥 먹기', c: '--t2', run() {
+        busy = false; tray.hidden = !tray.hidden;
+        if (!tray.hidden) {
+          if (crying) { crying.stop(); crying = null; }
+          pic.classList.remove('aah');
+          sfx.pop(); tell('뭘 먹을까?');
+        }
+      } },
       { id: 'sleep', e: '🛏️', n: '코 자기', c: '--t4', run() {
         closeTray(); { const p = pets[at]; if (p.justWoke) return refuse('방금 일어났으니 더 놀래요!'); if (p.mud && p.mud.length) return refuse('씻고 잘래요!', 'bath'); if (!p.brushed) return refuse('이 닦고 잘래요!', 'brush'); }
         S.classList.add('asleep'); pic.classList.add('eyes-shut'); const mine = zzz = el('div', 'zzz', '💤'); S.append(zzz); sleepTries = 0; lastNudge = performance.now(); sfx.soft(); tell('쿨쿨… 잘 자요');

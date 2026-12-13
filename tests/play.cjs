@@ -107,6 +107,28 @@ const assert = require('node:assert/strict');
             await im.decode();
           });
           assert.equal(await p.locator('.pet .illustrated').count(), 1);
+          // The second pet is the rabbit. It accepts a carrot and refuses meat.
+          await p.locator('.g-care .act').nth(2).tap();
+          const pet = p.locator('.pet .illustrated');
+          const jawOpen = () => pet.evaluate(n => {
+            const jaw = n.querySelector('.jaw');
+            return !!jaw && parseFloat(getComputedStyle(jaw).scale.split(' ').at(-1)) > .1;
+          });
+          for (const i of [0, 1]) {
+            const food = await p.locator('.foodtray button').nth(i).boundingBox();
+            const x = food.x + food.width / 2, y = food.y + food.height / 2;
+            await p.mouse.move(x, y);
+            await p.mouse.down();
+            await p.mouse.move(x, y - 40, {steps: 3});
+            await p.waitForTimeout(160);
+            assert.equal(await pet.evaluate(n => n.classList.contains('hungry')), i === 0);
+            assert.equal(await jawOpen(), style === 'ink' && i === 0);
+            assert.equal(await pet.locator('.smile:visible').count(), 0);
+            await p.mouse.up();
+            await p.locator(i ? '.pet .nope' : '.pet .chewing').waitFor();
+            await p.locator('.pet :is(.chewing,.eyes-shut)').waitFor({state:'detached'});
+            assert.equal(await jawOpen(), false);
+          }
         }
         if (id==='vehicles') {
           await p.locator('.shout').dispatchEvent('pointerdown');
