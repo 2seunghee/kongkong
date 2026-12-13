@@ -27,7 +27,21 @@ for (const [, id, name] of html.split('const GAMES = [')[1].split('];')[0].match
 const news = JSON.parse(read('whatsnew.json'));
 assert.ok(sw.includes("const VERSION = '" + news.version + "'"));
 assert.deepEqual(data('NEWS'), news);
-const puzzles = runInNewContext(html.slice(html.indexOf('  const star = (()'), html.indexOf('  function shapes(ctx)')) + '\nPICS');
+const section = (from, to) => {
+  const start = html.indexOf('  ' + from), end = html.indexOf('  ' + to, start);
+  assert.ok(start !== -1 && end > start, from);
+  return html.slice(start, end);
+};
+const art = runInNewContext([
+  section('const star = (()', 'function shapes(ctx)'),
+  section('const ANIMALS = [', 'const artOf ='),
+  section('const VEHICLES = [', 'const MOVES ='),
+  section('const storySheets =', 'let artStyle ='),
+  section('const petPrints =', 'selectPictures(artStyle);'),
+  section('const songArt =', 'function songPic'),
+  '({ prints, PICS, prizeFor, selectPictures, songArt, ANIMALS, VEHICLES, petPrints })'
+].join('\n'), { prints: new Map(), document: { documentElement: { dataset: {} }, querySelectorAll: () => [] } });
+const puzzles = art.PICS;
 assert.equal(new Set(puzzles.map(pic => pic.k)).size, puzzles.length);
 for (const pic of puzzles) {
   assert.ok(translations[pic.say], pic.say);
@@ -40,6 +54,27 @@ for (const pic of puzzles) {
   }
 }
 console.log(puzzles.length, 'puzzles with bilingual captions and voice keys');
+const expectedArt = [
+  ...art.ANIMALS.map(a => a.id), ...art.VEHICLES.map(v => v.id),
+  ...Object.values(art.petPrints).flat(), ...puzzles.map(p => art.prizeFor(p.k)),
+  ...data('SONG_DATA').map(([id]) => art.songArt[id])
+];
+for (const style of ['ink', 'water']) {
+  art.selectPictures(style);
+  const pictures = art.prints;
+  for (const name of expectedArt) assert.ok(pictures.has(name), style + ' missing picture ' + name);
+  for (const [path, index, cols] of pictures.values()) {
+    assert.ok(files[path], path);
+    assert.ok(index >= 0 && index < cols * (path.endsWith('_habitats.webp') ? 3 : 4), path);
+  }
+  // Different animal ordering in the two sets of illustrations.
+  const ink = style === 'ink';
+  assert.equal(pictures.get('rabbit')[1], ink ? 4 : 5);
+  assert.equal(pictures.get('donkey')[1], ink ? 11 : 12);
+  assert.equal(pictures.get('polarbear')[0], ink ? 'assets/ink_play.webp' : 'assets/story_friends.webp');
+  assert.equal(pictures.get('polarbear')[1], ink ? 14 : 4);
+  console.log(style, pictures.size, 'illustrations');
+}
 let recorded = 0, slots = 0;
 for (const [key, , ko, en] of data('SONG_DATA')) {
   for (const [lang, title] of Object.entries({ko, en})) {

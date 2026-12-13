@@ -35,6 +35,21 @@ const assert = require('node:assert/strict');
       assert.equal(size[0], size[1]);
       assert.ok(size[0] >= 1024 && size[0] % 4 === 0, file);
     }
+    const art = () => p.locator('html').getAttribute('data-art');
+    const choose = async style => {
+      const lock = p.locator('#parent-lock');
+      if (await lock.isVisible()) await lock.click({delay: 950});
+      const btn = p.locator('#art-seg button[data-art="' + style + '"]');
+      await btn.click();
+      assert.equal(await art(), style);
+      assert.equal(await btn.getAttribute('aria-pressed'), 'true');
+      const atlas = await p.locator('.tile .story').first().evaluate(el => el.style.backgroundImage);
+      assert.ok(atlas.includes(style === 'ink' ? 'ink_atlas' : 'story_atlas'), atlas);
+    };
+    assert.equal(await art(), 'ink');
+    await choose('water');
+    await p.reload({waitUntil:'domcontentloaded'});
+    assert.equal(await art(), 'water');
     const selectors = {xmas: '.card', birthday: '.candle', family: '.card', body: '.nkid',
       animals: '.card', vehicles: '.card', balloons: '.balloon', peekaboo: '.scratch', drawing: 'canvas',
       shapes: '.piece', routine: '.petnav.next', peel: '.gcard', songs: '.card:visible'};
@@ -47,6 +62,8 @@ const assert = require('node:assert/strict');
     const visible = sel => p.locator(sel).isVisible();
     let count = 0;
     for (let run = 0; run < +(process.env.ROUNDS || 10); run++) {
+      const style = run % 2 ? 'water' : 'ink';
+      await choose(style);
       const lang = ['both','ko','en'][run % 3];
       const [width,height] = [[360,740],[740,360],[768,1024],[320,568],[412,915]][run%5];
       await p.setViewportSize({width,height});
@@ -64,12 +81,27 @@ const assert = require('node:assert/strict');
           assert.ok(sizes.every(px => px >= 54), [id, lang, width, height, sizes].join(' '));
         }
         if (id === 'xmas' || id === 'songs') await target.evaluate(n=>n.click());
-        else if (id === 'shapes') await target.press('Enter');
+        else if (id === 'shapes') {
+          for (const piece of await p.locator('.piece').all()) await piece.press('Enter');
+          await p.locator('img.reward').waitFor();
+          const reward = await p.locator('img.reward').evaluate(async im => {
+            await im.decode();
+            return [im.src.startsWith('blob:'), getComputedStyle(im).position, im.offsetWidth];
+          });
+          assert.ok(reward[0] && reward[1] === 'absolute' && reward[2] > 30, JSON.stringify(reward));
+        }
         else await target.evaluate(n=>{
           const r=n.getBoundingClientRect();
           const options={bubbles:true,pointerId:25,clientX:r.x+r.width*.425,clientY:r.y+r.height*.342};
           for(const type of ['pointerdown','pointerup']) n.dispatchEvent(new PointerEvent(type,options));
         });
+        if (id === 'routine') {
+          await p.locator('.pet .illustrated img.f0').evaluate(async im => {
+            if (!im.src) await new Promise(resolve => im.addEventListener('load', resolve, {once:true}));
+            await im.decode();
+          });
+          assert.equal(await p.locator('.pet .illustrated').count(), 1);
+        }
         if (id==='vehicles') {
           await p.locator('.shout').dispatchEvent('pointerdown');
           await p.locator('.drive').waitFor();
@@ -82,12 +114,12 @@ const assert = require('node:assert/strict');
           await p.waitForTimeout(500);
           assert.equal(await visible('#game'), true);
         }
-        await pressHome(900);
+        await pressHome(940);
         await p.locator('#menu').waitFor();
         assert.equal(await p.locator('#stage > *').count(),0);
         count++;
       }
-      console.log(run+1,lang,width,height,count,errors.length);
+      console.log(run+1,style,lang,width,height,count,errors.length);
     }
     assert.deepEqual(errors,[]);
     console.log('PASS',count);
