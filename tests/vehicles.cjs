@@ -4,6 +4,7 @@
 //   PLAYWRIGHT_MODULE=/path/to/playwright node tests/vehicles.cjs --style both --orient both --lang both
 //   FLIGHT_REVIEW=1 node tests/vehicles.cjs --vehicles airplane --style both --orient both
 //   STATION_REVIEW=1 node tests/vehicles.cjs --vehicles police --viewport 412x930 --lang both
+//   STATION_REVIEW=1 node tests/vehicles.cjs --vehicles ambulance --style both --orient both
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -749,10 +750,67 @@ function resolveOutDir(rawOut) {
 
     // A label and a transparent gutter both extend below the painted building.
     // Test the artwork during the whole approach, including its first visible frame.
+    // A passenger and their kit share one square, from the kerb to the small mirror.
+    const checkPatient = async (where, state, count, expected) => {
+      const patient = page.locator(where + ' .patient.dressed');
+      await patient.waitFor({ timeout: 3000 });
+      if (count) await patient.locator('.dsickmark').nth(count - 1).waitFor({ timeout: 2000 });
+      const data = await patient.evaluate(node => {
+        const face = node.querySelector('.patient-pose');
+        const rect = face.getBoundingClientRect();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(face,0,0,100,100);
+        const kit = [...node.querySelectorAll('.dsickmark')].map(im => {
+          const x = parseFloat(im.style.left), y = parseFloat(im.style.top);
+          const contact = ctx.getImageData(Math.round(x)-2,Math.round(y)-2,5,5).data;
+          return { key:im._picture, x, y, w:parseFloat(im.style.width),
+            attached:contact.some((a,i) => i%4 === 3 && a >= 128) };
+        }).sort((a,b) => a.key.localeCompare(b.key));
+        return { id:node.dataset.patient, pose:face._picture, width:rect.width, kit };
+      });
+      assert.ok(data.width > 0 && data.id, where + ' has no passenger');
+      assert.equal(data.pose, state + '_' + data.id);
+      assert.equal(data.kit.length, count);
+      for (const part of data.kit) {
+        assert.ok(part.attached && part.w > 12 && part.w < 38, where + ' detached ' + JSON.stringify(data));
+      }
+      if (expected) {
+        assert.equal(data.id, expected.id, 'passenger changed at ' + where);
+        if (count === 2) assert.deepEqual(data.kit, expected.kit, 'accessories shifted at ' + where);
+      }
+      return data;
+    };
+
     const checkStation = async (vid, box, runDir) => {
       const hint = page.locator('.drive > .dtap');
       await hint.waitFor({ timeout: 15000 });
+      const ambulance = vid === 'ambulance';
+      const shot = async name => {
+        if (runDir) await page.screenshot({path:path.join(runDir, vid + '-' + name + '.png')});
+      };
+      const passenger = ambulance && await checkPatient('.at-q_sick', 'ill', 2);
+      if (ambulance) await shot('waiting');
       await page.touchscreen.tap(box.x + box.width * .45, box.y + box.height * .42);
+      if (ambulance) {
+        await checkPatient('.dpass.mirror', 'ill', 2, passenger);
+        await shot('aboard');
+        // Landscape exercises the four taps. Portrait waits for care at the hospital.
+        if (box.width > box.height) {
+          await page.locator('.v-ambulance:not(.stopped)').waitFor({timeout:6000});
+          for (let step = 0; step < 4; ++step) {
+            await page.touchscreen.tap(box.x + box.width * .37, box.y + box.height * .45);
+            // Slow enough for the hospital to appear while the cot is still open.
+            await page.waitForTimeout(step === 3 ? 280 : 1450);
+            const state = step === 3 ? 'well' : 'ill';
+            const view = await checkPatient('.vp-cot', state, step % 3, passenger);
+            const mirror = await checkPatient('.dpass.mirror', state, step % 3, passenger);
+            assert.deepEqual(view.kit, mirror.kit, 'mirror disagrees with treatment view');
+            if (step >= 2) await shot('care-' + (step+1));
+          }
+        }
+      }
       const station = page.locator('.drive .ddest.terminus > img.dpic');
       await station.waitFor({ state: 'attached', timeout: 25000 });
       const measured = station.evaluate(img => {
@@ -799,6 +857,15 @@ function resolveOutDir(rawOut) {
         vid + ' is above the horizon ' + JSON.stringify(result));
       await page.waitForTimeout(380);
       if (runDir) await page.screenshot({path:path.join(runDir, vid + '-station.png')});
+      if (ambulance) {
+        if (box.width <= box.height) await checkPatient('.dpass.mirror', 'ill', 2, passenger);
+        await page.touchscreen.tap(box.x + box.width * .45, box.y + box.height * .42);
+        await page.locator('.at-q_hospital [data-care=well]').waitFor({timeout:3500});
+        await checkPatient('.at-q_hospital', 'well', 0, passenger);
+        await checkPatient('.dtally', 'well', 0, passenger);
+        assert.equal(await page.locator('.dpass .patient, .vp-cot').count(), 0);
+        await shot('recovered');
+      }
       return { mode:'station', ...result };
     };
 
