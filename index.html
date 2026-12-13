@@ -1196,11 +1196,41 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 :root[data-art="ink"] .drive.k-sky.above .main .dtexin {
   background-image:radial-gradient(ellipse 16% 6% at 32% 35%,white 90%,transparent),radial-gradient(ellipse 12% 5% at 70% 86%,white 90%,transparent) !important;
 }
-:root[data-art="ink"] .drive.k-sea .main .dtexin {
-  background-color:#5cc8ed;
-  background-image:radial-gradient(ellipse 22% 5% at 30% 22%,transparent 65%,#e3f9ff 70% 85%,transparent 90%),radial-gradient(ellipse 16% 4% at 64% 66%,transparent 65%,#e3f9ff 70% 85%,transparent 90%) !important;
-  background-size:44% calc(var(--th) / 3); background-repeat:repeat;
+.drive.k-sea { --hz:39%; }
+.drive.k-sea .dsky, .drive.v-airplane .dsky { background:linear-gradient(#68c7ff 32%, #e5fbff) !important; }
+.drive.k-sea .main { opacity:0; }
+.drive.k-sea .dground { background:linear-gradient(#77e4e0,#008bc6 54%,#094b9f) !important; }
+.ocean { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.sea-cloud { position:absolute; height:auto; width:19%; top:20%; left:8%; opacity:.9; animation:sea-drift 18s ease-in-out infinite alternate; }
+.sea-cloud.far { width:12%; left:55%; top:24%; animation-delay:-11s; }
+@media (orientation:landscape) {
+  .drive.k-sea .sea-cloud { top:auto; bottom:calc(103% - var(--hz)); width:min(15%,19vh); left:13%; }
+  .drive.k-sea .sea-cloud.far { width:min(10%,13vh); left:59%; bottom:calc(106% - var(--hz)); }
 }
+@keyframes sea-drift { to { translate:70% -8%; } }
+.sea-ring { position:absolute; translate:-50% -50%; border:3px solid white; border-radius:50%; aspect-ratio:3.6; box-shadow:0 3px 0 #176f9a69; pointer-events:none; }
+.sea-jump { position:absolute; width:min(22%,20vh); pointer-events:none; }
+.v-airplane .dworld { transition:translate 2s ease-in-out,rotate .55s ease-out; }
+.drive.v-airplane.above .dsky { background:linear-gradient(#4269d5 16%,#72caff 75%,#fcf3de) !important; }
+.v-airplane .air-puff { position:absolute; top:36%; width:min(45%,46vh); pointer-events:none; }
+.v-airplane .air-find { position:absolute; width:min(26%,22vh); top:36%; left:50%; translate:-50% -50%; pointer-events:none; }
+.v-airplane .dfloat { width:min(24%,23vh); }
+.v-airplane .dfloat, .v-airplane .dflock { margin-top:4vh; }
+@media (orientation:landscape) {
+  .drive.v-airplane .dsay { top:4%; padding:4px 12px; font-size:clamp(14px,4.6vh,24px); line-height:1.12; }
+  .v-airplane .air-puff, .v-airplane .air-find { top:44%; }
+  .v-airplane .dfloat, .v-airplane .dflock { margin-top:14vh; }
+}
+.air-trail { position:absolute; width:min(18%,22vh); left:50%; pointer-events:none; display:none; }
+.v-airplane.above:not(.infog) .air-trail { display:block; animation:air-pass 9s linear infinite; }
+@keyframes air-pass {
+  0% { opacity:0; transform:translate(-50%,0) scale(.18); }
+  38% { opacity:.82; transform:translate(calc(-50% + var(--out)*95%),10%) scale(.88); }
+  85% { opacity:.96; }
+  100% { opacity:0; transform:translate(calc(-50% + var(--out)*62vw),48%) scale(2.5); }
+}
+.drive.v-airplane .dmove { animation:plane-glide 6s ease-in-out infinite alternate; }
+@keyframes plane-glide { from { transform:translateY(-1.4%); } to { transform:translateY(1.4%); } }
 :root[data-art="ink"] .drive .dpanland { background-image:none !important; }
 :root[data-art="ink"] .drive .dhill { filter:none; opacity:1; }
 :root[data-art="ink"] .drive .dchick { scale:-1 1; }
@@ -1272,6 +1302,257 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   :root[data-art="ink"] .farm .ftree { width:min(55cqw,96cqh); }
 }
 
+.drive.v-helicopter[data-heli] {
+  --h-edge:#513d35;
+  --h-gold:#ffc955;
+  --h-unit:min(17vw,14vh);
+  --hz:45%;
+}
+:root[data-art="ink"] .drive.v-helicopter[data-heli] { --h-edge:#151316; --h-gold:#ffdc44; }
+.v-helicopter[data-heli] .dworld { transition:translate 1.6s ease-in-out; }
+.v-helicopter[data-heli="village"] .dworld { transition-duration:.65s; }
+.v-helicopter[data-heli] .dmove { animation:none; }
+.v-helicopter[data-heli] .dtexin { animation-play-state:paused; }
+.v-helicopter:is([data-heli="village"],[data-heli="return"]) .dtexin { animation-play-state:running; animation-duration:16s; }
+.v-helicopter[data-heli]:not([data-heli="pad"]) .dname { visibility:hidden; }
+.drive.v-helicopter[data-heli] .dsay { font-size:clamp(15px,min(5vw,4.6vh),26px); top:5%; padding:4px 12px; }
+.v-helicopter .h-pad {
+  position:absolute; left:50%; top:46%; translate:-50% -50%; width:min(57vw,46vh);
+  aspect-ratio:2.55; display:grid; place-items:center; border-radius:50%;
+  color:white; background:radial-gradient(ellipse,#4d707b 53%,#ffda62 54% 61%,#425462 62%);
+  border:3px solid #fffde8; box-shadow:0 4px 0 #32485680;
+  font:bold min(13vw,11vh)/1 sans-serif; z-index:3;
+  transition:top 1.9s,scale 1.9s,opacity 1.65s;
+}
+.v-helicopter[data-heli]:not([data-heli="pad"],[data-heli="land"]) .h-pad { top:75%; scale:.32; opacity:0; }
+.v-helicopter .h-village {
+  position:absolute; top:calc(var(--hz) + 4%); left:0; width:200%; display:flex;
+  translate:0 -100%; animation:heli-pass 16s linear infinite paused;
+}
+.v-helicopter:is([data-heli="village"],[data-heli="return"]) .h-village { animation-play-state:running; }
+@keyframes heli-pass { to { transform:translateX(-50%); } }
+.v-helicopter .h-row { width:50%; display:flex; justify-content:space-around; align-items:end; }
+.v-helicopter .h-row img { width:min(14%,19vh); scale:var(--h-size); transform-origin:bottom; transition:scale .8s; }
+.v-helicopter .h-row img:nth-child(odd) { width:min(10%,14vh); }
+.v-helicopter .h-rotor {
+  position:absolute; top:3%; left:50%; translate:-50% 0; z-index:4;
+  width:min(78vw,85vh); aspect-ratio:1; perspective:500px;
+  transform-origin:50% 0; transform:scaleY(.12) translateY(-15%); pointer-events:none;
+}
+.v-helicopter .h-rotor::before {
+  content:""; position:absolute; inset:45% 0; border-radius:40%;
+  background:linear-gradient(90deg,var(--h-gold) 7%,#394c60 7% 93%,var(--h-gold) 93%);
+  border:3px solid var(--h-edge); animation:heli-spin .56s linear infinite;
+}
+.v-helicopter[data-heli="pad"] .h-rotor::before { animation-duration:1.7s; }
+@keyframes heli-spin { to { transform:rotate(360deg); } }
+.v-helicopter .h-rotor::after {
+  content:""; position:absolute; inset:30% 45%; background:var(--h-gold); border:4px solid var(--h-edge); border-radius:50%;
+}
+.drive.v-helicopter[data-heli] .dwheel.art {
+  width:min(30vw,22vh); bottom:1%; animation:none; rotate:var(--h-tilt);
+  transition:rotate .35s; transform-origin:50% 94%;
+}
+.v-helicopter .h-lever {
+  position:absolute; inset:24% 39% 0; border-radius:999px; border:3px solid var(--h-edge);
+  background:linear-gradient(90deg,#374552,#94a7b7,#283644);
+}
+.v-helicopter .h-lever::after {
+  content:""; position:absolute; bottom:-4%; left:50%; translate:-50% 0;
+  width:310%; height:20%; background:#586879; border:3px solid var(--h-edge); border-radius:50% 50% 25% 25%;
+}
+.drive.v-helicopter[data-heli] .dwheel.art .dhorn {
+  width:58%; top:29%; border:3px solid var(--h-edge); background:var(--h-gold);
+  box-shadow:0 4px #a4572b;
+}
+.v-helicopter :is(.h-friend,.h-hoist,.h-hint) { position:absolute; z-index:4; pointer-events:none; }
+.v-helicopter .h-hint { left:61%; top:45%; width:min(13vw,11vh); animation:heli-point .9s ease-in-out infinite alternate; }
+@keyframes heli-point { to { transform:translate(12%,14%); } }
+.v-helicopter[data-heli]:not([data-heli="pad"],[data-heli="hover"]) .h-hint { display:none; }
+.v-helicopter .h-hoist {
+  left:50%; width:4px; background:var(--h-edge); translate:-50% 0; top:-60%; height:60%;
+  transition:top 1s ease-in-out;
+}
+.v-helicopter .h-basket {
+  position:absolute; bottom:0; left:50%; translate:-50% 0;
+  width:calc(var(--h-unit) * 1.25); height:calc(var(--h-unit) * .47);
+  border:3px solid var(--h-edge); border-radius:12% 12% 38% 38%; box-sizing:border-box;
+  background:repeating-linear-gradient(105deg,#dc8338 0 5px,#ffbb52 5px 10px);
+  box-shadow:inset 0 4px #ffe091;
+}
+.v-helicopter .h-friend {
+  width:var(--h-unit); height:var(--h-unit); left:67%; top:54%; translate:-50% -100%;
+  visibility:hidden; transition:left .48s,top 1s ease-in-out;
+}
+.v-helicopter .h-friend img { width:100%; height:100%; object-fit:contain; }
+.v-helicopter:is([data-heli="hover"],[data-heli="lower"],[data-heli="board"],[data-heli="raise"]) .h-friend { visibility:visible; }
+.v-helicopter[data-heli="hover"] .h-hint { left:71%; top:49%; }
+.v-helicopter:is([data-heli="lower"],[data-heli="board"]) .h-hoist { top:-6%; }
+.v-helicopter[data-heli="board"] .h-friend { left:50%; top:52%; transition-duration:.45s; }
+.v-helicopter[data-heli="raise"] .h-friend { left:50%; top:-2%; }
+.v-helicopter:not([data-heli="lower"],[data-heli="board"],[data-heli="raise"]) .h-hoist { visibility:hidden; }
+
+.sea-beacon {position:absolute; width:90%; height:21%; translate:-100% -50%; transform-origin:100% 50%; background:linear-gradient(90deg,transparent,#fff5a9); clip-path:polygon(100% 50%,0 100%,0 0);pointer-events:none;}
+/* ---- each vehicle's own play (vehicles-other): one layer inside the window, and things standing on the ground ---- */
+.vp { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vp i, .vp b { position: absolute; display: block; font-style: normal; font-weight: 400; box-sizing: border-box; }
+.vp > img, .vp-fly { position: absolute; height: auto; pointer-events: none; }
+.vp-blob { background: #ffd76a; border-radius: 50%; aspect-ratio: 1; }
+.drive.stopped .vp-cover { opacity: 0 !important; transition: opacity .25s; }      /* nothing of ours covers a job or a red light */
+.drive .vp-it { display: block; aspect-ratio: 1; font-style: normal; }
+.drive .vp-it > b, .drive .vp-it > img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; transform-origin: 50% 100%; }
+.drive .vp-it > b { top: 0; }
+@keyframes vp-pop { from { scale: 0; } }
+@keyframes vp-fade { 0% { opacity: 0; } 8%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes vp-hop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12%; } }
+
+/* train: tunnel and bridge */
+.vp-tunnel, .vp-bridge, .vp-dirt, .vp-foam, .vp-wind { inset: 0; }
+.vp-mouth { left: 50%; top: 45%; width: 10%; aspect-ratio: 1 / 1.1; translate: -50% -60%; border-radius: 50% 50% 8% 8%; background: #2b2535; border: .6vmin solid #8d8478; animation: vp-mouth 1.25s ease-in forwards; }
+@keyframes vp-mouth { 0% { scale: .05; opacity: 1; } 80% { scale: 26; opacity: 1; } 100% { scale: 26; opacity: 0; } }
+.vp-dark { inset: 0; background: #2b2535; opacity: 0; animation: vp-dark 3.3s linear forwards; }
+@keyframes vp-dark { 0%, 26% { opacity: 0; } 30%, 92% { opacity: 1; } 100% { opacity: 0; } }
+.vp-lamp { left: 50%; top: 30%; width: 3%; aspect-ratio: 1; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 2vmin #ffe08a; opacity: 0; animation: vp-lamp .45s ease-in forwards; }
+@keyframes vp-lamp { from { transform: translate(-50%, 0) scale(.2); opacity: 1; } to { transform: translate(-50%, -260%) scale(4); opacity: 0; } }
+.vp-exit { left: 50%; top: 45%; width: 8%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: linear-gradient(#cdeaff 0 50%, #bcd68f 50%); scale: 0; animation: vp-exit 1.2s ease-in 3s forwards; }
+@keyframes vp-exit { 0% { scale: 0; opacity: 1; } 75% { scale: 30; opacity: 1; } 100% { scale: 30; opacity: 0; } }
+.vp-bridge { animation: vp-fade 4.3s linear forwards; }
+.vp-river { top: 45.5%; bottom: 0; width: 50%; background: repeating-linear-gradient(#6ec3e8 0 14px, #9bd8f2 14px 18px); animation: vp-flow .6s linear infinite; }
+.vp-river.l { left: 0; clip-path: polygon(0 0, 74% 0, 14% 100%, 0 100%); }
+.vp-river.r { right: 0; clip-path: polygon(26% 0, 100% 0, 100% 100%, 86% 100%); }
+@keyframes vp-flow { to { background-position: 0 18px; } }
+.vp-truss { top: 6%; height: 48%; width: 36%; background: linear-gradient(#b5523b, #b5523b) top / 100% 7% no-repeat, linear-gradient(#b5523b, #b5523b) bottom / 100% 7% no-repeat, repeating-linear-gradient(60deg, transparent 0 22px, #b5523b 22px 29px), repeating-linear-gradient(-60deg, transparent 0 22px, #b5523b 22px 29px); animation: vp-truss .5s linear infinite; }
+.vp-truss.l { left: -5%; transform-origin: 0 50%; transform: perspective(40vmin) rotateY(62deg); }
+.vp-truss.r { right: -5%; transform-origin: 100% 50%; transform: perspective(40vmin) rotateY(-62deg); animation-direction: reverse; }
+@keyframes vp-truss { to { background-position: top, bottom, 58px 0, 58px 0; } }
+
+/* rocket: stars and a planet */
+.vp-star { filter: drop-shadow(0 0 1vmin #fff3a6); }
+.vp-planet { position: absolute; height: auto; translate: -50% -50%; animation: vp-planet 4.2s ease-in-out forwards; }
+@keyframes vp-planet { 0% { transform: scale(.05); opacity: 0; } 15% { opacity: 1; } 60% { transform: translate(-10%, 5%) scale(1.6); opacity: 1; } 100% { transform: translate(-170%, 60%) scale(3.2); opacity: 1; } }
+
+/* car: rain and wiper, mud and car wash */
+.vp-dirt { transition: opacity .9s; }
+.vp-dirt.off { opacity: 0; }
+.vp-dirt.rain { background: linear-gradient(rgba(90, 110, 140, .28), rgba(90, 110, 140, 0) 62%); }
+.vp-dirt.rain .vp-spot { width: calc(1.7vmin * var(--s, 1)); height: calc(2.7vmin * var(--s, 1)); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: rgba(255, 255, 255, .78); border: 1px solid rgba(80, 120, 170, .6); animation: vp-pop .25s backwards; }
+.vp-dirt.mud .vp-spot { width: calc(9vmin * var(--s, 1)); aspect-ratio: 1.3; border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%; background: #8a623c; box-shadow: inset -.6vmin -.6vmin 0 #6f4c2c; animation: vp-pop .25s backwards; }
+.vp-wiper { left: 50%; top: 62%; width: 1.6vmin; height: 48%; background: #2c2f36; border-radius: 1vmin; transform-origin: 50% 100%; translate: -50% -100%; animation: vp-wipe 1.4s ease-in-out forwards; }
+@keyframes vp-wipe { 0% { rotate: -75deg; opacity: 1; } 50% { rotate: 75deg; opacity: 1; } 92% { rotate: -78deg; opacity: 1; } 100% { rotate: -80deg; opacity: 0; } }
+.vp-foam { animation: vp-foam 2.5s linear forwards; }
+@keyframes vp-foam { 0%, 58% { opacity: 1; } 82%, 100% { opacity: 0; } }
+.vp-bubble { width: 13vmin; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #e6f4ff 60%, #cfe6fa); border: 1px solid #b9d7ee; animation: vp-pop .3s backwards; }
+.vp-rinse { left: 0; right: 0; top: -70%; height: 70%; background: linear-gradient(rgba(140, 205, 245, 0), rgba(140, 205, 245, .85) 70%, #fff); animation: vp-rinse 1s ease-in forwards; }
+@keyframes vp-rinse { to { translate: 0 260%; } }
+
+/* the little window above the dashboard, left: bus seats, taxi screen, lorry load, ambulance stretcher */
+.vp-seats, .vp-nav, .vp-load, .vp-cot { left: 4%; bottom: 40%; }
+.vp .vp-seats { display: flex; gap: 1vmin; padding: .6vmin 1.2vmin; border-radius: 2.4vmin; background: rgba(255, 255, 255, .9); border: 3px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .2); }
+.vp .vp-seats:empty, .vp .vp-load:empty { display: none; }
+.vp .vp-seats > * { position: static; width: min(11vw, 7vh); height: auto; flex: none; }
+.vp-rider { width: min(11vw, 7vh); }
+.vp-door { right: 0; top: 30%; width: 7%; height: 30%; border: 3px solid #4a3728; border-right: 0; border-radius: 1.5vmin 0 0 1.5vmin; background: linear-gradient(90deg, #f3c33b 0 20%, #cfeeff 20% 80%, #f3c33b 80%); transform-origin: 100% 50%; scale: 0 1; transition: scale .35s ease-out; }
+.vp-door.open { scale: 1 1; }
+.vp .vp-nav { display: none; width: min(20vw, 13vh); aspect-ratio: 1; border-radius: 2.4vmin; background: #fff; border: 3px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .2); transition: background .3s; }
+.vp .vp-nav.on { display: block; }
+.vp-nav.there { background: #d9f7c8; }
+.vp-nav.bounce { animation: bounce .4s; }
+.vp-nav img { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; object-fit: contain; }
+.drive .vp-hop { animation: vp-hop .5s 2; }
+.vp .vp-load { width: min(22vw, 14vh); height: min(24vw, 15vh); border-bottom: 1vmin solid #4a3728; display: flex; flex-direction: column-reverse; align-items: center; transform-origin: 0 100%; transition: rotate .9s ease-in; }
+.vp-load.tip { rotate: -38deg; }
+.vp .vp-box { position: static; flex: none; width: 62%; height: 30%; border: 2.5px solid #4a3728; border-radius: .8vmin; background: linear-gradient(90deg, transparent 44%, #e8d3a8 44% 56%, transparent 56%) #c99a5b; filter: hue-rotate(var(--h, 0deg)); animation: vp-boxin .3s ease-in backwards; }
+@keyframes vp-boxin { from { translate: 0 -300%; opacity: 0; } }
+.vp-load.tip .vp-box { animation: vp-slide 1.1s ease-in .2s forwards; }
+@keyframes vp-slide { to { translate: -260% 60%; opacity: 0; } }
+.vp .vp-cot { display: none; width: min(26vw, 16vh); aspect-ratio: 1.25; border-radius: 2.4vmin; background: #fff; border: 3px solid #4a3728; box-shadow: 0 3px 0 rgba(0, 0, 0, .2); }
+.vp .vp-cot.on { display: block; }
+.vp-cot::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: #9fd3f2; border-top: 3px solid #4a3728; border-radius: 0 0 2vmin 2vmin; }
+.vp-cot.well::after { display: none; }
+.vp-cot .vp-patient { position: absolute; left: 14%; bottom: 12%; width: 72%; height: auto; transition: rotate .4s, filter .4s; }
+.vp-cot.sick .vp-patient { rotate: -14deg; filter: saturate(.55); }
+.vp-cot.well .vp-patient { animation: vp-hop .45s 3; }
+.vp-cot .vp-plaster { position: absolute; left: 52%; top: 4%; width: 30%; height: auto; animation: vp-pop .25s; }
+.vp-cot .vp-thermo { position: absolute; left: 56%; top: 42%; width: 38%; height: auto; animation: vp-pop .25s; }
+
+/* tractor: rows that grow */
+.vp-crop::before { content: ''; position: absolute; left: 40%; bottom: 0; width: 20%; height: 30%; border-radius: 50% 50% 0 0; background: #5fae4a; }
+.vp-crop.s2::before, .vp-crop.s3::before { left: 18%; width: 64%; height: 62%; border-radius: 50% 50% 30% 30%; background: radial-gradient(circle at 50% 35%, #86cf6a, #4f9d3f); }
+.vp-crop.s3::before { bottom: 18%; }
+.vp-crop.s3::after { content: ''; position: absolute; left: 32%; bottom: 0; width: 36%; height: 24%; border-radius: 45% 45% 0 0; background: #f08a2e; }
+.vp-crop.s1 { animation: vp-pop .3s backwards; }
+.vp-crop.s2 { animation: vp-grow2 .3s; } .vp-crop.s3 { animation: vp-grow3 .3s; }
+@keyframes vp-grow2 { from { scale: .5; } } @keyframes vp-grow3 { from { scale: .7; } }
+.drive .vp-crop.out { animation: vp-pull .45s ease-in forwards; }
+@keyframes vp-pull { to { translate: 0 -70%; opacity: 0; } }
+.vp-carrot { width: 6vmin; height: 9vmin; background: linear-gradient(#5fae4a 0 24%, #f08a2e 24%); clip-path: polygon(50% 100%, 8% 24%, 30% 24%, 50% 0, 70% 24%, 92% 24%); }
+
+/* bicycle: flowers and a butterfly */
+.vp-flower { animation: vp-pop .35s ease-out backwards; }
+.vp-flower::before { content: ''; position: absolute; left: 45%; bottom: 0; width: 10%; height: 56%; background: #5fae4a; border-radius: 1vmin; }
+.vp-flower::after { content: ''; position: absolute; left: 14%; top: 0; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ffd84a 0 26%, var(--c, #ff7aa8) 28%); border: 3px dotted rgba(255, 255, 255, .9); box-sizing: border-box; }
+.vp-flower.c1 { --c: #ffb13d; } .vp-flower.c2 { --c: #b98cff; } .vp-flower.c3 { --c: #ff6b5e; } .vp-flower.c4 { --c: #6fc7ff; }
+.vp-butterfly { left: -12%; width: 9vmin; height: 7vmin; animation: vp-flit 4.2s linear forwards; }
+.vp-butterfly.rtl { animation-direction: reverse; }
+.vp-butterfly::before, .vp-butterfly::after { content: ''; position: absolute; top: 0; width: 50%; height: 100%; background: #ffb13d; border: 2px solid #4a3728; box-sizing: border-box; animation: vp-flap .18s ease-in-out infinite alternate; }
+.vp-butterfly::before { left: 0; border-radius: 70% 20% 20% 70%; transform-origin: 100% 50%; }
+.vp-butterfly::after { right: 0; border-radius: 20% 70% 70% 20%; transform-origin: 0 50%; }
+@keyframes vp-flap { to { scale: .25 1; } }
+@keyframes vp-flit { 0% { transform: translate(0, 0); } 25% { transform: translate(32vw, -4vh); } 50% { transform: translate(64vw, 3vh); } 75% { transform: translate(96vw, -3vh); } 100% { transform: translate(128vw, 2vh); } }
+
+/* motorbike: the wind */
+.vp-wind { background: repeating-conic-gradient(from 0deg at 50% 45%, transparent 0 8deg, rgba(255, 255, 255, .6) 8deg 9deg); -webkit-mask: radial-gradient(circle at 50% 45%, transparent 0 24%, #000 62%); mask: radial-gradient(circle at 50% 45%, transparent 0 24%, #000 62%); opacity: .35; animation: vp-wind .16s steps(2) infinite; }
+.vp-wind.g2 { opacity: .6; } .vp-wind.g3 { opacity: .9; animation-duration: .1s; }
+@keyframes vp-wind { to { transform: rotate(4.5deg) scale(1.3); } }
+
+/* fire engine: water and a rainbow */
+.vp-drop { width: 5vmin; }
+.vp-drop.vp-blob { background: #7cc8f5; }
+.vp-splash { width: 10vmin; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: .8vmin solid rgba(140, 205, 245, .9); animation: vp-ring .6s ease-out forwards; }
+@keyframes vp-ring { from { scale: .2; opacity: 1; } to { scale: 1.6; opacity: 0; } }
+.vp-bow { left: 50%; top: 45%; width: 150%; aspect-ratio: 2; translate: -50% -100%; opacity: 0; transition: opacity .8s; background: radial-gradient(circle at 50% 100%, transparent 0 44%, #b98cff 44% 46.5%, #6fc7ff 46.5% 49%, #7ed67a 49% 51.5%, #ffe066 51.5% 54%, #ffae42 54% 56.5%, #ff6b5e 56.5% 59%, transparent 59%); }
+
+/* police car: the lamp, footprints and the bush */
+.vp-beam { left: 50%; top: 45%; width: 64%; height: 20%; translate: -50% 0; background: linear-gradient(rgba(255, 240, 150, 0), rgba(255, 240, 150, .65)); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); animation: vp-fade .9s linear forwards; }
+.drive .vp-it > b.vp-print { top: auto; height: 46%; background: #4a3728; border-radius: 50% 50% 46% 46%; opacity: .78; animation: vp-pop .25s backwards; }
+.drive .vp-rustle { animation: vp-rustle .12s 5 alternate; }
+@keyframes vp-rustle { from { rotate: -4deg; } to { rotate: 4deg; } }
+.drive .vp-it > .vp-peek { left: 20%; width: 60%; animation: vp-peek .5s ease-out backwards; }
+@keyframes vp-peek { from { translate: 0 40%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vp-wind, .vp-lamp { animation: none; } }
+
+.drive.v-helicopter[data-heli] { container-type:size; --h-unit:min(17vw,13cqh); }
+.v-helicopter .h-skyline {
+  position:absolute; inset:0 0 auto; height:var(--hz); pointer-events:none;
+}
+.v-helicopter .h-skyline img { position:absolute; height:auto; }
+.v-helicopter .h-far { left:35%; bottom:-5%; width:min(54%,39cqh); opacity:.58; }
+.v-helicopter .h-near { left:5%; bottom:-6%; width:min(48%,44cqh); scale:-1 1; opacity:.82; }
+.v-helicopter .h-cloud { animation:heliDrift 18s ease-in-out infinite alternate; }
+.v-helicopter .h-high { left:13%; bottom:18%; width:min(26%,24cqh); }
+.v-helicopter .h-middle { left:43%; bottom:16%; width:min(15%,16cqh); opacity:.78; animation-duration:28s; }
+.v-helicopter .h-low { right:10%; bottom:8%; width:min(23%,20cqh); animation-delay:-12s; }
+@keyframes heliDrift { to { translate:36% 0; } }
+.v-helicopter[data-heli] .h-village { top:calc(var(--hz) + 1%); }
+.v-helicopter[data-heli] .h-row img { max-width:15cqh; }
+.v-helicopter[data-heli] .h-rotor {
+  width:min(84vw,78cqh); top:4%; transform:scaleY(.16) translateY(-24%);
+}
+.v-helicopter[data-heli] .h-rotor::before { inset:43% 0; }
+.v-helicopter:is([data-heli="hover"],[data-heli="lower"],[data-heli="board"],[data-heli="raise"]) .dworld {
+  translate:0 -5.5%; transition-duration:.35s;
+}
+.v-helicopter[data-heli="hover"] .h-friend { animation:heliHello .55s ease-out both; }
+@keyframes heliHello { 0%,55% { opacity:0; scale:.6; } 100% { opacity:1; scale:1; } }
+.v-helicopter[data-heli="hover"] .h-hint { left:75%; top:50%; }
+.v-helicopter[data-heli] .h-pad { top:49%; width:min(57vw,43cqh); font-size:min(13vw,11cqh); }
+.drive.v-helicopter[data-heli] :is(.dname,.dsay) {
+  top:12%; font-size:clamp(14px,min(5vw,5cqh),26px); line-height:1.1;
+}
+:root[data-art="ink"] .drive.v-helicopter[data-heli] .ddash.ink-panel {
+  /* The painted rotor and mast end just above the panel at y=121 of 350. */
+  clip-path:inset(34.5% 0 0);
+}
 </style>
 </head>
 <body>
@@ -1423,7 +1704,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"version":"kongkong-8e1accc619","ko":["메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요."],"en":["Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice."]};
+  const NEWS = {"version":"kongkong-b35ee2c8a4","ko":["탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 친구를 태워 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요."],"en":["Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or lower a helicopter basket to pick up a friend.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice."]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -4155,6 +4436,70 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     const FLINES = { '새들이 날아가요!': 'y_birds', '열기구가 지나가요!': 'y_balloon', '이륙해요!': 'y_takeoff', '하늘을 날아요!': 'y_fly', '착륙해요!': 'y_land', '도착했어요!': 'y_arrive' };
     const LLINES = { '빨간불! 멈춰요': 'l_red', '초록불! 출발!': 'l_green' };
     const MLINES = { '친구가 버스에 타요': 'm_buson', '친구가 내려요. 안녕!': 'm_busoff', '손님을 태워요': 'm_taxion', '집에 도착했어요!': 'm_taxioff', '친구가 기차에 타요': 'm_trainon', '친구가 배에 타요': 'm_boaton', '섬에 도착했어요!': 'm_island', '등대에 도착했어요!': 'm_lighthouse', '항구에 도착했어요!': 'm_harbor', '바닷가에 도착했어요!': 'm_beach', '기차역에 도착했어요': 'm_station', '불이 났어요! 물을 뿌려요!': 'm_fire', '불을 다 껐어요!': 'm_fireout', '소방서에 왔어요': 'm_firehome', '아픈 친구를 태워요': 'm_sick', '병원에 도착했어요': 'm_hospital', '길 잃은 친구예요. 태워 줘요!': 'm_lost', '집에 데려다줬어요!': 'm_losthome', '오리 가족이 길을 건너요. 멈춰요!': 'm_ducks', '모두 안전하게 건넜어요!': 'm_duckssafe', '곰 인형이 떨어져 있어요. 주워요!': 'm_toy', '곰 인형을 찾아 줬어요!': 'm_toyback', '차가 멈췄어요. 도와줘요!': 'm_brokencar', '차가 다시 달려요!': 'm_carfixed', '고양이가 나무에서 못 내려와요!': 'm_treecat', '고양이가 내려왔어요!': 'm_catdown', '짐을 실어요': 'm_parcel', '짐을 배달했어요!': 'm_parceldone', '당근을 실어요': 'm_carrot', '당근을 배달했어요!': 'm_carrotdone', '편지를 배달해요': 'm_letter', '편지를 전해 줬어요!': 'm_letterdone', '피자를 배달해요': 'm_pizza', '피자를 전해 줬어요!': 'm_pizzadone', '소가 길을 건너요. 멈춰요!': 'm_cows', '오리 가족이 헤엄쳐 가요. 기다려요!': 'm_swim', '도둑 잡아라!': 'm_thief', '도둑을 잡았어요!': 'm_caught', '경찰서에 왔어요': 'm_policehome' };
+    // Draw water in the ground's coordinates so the horizon follows the boat.
+    // Depth is quadratic: the nearest wave travels much farther between frames.
+    function oceanSurface(ground, ink) {
+      const canvas = el('canvas', 'ocean'), c = canvas.getContext('2d');
+      ground.append(canvas);
+      let width, height, fill, last = -100, distance = 0, turn = 0;
+      const resize = () => {
+        width = ground.clientWidth; height = ground.clientHeight;
+        const dpr = Math.min(devicePixelRatio, 1.6, 1500 / Math.max(1, width));
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+        c.setTransform(dpr,0,0,dpr,0,0);
+        c.lineCap = 'round';
+        fill = c.createLinearGradient(0,0,0,height * .66);
+        fill.addColorStop(0, ink ? '#76ddd5' : '#97e5e4');
+        fill.addColorStop(.34, ink ? '#18bcdc' : '#54c3d5');
+        fill.addColorStop(1, ink ? '#126bb9' : '#3679b9');
+      };
+      const observer = new ResizeObserver(resize);
+      observer.observe(ground); resize();
+      const paint = (now, speed) => {
+        if (now - last < 32 || !width || !height) return;
+        const dt = Math.min(.1,(now-last)/1000), t = now/1000;
+        last = now; distance += dt * speed; turn *= Math.exp(-dt * 1.6);
+        const w = width, h = height, sin = Math.sin;
+        c.fillStyle = fill; c.fillRect(0,0,w,h);
+        // Wide, overlapping swells with broken crests and a moving sun path.
+        for (let i = 0; i < 9; i++) {
+          const z = (i/9 + distance*.19 + t*.026) % 1;
+          const y = h*z*z*.76, amp = 1 + Math.min(w,h)*.032*z*z;
+          const wave = u => y + amp * (sin(18*u + i*3 + t*1.3) + .42*sin(39*u - t*1.6 + i));
+          c.beginPath();
+          for(let j=0;j<=72;j++) c.lineTo(j*w/72,wave(j/72));
+          for(let j=72;j>=0;j--) c.lineTo(j*w/72,wave(j/72)+amp*(1.4+.6*sin(j*.34+i)));
+          c.closePath(); c.fillStyle = i%2 ? '#006fa435' : '#d0ffff44'; c.fill();
+          c.lineWidth = 1+z*2.2;
+          for(let j=0;j<9;j++) {
+            const u = (j+.5+.36*sin(i*47+j*19+t*.7))/9;
+            const len = (.012+z*.068)*(.8+.35*sin(j*3+i+t));
+            c.beginPath();
+            for(let k=0;k<=6;k++) {
+              const x = u + (k/6-.5)*len;
+              c.lineTo(x*w,wave(x));
+            }
+            c.strokeStyle = Math.abs(u-.72)<.10 ? '#fffbcdd9' : j%3 ? '#d5ffff99' : '#ffffffed';
+            c.stroke();
+          }
+        }
+        // Foam fans away from the bow. Its outside edge rises on a turn.
+        for (const side of [-1,1]) {
+          const power = speed*(1+turn*side*.58);
+          if(power<.025) continue;
+          for(let i=0;i<86;i++) {
+            const f = (i*.618+distance*1.22)%1, seed = sin(i*91+side);
+            const spray = Math.sin(Math.PI*f), jitter = sin(i*137 + t*3);
+            const x = w*(.5 + side*(.015 + .47*f + .026*jitter));
+            const y = h*(.361 + .18*f - (.042 + .039*seed)*spray*power + .017*jitter);
+            const r = (.9 + Math.min(w,h)*.009*(1+seed)) * power * (.65 + spray*.5);
+            c.fillStyle = i%3 ? '#edffffc9' : '#94f9ff9c';
+            c.beginPath(); c.ellipse(x,y,r*1.75,r*.72,side*.32,0,Math.PI*2); c.fill();
+          }
+        }
+      };
+      return {paint, steer:x=>{ turn = x; }, stop:()=>observer.disconnect()};
+    }
     function cockpit(v, card) {
       if (player) { player.stop(); player = null; } clearTimeout(endT); if (shout) { shout.remove(); shout = null; }
       const kind = KIND[v.id] || 'road', D = el('div', 'drive k-' + kind + ' v-' + v.id + ' h-' + (HELM[v.id] || 'wheel'));
@@ -4227,7 +4572,9 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         objs.append(o); setTimeout(() => o.remove(), 3100);
       };
       const tex = ground.querySelector('.dtex.main') || ground.querySelector('.dtex'), onGround = !!tex && kind !== 'sky';
-      const sp = onGround ? 0 : setInterval(spawn, kind === 'space' ? 260 : 750); if (!onGround) spawn();
+      const sp = kind === 'space' ? setInterval(spawn, 260) : 0; if (sp) spawn();
+      const ocean = kind === 'sea' ? oceanSurface(ground, ink) : null;
+      if (ocean) ground.before(dimg('d_cloud','sea-cloud'),dimg('d_cloud','sea-cloud far'));
       // On the ground they stand still on it: each has its place beside the way (x, as a share of the strip's width) and its distance (y), and is
       // drawn where the ground itself is drawn at that distance. So nothing slides sideways: it only comes nearer.
       let alive = true, G = null;
@@ -4255,9 +4602,16 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const put = (name, x, w, y, flip) => {
           const e = name instanceof Element ? name : dimg(name, 'dthing');
           e.classList.add('dthing'); objs.append(e);
+          if (ocean && typeof name === 'string') {
+            e.dataset.sea = name;
+          }
           // Anchor the painted pole, excluding the transparent margin below it.
           const post = e.classList.contains('dlamp') || ['d_stop','d_sign','d_light'].includes(name);
           const it = { e, x, w, y, flip: !!flip, foot: post ? (ink ? 11 / 320 : 29 / 512) : 0 };
+          if (ocean) {
+            it.bob = name === 'd_buoy' || name === 'd_sailboat';
+            if (it.bob || name === 'd_island') it.foot = .08;
+          }
           items.push(it); return it;
         };
         const draw = () => items.forEach(it => {
@@ -4266,13 +4620,18 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             // where the road itself passes through, as wide as it is at the far and the near edge of the crossing
             st.setProperty('--c1', (geo.mid - lane * geo.W * a[0]) + 'px'); st.setProperty('--c2', (geo.mid - lane * geo.W * b[0]) + 'px'); st.setProperty('--g1', (geo.W * 0.152 * a[0]) + 'px'); st.setProperty('--g2', (geo.W * 0.152 * b[0]) + 'px'); st.setProperty('--t', Math.max(1, (b[1] - a[1]) * 0.07) + 'px'); return;
           }
-          const [s0, sy] = at(it.y); it.e.style.width = (it.w * geo.W) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
+          const [s0, sy] = at(it.y);
+          const width = it.bob ? Math.min(geo.W, geo.view * 11) : geo.W;
+          it.e.style.width = (it.w * width) + 'px'; it.e.style.zIndex = 10 + Math.round(it.y);
           // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
           const near = it.y / geo.far, sc = s0;      // as large as the road itself is at that distance; far away it comes out of the haze
           const rise = Math.max(0, 1 - near / 0.13);      // how much of it is still below the horizon
-          it.e.style.opacity = Math.min(1, 0.6 + near / 0.25); it.e.style.clipPath = rise > 0 ? 'inset(-300% -300% ' + (rise * 100).toFixed(1) + '% -300%)' : '';
+          it.e.style.opacity = Math.min(1, 0.6 + near / 0.25);
+          const cut = rise + (ocean ? it.foot : 0);
+          it.e.style.clipPath = cut > 0 ? 'inset(-300% -300% ' + (cut * 100).toFixed(1) + '% -300%)' : '';
           const xe = it.own ? it.x : it.x + lane * (it.x >= 0 ? 0.7 : 0.3);
           it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')' + ((rise + it.foot) > 0 ? ' translateY(' + ((rise + it.foot) * 100).toFixed(1) + '%)' : '');
+          if (it.bob) it.e.style.transform += ' rotate(' + (4*Math.sin(last*.002 + it.x*23)).toFixed(2) + 'deg)';
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
         let keepClear = 0;
@@ -4285,7 +4644,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const ONCOMING = ['d_on_car', 'd_on_taxi', 'd_on_bus', 'd_on_truck'].filter(n => ASSETS.includes('assets/c_' + n + '.png')); let nextOn = 3 + Math.random() * 4;
         const capL = el('div', 'dsay signal', ''); if (lights) D.append(capL);
         const sayL = t => { capL.textContent = T(t); capL.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); capL.classList.remove('bounce'); void capL.offsetWidth; capL.classList.add('bounce'); voice(LLINES[t]); };
-        const wait = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
+        const wait = (ms, fn) => later(ms, fn);
         const step = now => {
           if (!alive) return; requestAnimationFrame(step);
           const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -4294,6 +4653,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           if (!anims || !anims.length) { anims = tin.getAnimations(); const w2 = ground.querySelector('.dtex.side .dtexin'); if (w2) anims = anims.concat(w2.getAnimations()); }
           anims.forEach(a => { if (spd <= 0) { if (a.playState !== 'paused') a.pause(); } else { a.playbackRate = spd; if (a.playState === 'paused') a.play(); } });
           {
+            if (ocean) ocean.paint(now,spd);
             const d = geo.v * dt * spd; driven += dt * spd; sinceRow += d;
             if (lane && ONCOMING.length && !cross && !halted && driven > nextOn) { nextOn = driven + 5 + Math.random() * 6; put(pick(ONCOMING), -lane, 0.14, 0).own = 0.7; }
             for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.y += d + (it.own ? geo.v * dt * it.own : 0); if (it.y - (it.len || 0) > geo.far * 1.02 || at(it.y - (it.len || 0))[1] > geo.view * 4) { it.e.remove(); items.splice(i, 1); if (cross && (it === cross.band)) cross = null; } }
@@ -4334,19 +4694,183 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const loud = (to, secs) => { if (!loopG) return; const a = audio(), t = a.currentTime; loopG.gain.cancelScheduledValues(t); loopG.gain.setValueAtTime(loopG.gain.value, t); loopG.gain.linearRampToValueAtTime(to, t + secs); };
       const siren = ['police', 'fire', 'ambulance'].includes(v.id);
       const SOMETIMES = siren || ['car', 'taxi', 'bicycle'].includes(v.id);
-      const me = ride = { stop() { alive = false; clearInterval(sp); mt.forEach(clearTimeout); try { if (loop) loop.stop(); } catch (e) {} if (speaking) { speaking.stop(); speaking = null; } quietLong(); D.remove(); } };
+      const me = ride = { stop() { alive = false; ocean?.stop(); clearInterval(sp); mt.forEach(clearTimeout); try { if (loop) loop.stop(); } catch (e) {} if (speaking) { speaking.stop(); speaking = null; } quietLong(); D.remove(); } };
       loadClip('assets/v_' + v.id + '.mp3').then(buf => {
         if (ride !== me) return; if (kind === 'sea') { hornBuf = buf; return; }      // a ship is quiet until its horn is sounded
         const a = audio(), src = a.createBufferSource(), g = a.createGain();
         if (SOMETIMES) {
-          const once = () => { if (ride !== me) return; const one = a.createBufferSource(), g1 = a.createGain(); one.buffer = buf; g1.gain.value = siren ? 0.38 : 0.6; one.connect(g1); g1.connect(a.destination); one.start(); loop = one; mt.push(setTimeout(once, buf.duration * 1000 + 13000 + Math.random() * 12000)); };
-          mt.push(setTimeout(once, siren ? 12000 : 1500)); return;
+          const once = () => { if (ride !== me) return; const one = a.createBufferSource(), g1 = a.createGain(); one.buffer = buf; g1.gain.value = siren ? 0.38 : 0.6; one.connect(g1); g1.connect(a.destination); one.start(); loop = one; later(buf.duration * 1000 + 13000 + Math.random() * 12000, once); };
+          later(siren ? 12000 : 1500, once); return;
         }
         src.buffer = buf; src.loop = true; g.gain.value = 0.7; src.connect(g); g.connect(a.destination); src.start(); loop = src; loopG = g;
       }).catch(() => {});
-      // ---- up through the clouds and down again ----
-      if (kind === 'sky') {
-        const heli = v.id === 'helicopter', after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
+      let flightTap = null, flightDrag = null, waitTap = null;
+      const later = (ms, fn) => {
+        const id = setTimeout(() => {
+          const i = mt.indexOf(id);
+          if (i >= 0) mt.splice(i,1);
+          if (ride === me) fn();
+        }, ms);
+        mt.push(id);
+      };
+      const transient = (node, frames, duration) => {
+        port.append(node);
+        node.animate(frames, {duration, easing:'ease-out', fill:'both'}).onfinish = () => node.remove();
+      };
+      let lastSplash = -Infinity, lastLeap = -Infinity;
+      const playSea = e => {
+        if (wheel.contains(e.target) || e.clientY > wheel.getBoundingClientRect().top + wheel.offsetHeight*.3) return false;
+        const now = performance.now();
+        if (now-lastSplash < 200) return true;
+        lastSplash = now;
+        const r = D.getBoundingClientRect(), x = e.clientX-r.left;
+        const y = Math.max(r.height*.375, Math.min(r.height*.64, e.clientY-r.top));
+        const depth = y/r.height;
+        ocean.steer(x/r.width*2-1);
+        for (const delay of [0,115]) later(delay, () => {
+          const ring = el('i','sea-ring');
+          ring.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+Math.min(r.width*.48,260)*(depth-.25)*2.3+'px';
+          transient(ring,[{scale:.08,opacity:1},{scale:1,opacity:0}],800);
+        });
+        hiss(.22,.09,0,650,2700); swoop(0,430,820,.12,'sine',.06);
+        const hit = [...objs.querySelectorAll('[data-sea]')].find(node=>{
+          const b=node.getBoundingClientRect();
+          return e.clientX>b.left-12 && e.clientX<b.right+12 && e.clientY>b.top-12 && e.clientY<b.bottom+12;
+        });
+        if (hit && hit.dataset.sea !== 'd_dolphin') {
+          hit.animate([{translate:'0 0'},{translate:'0 -17px'},{translate:'0 0'}],530);
+          tone(940,.33,'sine',.10);
+        } else if(now-lastLeap>1350) {
+          lastLeap=now;
+          const dolphin = dimg('d_dolphin','sea-jump');
+          const dir = x < r.width/2 ? 1 : -1;
+          dolphin.style.cssText = 'left:'+x+'px;top:'+y+'px;scale:'+dir+' 1';
+          transient(dolphin, [
+            {transform:'translate(-50%,-25%) rotate(-35deg) scale(.4)',opacity:0},
+            {transform:'translate(0,-126%) rotate(-10deg)',opacity:1,offset:.42},
+            {transform:'translate(42%,-80%) rotate(18deg)',opacity:1,offset:.72},
+            {transform:'translate(85%,-18%) rotate(42deg) scale(.45)',opacity:0}
+          ],1100);
+        }
+        return true;
+      };
+      if (v.id === 'helicopter') {
+        const after = later;
+        const caption = el('div', 'dsay'), rotor = el('div', 'h-rotor');
+        const pad = el('div', 'h-pad', 'H'), hint = dimg('d_tap', 'h-hint');
+        const village = el('div', 'h-village'), rope = el('div', 'h-hoist');
+        const basket = el('div', 'h-basket'), friend = el('div', 'h-friend');
+        const lever = el('div', 'h-lever');
+        wheel.replaceChildren(lever, hornB);
+        rope.append(basket);
+        D.append(pad, friend, rope, rotor, hint, caption);
+        ground.after(village);
+        {
+          const skyline = el('div', 'h-skyline');
+          skyline.append(dimg('d_mountain', 'h-far'), dimg('d_mountain', 'h-near'));
+          for (const depth of ['high', 'middle', 'low']) {
+            skyline.append(dimg('d_cloud', 'h-cloud h-' + depth));
+          }
+          ground.before(skyline);
+        }
+        for (let i = 0; i < 2; i++) {
+          const row = el('div', 'h-row');
+          for (const pic of ['d_tree','d_house','d_pine','d_house','d_tree','d_pine','d_house']) {
+            row.append(dimg(pic, ''));
+          }
+          village.append(row);
+        }
+        const say = line => {
+          caption.textContent = T(line);
+          caption.style.setProperty('--hold', (2 + twice() / 1000 * 1.6) + 's');
+          caption.classList.remove('bounce');
+          void caption.offsetWidth;
+          caption.classList.add('bounce');
+          voice(FLINES[line] || MLINES[line]);
+        };
+        const beat = () => {
+          for (let i = 0; i < 3; i++) glide('triangle', [[0, 190], [.09, 76]], .14, i * .105);
+        };
+        let phase, cycle = 0, dragId = null, lastBeat = -Infinity;
+        const stage = name => {
+          dragId = null;
+          phase = D.dataset.heli = name;
+        };
+        const altitude = h => {
+          D.style.setProperty('--alt', (h * 6) + '%');
+          D.style.setProperty('--h-tilt', (16 - h * 32) + 'deg');
+          D.style.setProperty('--h-size', 1 - h * .36);
+        };
+        const ready = () => {
+          stage('pad');
+          altitude(0);
+          const turn = ++cycle;
+          after(3400, () => { if (turn === cycle && phase === 'pad') takeoff(); });
+        };
+        const takeoff = () => {
+          stage('lift');
+          beat();
+          altitude(1);
+          say('이륙해요!');
+          after(2300, () => {
+            stage('village');
+            altitude(.48);
+            say('하늘을 날아요!');
+            after(5100, hover);
+          });
+        };
+        const hover = () => {
+          stage('hover');
+          altitude(.28);
+          friend.replaceChildren(dimg(pick(['cat_1','rabbit_1','bear_1']), ''));
+          say('길 잃은 친구예요. 태워 줘요!');
+          const turn = cycle;
+          after(4500, () => { if (turn === cycle && phase === 'hover') rescue(); });
+        };
+        const rescue = () => {
+          stage('lower');
+          glide('sine', [[0, 810], [.85, 340]], .09);
+          after(1100, () => {
+            stage('board');
+            tone(740, .15, 'sine', .12);
+            after(550, () => {
+              stage('raise');
+              glide('sine', [[0, 340], [1, 980]], .09);
+              after(1400, () => {
+                stage('return');
+                sfx.yay();
+                altitude(.72);
+                after(2600, () => {
+                  stage('land');
+                  say('착륙해요!');
+                  altitude(0);
+                  after(2500, () => { say('도착했어요!'); ready(); });
+                });
+              });
+            });
+          });
+        };
+        const adjust = e => {
+          const r = D.getBoundingClientRect();
+          altitude(Math.max(0, Math.min(1, 1.15 - (e.clientY - r.top) / r.height * 1.35)));
+        };
+        flightTap = e => {
+          if (ride !== me) return;
+          if (phase === 'pad') return takeoff();
+          if (phase === 'hover') return rescue();
+          if (phase === 'village') { dragId = e.pointerId; adjust(e); }
+          if (performance.now() - lastBeat < 320) return;
+          lastBeat = performance.now();
+          beat();
+          hornB.animate([{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], 320);
+        };
+        flightDrag = e => {
+          if (ride === me && phase === 'village' && e.buttons && e.pointerId === dragId) adjust(e);
+        };
+        ready();
+
+      } else if (kind === 'sky') {
+        const after = later;
         const has = name => ASSETS.includes('assets/c_' + name + '.png');
         const capF = el('div', 'dsay', ''); D.append(capF);
         const sayF = t => { capF.textContent = T(t); capF.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); capF.classList.remove('bounce'); void capF.offsetWidth; capF.classList.add('bounce'); voice(FLINES[t]); };
@@ -4377,15 +4901,68 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           for (let k = 0; k < 7; k++) after(300 + k * 520 + Math.random() * 200, () => { const p = 2300 + Math.random() * 1100; glide('sine', [[0, p], [0.05, p * 1.25], [0.11, p * 0.9]], 0.05, 0); }); };
         const balloon = () => { if (!has('d_balloon')) return flock(); const ltr = Math.random() < 0.5, b = dimg('d_balloon', 'dfloat'); b.style.top = (6 + Math.random() * 8) + '%'; across(b, 9000, ltr); sayF('열기구가 지나가요!'); };
         const sights = () => { after(2600 + Math.random() * 2200, flock); after(9200 + Math.random() * 1800, () => (Math.random() < 0.45 ? balloon : flock)()); };      // while up high: something to see each time
-        if (!heli) {
+        {
           // the runway: a strip on the ground, there only near the airport
           const strip = el('div', 'dtex strip'), run = el('div', 'dtexin'); run.style.backgroundImage = 'url("' + U('assets/c_d_ground_' + (has('d_ground_runway') ? 'runway' : 'road') + '.png') + '")'; strip.append(run); ground.append(strip);
           const layS = () => { const main = ground.querySelector('.dtex.main') || ground.querySelector('.dtex'); strip.style.height = main.style.height; const th = strip.offsetWidth * 0.672; run.style.setProperty('--th', th + 'px'); run.style.top = (-th) + 'px'; run.style.height = 'calc(100% + ' + th + 'px)'; };
           layS(); addEventListener('resize', layS); ctx.cleanup.push(() => removeEventListener('resize', layS));
           const tower = has('d_tower') ? dimg('d_tower', 'dap a') : el('span', 'dap a', '🗼'), hall = has('d_terminal') ? dimg('d_terminal', 'dap b') : el('span', 'dap b', '🏢');
           ground.before(tower, hall, dimg('d_hangar', 'dap c'), dimg('d_windsock', 'dap d'));
-          const taxi = () => { D.classList.add('aground', 'onstrip', 'atport'); D.classList.remove('passing'); alt(0); pace(field, 0); pace(run, 0.22); after(3600, go); };
-          const go = () => { sayF('이륙해요!'); D.classList.add('passing'); ramp(run, 0.22, 2.6, 5200); hiss(5.6, 0.1, 0, 300, 1600); after(5400, lift); };
+          let ready = false, lastPuff = -Infinity, bankTimer = 0, finds = 0;
+          const bank = e => {
+            const r = D.getBoundingClientRect();
+            const side = Math.min(1, Math.max(-1,(e.clientX-r.left)/r.width*2-1));
+            D.style.setProperty('--steer', side*34+'deg');
+            if (!D.classList.contains('aground')) world.style.rotate = (-side*5)+'deg';
+            clearTimeout(bankTimer);
+            bankTimer = setTimeout(() => { world.style.rotate = ''; D.style.removeProperty('--steer'); }, 1050);
+          };
+          ctx.cleanup.push(()=>clearTimeout(bankTimer));
+          for (let i = 0; i < 4; i++) {
+            const cloud = dimg('d_cloud','air-trail');
+            cloud.style.cssText = '--out:'+ (i%2 ? 1 : -1) +';top:'+[28,39,46,32][i]+'%;animation-delay:-'+(i*2.25)+'s';
+            port.append(cloud);
+          }
+          const partClouds = e => {
+            if (performance.now()-lastPuff<470) return;
+            lastPuff = performance.now();
+            const r = D.getBoundingClientRect(), x = Math.max(.2,Math.min(.8,(e.clientX-r.left)/r.width));
+            for(const side of [-1,1]) {
+              const c = dimg('d_cloud','air-puff');
+              c.style.left = x*100+'%';
+              transient(c,[
+                {transform:'translate(-50%,-50%) scale(.42)',opacity:.5},
+                {transform:'translate('+(-50+side*55)+'%,-50%) scale(1)',opacity:1,offset:.48},
+                {transform:'translate('+(-50+side*165)+'%,-38%) scale(1.68)',opacity:0}
+              ],1100);
+            }
+            hiss(.42,.085,0,430,1600);
+            if (D.classList.contains('above') && !D.classList.contains('infog')) {
+              const target = [...port.querySelectorAll('.dflock, .dfloat')].find(obj => {
+                const b = obj.getBoundingClientRect();
+                return e.clientX >= b.left-12 && e.clientX <= b.right+12 && e.clientY >= b.top-12 && e.clientY <= b.bottom+12;
+              });
+              if (target) {
+                target.animate([{scale:1},{scale:1.22,translate:'0 -12px'},{scale:1}],650);
+                burst(D,e.clientX-r.left,e.clientY-r.top,['✨','⭐']);
+                tone(784,.24,'sine',.10);
+                return;
+              }
+              const sight = dimg(['d_balloon','d_plane_far','d_sun'][finds++%3], 'air-find');
+              sight.style.left = x*100+'%';
+              transient(sight,[{opacity:0,scale:.3},{opacity:1,scale:1,offset:.35},{translate:'-50% -120%',opacity:0}],1800);
+              tone(660,.18,'sine',.09); tone(990,.3,'sine',.07,.16);
+            }
+          };
+          flightTap = e => {
+            if (ready) { go(); return; }
+            bank(e);
+            if (!D.classList.contains('aground')) partClouds(e);
+            else if (performance.now()-lastPuff>350) { lastPuff=performance.now(); tone(784,.21,'sine',.09); }
+          };
+          flightDrag = bank;
+          const taxi = () => { ready = true; D.classList.add('aground', 'onstrip', 'atport'); D.classList.remove('passing'); alt(0); pace(field, 0); pace(run, 0.22); after(3600, () => { if (ready) go(); }); };
+          const go = () => { ready = false; D.querySelector('.dname').hidden = true; sayF('이륙해요!'); D.classList.add('passing'); ramp(run, 0.22, 2.6, 5200); hiss(5.6, 0.1, 0, 300, 1600); after(5400, lift); };
           const lift = () => { D.classList.remove('aground', 'onstrip', 'atport'); alt(17); pace(field, 1); after(3800, climb); };      // nose up: the ground drops away
           const climb = () => { alt(7); after(3200, () => through(true, fly)); };      // the land below, smaller and smaller, then into the cloud
           const fly = () => { alt(4); sayF('하늘을 날아요!'); sights(); after(HIGH, down); };
@@ -4394,25 +4971,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const final = () => { alt(0); D.classList.remove('passing'); D.classList.add('onstrip'); pace(run, 1.8); after(4600, touch); };
           const touch = () => { D.classList.add('aground'); pace(field, 0); tone(110, 0.2, 'sine', 0.18); hiss(0.5, 0.12, 0, 700, 300); ramp(run, 1.8, 0, 5200); after(5400, halt); };
           const halt = () => { D.classList.add('atport'); sayF('도착했어요!'); sfx.yay(); after(3600, taxi); };
-          after(60, taxi);
-        } else {
-          const pad = has('d_helipad') ? dimg('d_helipad', 'dpad') : el('div', 'dpad', 'H'); ground.after(pad);
-          D.classList.add('onpad'); pad.style.transition = 'none'; void pad.offsetWidth; pad.style.transition = '';      // it is simply there at the start
-          const sit = () => { D.classList.add('aground', 'onpad'); alt(0); pace(field, 0); after(3200, up); };
-          const up = () => { sayF('이륙해요!'); D.classList.remove('onpad'); alt(9); after(4400, off); };      // straight up: the pad sinks away below
-          const off = () => { D.classList.remove('aground'); alt(6); pace(field, 1); after(3400, () => through(true, fly)); };
-          const fly = () => { alt(4); sayF('하늘을 날아요!'); sights(); after(HIGH, down); };
-          const down = () => { sayF('착륙해요!'); alt(1); through(false, under); };
-          const under = () => { alt(4); after(3400, slow); };
-          const slow = () => { D.classList.add('aground'); ramp(field, 1, 0, 3400); alt(8); after(3600, land); };
-          const land = () => { D.classList.add('onpad'); alt(0); after(4400, halt); };      // the pad comes up from below
-          const halt = () => { tone(110, 0.2, 'sine', 0.18); sayF('도착했어요!'); sfx.yay(); after(3400, sit); };
-          after(60, sit);
+          taxi();
         }
       }
       // ---- to the moon and back ----
       if (kind === 'space') {
-        const after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms)), has = name => ASSETS.includes('assets/c_' + name + '.png');
+        const after = later, has = name => ASSETS.includes('assets/c_' + name + '.png');
         const capR = el('div', 'dsay', ''); D.append(capR);
         const sayR = (t, key) => { capR.textContent = T(t); capR.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); capR.classList.remove('bounce'); void capR.offsetWidth; capR.classList.add('bounce'); if (key) voice(key); };
         move.append(el('div', 'dblue'));      // the sky over the launch site, which thins out into space
@@ -4429,7 +4993,167 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const land = () => { D.classList.add('aground', 'atpad'); loud(0.7, 2.5); hiss(3, 0.14, 0, 900, 200); after(2200, () => earth.classList.remove('near')); after(4600, () => { sayR('도착했어요!', 'y_arrive'); sfx.yay(); after(3600, onPad); }); };
         after(60, onPad);
       }
-      // a touch: the horn, and the vehicle leans towards the finger
+      // ---- each vehicle's own play: one touch changes the scene itself (no words, no new files) ----
+      // The boat, the aeroplane and the helicopter have theirs elsewhere.
+      const vplay = (() => {
+        const id = v.id; if (['boat', 'airplane', 'helicopter'].includes(id)) return null;
+        const L = el('div', 'vp vp-' + id); world.parentNode.append(L);      // inside the window: under the frame and the dashboard
+        const add = (cls, ms, into) => { const e = el('i', cls); (into || L).append(e); if (ms) later(ms, () => e.remove()); return e; };
+        const have = n => ASSETS.includes('assets/c_' + n + '.png');
+        const FRIENDS = ['rabbit', 'dog', 'cat', 'bear', 'panda', 'pig', 'duck', 'sheep'].filter(a => have(a + '_1'));
+        const friend = cls => FRIENDS.length ? dimg(pick(FRIENDS) + '_1', cls) : el('i', cls + ' vp-blob');
+        const size = () => [D.offsetWidth, D.offsetHeight];
+        const road = () => { return G && !G.crossing() ? G : null; };      // nothing is set down where a crossing lies
+        const far = () => Math.max(120, D.offsetHeight * 0.5) * 0.97 / Math.sin(84 * Math.PI / 180);      // the length of the ground, as the ride measures it
+        // something standing on the ground: the ride moves the outer one, the inner one is ours to animate
+        const stand = (cls, x, w, y, inner) => { const g = road(); if (!g) return null; const o = el('i', 'vp-it'), b = inner || el('b', cls); if (inner) inner.classList.add(...cls.split(' ')); o.append(b); const it = g.put(o, x, w, y); it.b = b; return it; };
+        const whenNear = (it, fn) => { const tick = () => { if (!it.e.isConnected) return; const b = it.e.getBoundingClientRect(), r = D.getBoundingClientRect(); if (b.bottom - r.top > r.height * 0.5 && b.width > r.width * 0.07) return fn(); later(220, tick); }; later(220, tick); };
+        const fly = (node, x0, y0, x1, y1, ms, s1) => { node.classList.add('vp-fly'); node.style.left = x0 + 'px'; node.style.top = y0 + 'px'; L.append(node);
+          node.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, { transform: 'translate(calc(-50% + ' + (x1 - x0) + 'px), calc(-50% + ' + (y1 - y0) + 'px)) scale(' + (s1 == null ? 0.5 : s1) + ')' }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }); return node; };
+        const mid = node => { const a = D.getBoundingClientRect(), b = node.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2]; };
+        let n = 0, until = 0, lastAt = 0; const hold = ms => { until = performance.now() + ms; };
+        const mine = []; const live = () => { for (let i = mine.length - 1; i >= 0; i--) if (!mine[i].e.isConnected) mine.splice(i, 1); return mine; };
+
+        const PLAY = {
+          // the train: into a tunnel and out again, then over a bridge, turn and turn about
+          train() {
+            hold(4300); glide('sine', [[0, 660], [0.45, 660]], 0.12, 0); glide('sine', [[0, 880], [0.45, 880]], 0.08, 0);
+            if (n % 2) {
+              const t = add('vp-tunnel vp-cover', 4300); add('vp-mouth', 0, t); add('vp-dark', 0, t); for (let i = 0; i < 4; i++) add('vp-lamp', 0, t).style.animationDelay = (1 + i * 0.45) + 's'; add('vp-exit', 0, t);
+              hiss(2.4, 0.07, 0.9, 200, 320); later(3300, () => { tone(1320, 0.14, 'sine', 0.1); tone(1760, 0.2, 'sine', 0.07, 0.1); });
+            } else {
+              const b = add('vp-bridge vp-cover', 4300); add('vp-river l', 0, b); add('vp-river r', 0, b); add('vp-truss l', 0, b); add('vp-truss r', 0, b);
+              for (let i = 0; i < 9; i++) { tone(150, 0.05, 'square', 0.06, 0.5 + i * 0.36); tone(120, 0.05, 'square', 0.05, 0.6 + i * 0.36); }
+            }
+          },
+          // the rocket: each touch catches a star; five of them light a planet
+          rocket() {
+            const [W, H] = size(), side = Math.min(W, H * 0.6), cx = W / 2, cy = H * 0.36, R = side * 0.315 * 0.74, got = L.querySelectorAll('.vp-star').length;
+            if (got >= 5) return true;
+            const a = (-150 + got * 30) * Math.PI / 180, s = dimg('d_star', 'vp-star'); s.style.width = (side * 0.085) + 'px';
+            fly(s, cx + (Math.random() - 0.5) * R, cy + R * 0.5, cx + Math.cos(a) * R, cy + Math.sin(a) * R, 650, 1); s.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 300 });
+            tone(880 * Math.pow(1.122, got), 0.16, 'sine', 0.13, 0.45); tone(1760 * Math.pow(1.122, got), 0.2, 'sine', 0.05, 0.5); hold(500);
+            if (got < 4) return;
+            hold(5200); later(900, () => {
+              L.querySelectorAll('.vp-star').forEach((e, i) => { const [x, y] = mid(e); e.animate([{ transform: getComputedStyle(e).transform }, { transform: getComputedStyle(e).transform + ' translate(' + (cx - x) + 'px, ' + (cy - y) + 'px) scale(.1)', opacity: 0 }], { duration: 600, delay: i * 70, easing: 'ease-in', fill: 'forwards' }); });
+              sfx.yay(); later(1100, () => L.querySelectorAll('.vp-star').forEach(e => e.remove()));
+              if (move.querySelector('.dorb.near')) return burst(D, cx, cy, ['⭐', '✨', '🌟']);      // the moon or the earth is at the window just now
+              const p = have('d_planet') ? dimg('d_planet', 'vp-planet') : el('i', 'vp-planet vp-blob'); p.style.filter = 'hue-rotate(' + ((n * 67) % 360) + 'deg)'; p.style.width = (side * 0.3) + 'px'; p.style.left = cx + 'px'; p.style.top = cy + 'px'; L.append(p); later(4200, () => p.remove());
+              glide('sine', [[0, 220], [2, 440], [4, 180]], 0.06, 0.6);
+            });
+          },
+          // the car: rain on the glass and the wiper sweeps it off; mud on the glass and the car wash rinses it
+          car() {
+            const dirt = L.querySelector('.vp-dirt');
+            if (!dirt) {
+              const mud = L._mud = !L._mud, d = add('vp-dirt vp-cover ' + (mud ? 'mud' : 'rain'));
+              for (let i = 0; i < (mud ? 7 : 16); i++) { const s = add('vp-spot', 0, d); s.style.left = (6 + Math.random() * 84) + '%'; s.style.top = (mud ? 8 + Math.random() * 30 : 6 + Math.random() * 46) + '%'; s.style.animationDelay = (i * 0.05) + 's'; s.style.setProperty('--s', (0.6 + Math.random() * 0.9).toFixed(2)); }
+              if (mud) { tone(90, 0.16, 'sine', 0.16); hiss(0.25, 0.1, 0, 500, 300); } else hiss(1.2, 0.05, 0, 2600, 3200);
+              return hold(650);
+            }
+            if (dirt.classList.contains('mud')) {
+              hold(2500); const f = add('vp-foam vp-cover', 2500); for (let i = 0; i < 14; i++) { const s = add('vp-bubble', 0, f); s.style.left = (Math.random() * 92) + '%'; s.style.top = (4 + Math.random() * 48) + '%'; s.style.animationDelay = (i * 0.05) + 's'; }
+              hiss(1.6, 0.06, 0.2, 1800, 2400); later(1100, () => { add('vp-rinse', 0, f); dirt.classList.add('off'); }); later(2100, () => { dirt.remove(); const [W, H] = size(); burst(D, W / 2, H * 0.3, ['✨', '💧', '✨']); sfx.pop(); });
+            } else {
+              hold(1500); add('vp-wiper', 1500); dirt.classList.add('off'); [0, 0.55].forEach(t => glide('sine', [[0, 520], [0.4, 760]], 0.05, t)); later(1300, () => dirt.remove());
+            }
+          },
+          // the bus: the bell, the door opens and a friend gets on; when the seats are full they all get off
+          bus() {
+            const seats = L.querySelector('.vp-seats') || add('vp-seats'), door = L.querySelector('.vp-door') || add('vp-door'), riders = [...seats.children];
+            const open = ms => { door.classList.add('open'); later(ms, () => door.classList.remove('open')); };
+            tone(880, 0.18, 'sine', 0.12); tone(660, 0.26, 'sine', 0.12, 0.2);
+            if (riders.length < 3) {
+              hold(1700); open(1500); const f = friend('vp-rider'), [W, H] = size(); f.style.visibility = 'hidden'; seats.append(f);
+              later(350, () => { const [x, y] = mid(f), g = f.cloneNode(true); g.style.visibility = ''; g.style.width = f.offsetWidth + 'px'; fly(g, W * 0.93, H * 0.5, x, y, 850, 1); later(870, () => { g.remove(); f.style.visibility = ''; tone(1040, 0.1, 'sine', 0.1); }); });
+            } else {
+              hold(2700); open(2500); const [W, H] = size();
+              riders.forEach((f, i) => later(350 + i * 550, () => { const [x, y] = mid(f), g = f.cloneNode(true); g.style.width = f.offsetWidth + 'px'; f.remove(); fly(g, x, y, W * 0.93, H * 0.5, 800, 0.7); tone(784 + i * 131, 0.1, 'sine', 0.1); later(820, () => g.remove()); }));
+              later(2100, () => { burst(D, W * 0.86, H * 0.42, ['💖', '✨', '👋']); sfx.pop(); });
+            }
+          },
+          // the taxi: the touch picks where to go; it shows on the little screen and then really comes up beside the road
+          taxi() {
+            const g = road(); if (!g) return false;
+            const PLACES = ['d_house', 'q_hospital', 'd_tree', 'q_firestation', 'q_policestation', 'd_pine'].filter(have), name = PLACES[n % PLACES.length]; if (!name) return false;
+            const nav = L.querySelector('.vp-nav') || add('vp-nav'); nav.textContent = ''; nav.append(dimg(name, '')); nav.classList.remove('bounce', 'there'); void nav.offsetWidth; nav.classList.add('on', 'bounce');
+            tone(1175, 0.1, 'sine', 0.11); tone(1568, 0.14, 'sine', 0.09, 0.1); hold(2600);
+            const it = stand('vp-place', 0.37, /^d_(tree|pine)$/.test(name) ? 0.24 : 0.36, 0, dimg(name, '')); if (!it) return; const turn = n;
+            whenNear(it, () => { it.b.classList.add('vp-hop'); const [x, y] = mid(it.e); burst(D, x, y, ['💖', '✨']); tone(1047, 0.12, 'sine', 0.11); tone(1568, 0.2, 'sine', 0.09, 0.12); if (turn === n) { nav.classList.add('there'); later(1600, () => { if (turn === n) nav.classList.remove('on', 'there'); }); } });
+            later(12000, () => { if (turn === n) nav.classList.remove('on', 'there'); });
+          },
+          // the lorry: every box makes it heavier and lower; the fourth touch tips the whole load out
+          truck() {
+            const bed = L.querySelector('.vp-load') || add('vp-load'), boxes = [...bed.children], [W, H] = size();
+            if (boxes.length < 3) {
+              hold(900); const b = add('vp-box', 0, bed); b.style.setProperty('--h', ((n * 47) % 60 - 20) + 'deg'); tone(150 - boxes.length * 25, 0.18, 'sine', 0.18, 0.28); hiss(0.12, 0.1, 0.28, 400, 200);
+              later(300, () => move.animate([{ translate: '0 0' }, { translate: '0 ' + (0.6 + boxes.length * 0.5) + '%' }, { translate: '0 0' }], { duration: 420, easing: 'ease-out' }));
+            } else {
+              hold(2300); bed.classList.add('tip'); for (let i = 0; i < 6; i++) { tone(200 + i * 20, 0.05, 'square', 0.06, 0.2 + i * 0.14); hiss(0.06, 0.07, 0.2 + i * 0.14, 900, 500); }
+              later(1300, () => { bed.textContent = ''; bed.classList.remove('tip'); burst(D, W * 0.18, H * 0.5, ['📦', '✨', '💖']); sfx.pop(); move.animate([{ translate: '0 0' }, { translate: '0 -1.2%' }, { translate: '0 0' }], { duration: 500, easing: 'ease-out' }); });
+            }
+          },
+          // the tractor: a touch sows a row, and makes every row already in the field grow; ripe ones are pulled up
+          tractor() {
+            const g = road(); if (!g) return false; const [W, H] = size(), F = far(); let pulled = 0;
+            live().forEach(it => { const s = it.s = (it.s || 1) + 1; if (s < 4) { it.b.className = 'vp-crop s' + s; return; }
+              if (it.done) return; it.done = true; const [x, y] = mid(it.e); it.b.classList.add('out'); const c = el('i', 'vp-carrot'); later(pulled * 90, () => { fly(c, x, y, W * 0.5, H * 0.66, 620, 0.6); later(640, () => c.remove()); }); pulled++; later(500, () => g.drop(it)); });
+            if (live().length < 30) [[-0.25, 0], [0.25, 0], [-0.31, 0.1], [0.31, 0.1], [-0.25, 0.2], [0.25, 0.2]].forEach(([x, y]) => { const it = stand('vp-crop s1', x, 0.085, F * y); if (it) mine.push(it); });
+            if (pulled) { hold(900); for (let i = 0; i < Math.min(pulled, 5); i++) tone(520 + i * 90, 0.08, 'triangle', 0.1, i * 0.09); later(650, () => { sfx.pop(); burst(D, W * 0.5, H * 0.6, ['🥕', '✨']); }); }
+            else { hold(450); tone(330, 0.08, 'triangle', 0.1); tone(440, 0.1, 'triangle', 0.08, 0.08); }
+          },
+          // the bicycle: the bell, and flowers come out along both sides of the way, a new colour each time
+          bicycle() {
+            const g = road(); if (!g) return false; const F = far();
+            [0, 1, 2, 3].forEach(k => tone(2200 + (k % 2) * 300, 0.12, 'sine', 0.16, k * 0.08)); hold(700);
+            if (live().length < 36) for (let i = 0; i < 6; i++) { const it = stand('vp-flower c' + (n % 5), (i % 2 ? 1 : -1) * (0.2 + (i % 3) * 0.035), 0.06, F * (0.06 + i * 0.1)); if (it) { it.b.style.animationDelay = (i * 0.07) + 's'; mine.push(it); } }
+            if (n % 3 === 0) { const b = add('vp-butterfly', 4200); b.style.top = (18 + Math.random() * 16) + '%'; if (n % 2) b.classList.add('rtl'); }
+          },
+          // the motorbike: each touch soon after the last is one gear up; the road swings wider and the wind rushes faster
+          motorcycle() {
+            const now = performance.now(), gear = L._gear = now - lastAt < 2600 ? Math.min(3, (L._gear || 1) + 1) : 1, ms = 2300 - gear * 300, a = 1 + gear * 0.9, s = 1 + gear * 1.1; hold(420);
+            move.getAnimations().forEach(x => { if (x.id === 'vp-sway') x.cancel(); });
+            move.animate([{ rotate: '0deg', translate: '0 0' }, { rotate: a + 'deg', translate: -s + '% 0', offset: 0.25 }, { rotate: -a + 'deg', translate: s + '% 0', offset: 0.75 }, { rotate: '0deg', translate: '0 0' }], { duration: ms, easing: 'ease-in-out', id: 'vp-sway' });
+            L.querySelectorAll('.vp-wind').forEach(e => e.remove()); add('vp-wind vp-cover g' + gear, ms);
+            glide('sawtooth', [[0, 90 + gear * 30], [0.5, 200 + gear * 70], [ms / 1000, 110 + gear * 30]], 0.08, 0); hiss(ms / 1000, 0.03 + gear * 0.015, 0, 400, 1200);
+            if (gear === 3) later(ms - 300, () => { const [W, H] = size(); burst(D, W / 2, H * 0.4, ['💨', '✨']); });
+          },
+          // the fire engine: water goes where the finger points; three goes and a rainbow stands in the sky
+          fire(px, py) {
+            const [W, H] = size(), x1 = W * Math.min(0.9, Math.max(0.1, px)), y1 = H * Math.min(0.5, Math.max(0.16, py)), x0 = W * 0.5, y0 = H * 0.64; hold(750);
+            for (let k = 0; k < 8; k++) later(k * 70, () => { const w = have('q_water') ? dimg('q_water', 'vp-drop') : el('i', 'vp-drop vp-blob'); fly(w, x0, y0, x1 + (Math.random() - 0.5) * W * 0.06, y1, 460, 1.3); later(480, () => w.remove()); hiss(0.18, 0.05, 0, 1800, 2600); });
+            later(520, () => add('vp-splash', 600).style.cssText = 'left:' + x1 + 'px;top:' + y1 + 'px');
+            const bow = L.querySelector('.vp-bow') || add('vp-bow'), lv = bow._lv = Math.min(3, (bow._lv || 0) + 1); later(500, () => { bow.style.opacity = lv / 3; });
+            if (lv === 3) { hold(3200); later(900, () => { sfx.yay(); burst(D, W / 2, H * 0.3, ['🌈', '✨', '💧']); }); later(3000, () => { bow.style.opacity = 0; bow._lv = 0; }); }
+          },
+          // the ambulance: a poorly friend on the stretcher; a plaster, then the thermometer, then well again
+          ambulance() {
+            const bed = L.querySelector('.vp-cot') || add('vp-cot'), step = bed._step = (bed._step || 0) + 1, [W, H] = size();
+            if (step === 1) { bed.textContent = ''; bed.append(friend('vp-patient')); bed.className = 'vp-cot on sick'; tone(392, 0.2, 'sine', 0.1); tone(330, 0.3, 'sine', 0.1, 0.2); return hold(700); }
+            if (step === 2) { if (have('q_plaster')) bed.append(dimg('q_plaster', 'vp-plaster')); else add('vp-plaster vp-blob', 0, bed); bed.classList.add('s2'); sfx.pop(); return hold(600); }
+            if (step === 3) { if (have('q_thermo')) bed.append(dimg('q_thermo', 'vp-thermo')); else add('vp-thermo vp-blob', 0, bed); bed.classList.add('s3'); [0, 0.25, 0.5].forEach(t => tone(1320, 0.08, 'sine', 0.09, t)); return hold(800); }
+            hold(3000); bed.querySelectorAll('.vp-plaster, .vp-thermo').forEach(e => e.remove()); bed.className = 'vp-cot on well'; const [x, y] = mid(bed); burst(D, x, y, ['💖', '✨', '💖']); sfx.yay();
+            later(2600, () => { bed.classList.remove('on'); bed._step = 0; });
+          },
+          // the police car: the lamp finds footprints on the road; the third trail leads to a bush where a friend is hiding
+          police() {
+            const g = road(); if (!g) return false; const F = far(), c = L._clue = (L._clue || 0) + 1; hold(900);
+            add('vp-beam', 900); tone(990, 0.07, 'sine', 0.09); tone(1320, 0.09, 'sine', 0.08, 0.09);
+            for (let i = 0; i < 5; i++) { const it = stand('vp-print' + (i % 2 ? ' r' : ''), (i % 2 ? 0.035 : -0.005) + (c === 3 ? i * 0.035 : 0), 0.035, F * (0.52 - i * 0.1)); if (it) { it.b.style.animationDelay = (i * 0.09) + 's'; later(i * 90, () => tone(700 - i * 40, 0.04, 'triangle', 0.06)); } }
+            if (c < 3) return;
+            L._clue = 0; const bush = stand('vp-bush', 0.3, 0.2, F * 0.04, have('d_tree') ? dimg('d_tree', '') : el('b', 'vp-blob')); if (!bush) return;
+            whenNear(bush, () => { bush.b.classList.add('vp-rustle'); hiss(0.5, 0.06, 0, 2000, 3000); later(600, () => { const f = friend('vp-peek'); bush.e.append(f); const [x, y] = mid(bush.e); burst(D, x, y, ['⭐', '✨', '💛']); sfx.yay(); }); });
+          }
+        };
+        return { play(px, py) { if (performance.now() < until) return true; const fn = PLAY[id]; if (!fn) return false; n++; const r = fn(px, py) !== false; lastAt = performance.now(); if (!r) n--; return r; } };
+      })();
+      // true: the touch has done its own thing (the plain horn is left out); false: nothing of ours, sound the horn as before
+      const playVehicleTap = e => {
+        if (!vplay || hornB.contains(e.target)) return false;
+        if (waitTap || D.classList.contains('stopped')) return false;      // at a red light or at work: nothing may cover it
+        const r = D.getBoundingClientRect();
+        return vplay.play((e.clientX - r.left) / (r.width || 1), (e.clientY - r.top) / (r.height || 1));
+      };
       let lastHonk = 0, back0 = null, honkBuf = null; if (kind === 'road') loadClip('assets/v_car.mp3').then(b => { honkBuf = b; }, () => {});
       const HONK = { bus: 0.74, truck: 0.6, fire: 0.66, tractor: 0.7, ambulance: 0.9, police: 1.06, motorcycle: 1.3 };
       const realHonk = () => { const a = audio(), one = a.createBufferSource(), g1 = a.createGain(), t = a.currentTime, r = HONK[v.id] || 1, len = 0.3 / r; one.buffer = honkBuf; one.playbackRate.value = r; g1.gain.setValueAtTime(0.0001, t); g1.gain.linearRampToValueAtTime(0.5, t + 0.012); g1.gain.setValueAtTime(0.5, t + len - 0.07); g1.gain.linearRampToValueAtTime(0.0001, t + len); one.connect(g1); g1.connect(fxOut()); one.start(t, 1.9, 0.3); };
@@ -4447,11 +5171,28 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         if (kind === 'space') D.style.setProperty('--alt', (-y * 14).toFixed(1) + '%');
         clearTimeout(back0); back0 = setTimeout(() => { D.style.setProperty('--steer', '0deg'); D.style.setProperty('--lane', '0%'); if (kind === 'space') D.style.setProperty('--alt', '0%'); }, 900);
       };
-      D.addEventListener('pointerdown', e => { honk(); lean(e); hornB.classList.remove('bounce'); void hornB.offsetWidth; hornB.classList.add('bounce'); });
-      D.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) lean(e); });
+      const finishTask = () => {
+        const fn = waitTap;
+        waitTap = null;
+        fn();
+      };
+      D.addEventListener('pointerdown', e => {
+        if (waitTap) return finishTask();
+        if (flightTap) return flightTap(e);
+        if (!(ocean ? playSea(e) : playVehicleTap(e))) honk();
+        lean(e);
+        hornB.classList.remove('bounce'); void hornB.offsetWidth; hornB.classList.add('bounce');
+      });
+      D.addEventListener('pointermove', e => {
+        if (e.pointerType === 'mouse' && !e.buttons || waitTap) return;
+        if (flightDrag) return flightDrag(e);
+        lean(e);
+        if (ocean) ocean.steer((e.clientX-D.getBoundingClientRect().left)/D.offsetWidth*2-1);
+      });
+      ctx.cleanup.push(()=>clearTimeout(back0));
       // ---- work to do ----
       const steps = MISSION[v.id] || []; if (!G || kind === 'sky' || kind === 'space') return;
-      const after = (ms, fn) => mt.push(setTimeout(() => { if (ride === me) fn(); }, ms));
+      const after = later;
       const cap = el('div', 'dsay', ''); D.append(cap);
       const tellD = t => { cap.textContent = T(t); cap.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); cap.classList.remove('bounce'); void cap.offsetWidth; cap.classList.add('bounce'); voice(MLINES[t]); };
       const pan = el('div', 'dpan'), panIn = el('div', 'dpanin'), panLand = el('div', 'dpanland');
@@ -4498,7 +5239,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         return d;
       };
       const thing = ch => { if (ch === 'q_ducks') return ducks(); if (ch === 'q_cows') return cows(); if (ch === 'q_treecat') return treecat(); if (ch === 'q_sick') return animalPic(true); if (ch === 'q_happy' || ch === 'q_rider') return animalPic(false); if (/^[qd]_/.test(ch)) return dimg(ch, 'dpic'); const a = artSrc(ch); if (!a) return el('span', 'dpic', ch); const im = document.createElement('img'); im.className = 'dpic'; illustrate(im, a); im.alt = ''; im.draggable = false; return im; };
-      let at = 0, waitTap = null, won = 0;
+      let at = 0, won = 0;
       const THIEVES = ['q_thief', 'q_thief_fox', 'q_thief_wolf', 'q_thief_cat', 'q_thief_weasel'].filter(n => ASSETS.includes('assets/c_' + n + '.png'));
       const TEDDY = ASSETS.includes('assets/c_q_teddy.png') ? 'q_teddy' : '🧸', BROKEN = ASSETS.includes('assets/c_q_brokencar.png') ? 'q_brokencar' : '🚙';
       const BOX = ASSETS.includes('assets/c_q_box.png') ? 'q_box' : '📦', EACH = v.id !== 'police';
@@ -4522,8 +5263,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       if (!ASSETS.includes('assets/c_d_tree.png') || !ASSETS.includes('assets/c_cat_1.png')) delete ERRANDS.treecat;
       if (!ASSETS.includes('assets/c_d_cow.png')) delete ERRANDS.cows;
       if (!ERRANDS.ducks) delete ERRANDS.swim;
-      const POOL = { police: ['thief', 'lost', 'ducks', 'toy', 'car', 'treecat'], car: ['lost', 'ducks', 'toy'], truck: ['parcel', 'car', 'ducks'], tractor: ['carrot', 'cows', 'ducks'], bicycle: ['letter', 'ducks', 'toy'], motorcycle: ['pizza', 'ducks', 'toy'],
-        fire: ['treecat', 'ducks'], ambulance: ['ducks'], bus: ['ducks', 'car'], taxi: ['ducks', 'toy'], train: ['cows', 'ducks'], boat: ['swim'] };
+      const POOL = {
+        police:['thief','lost','treecat'], car:['car','lost','ducks'], truck:['parcel','car'],
+        tractor:['carrot','cows'], bicycle:['letter','ducks'], motorcycle:['pizza','toy'],
+        fire:['treecat'], ambulance:[], bus:['ducks','lost'], taxi:['toy','lost'],
+        train:['cows'], boat:['swim']
+      };
       const pool = (POOL[v.id] || []).filter(k => ERRANDS[k]), only = v.id === 'police' || !steps.length; if (only && !pool.length) return;
       let queue = [], lastErrand = '', wasExtra = true, bi = 0;
       const nextStep = () => {      // the vehicle's own job, and now and then something else that turns up on the way
@@ -4537,7 +5282,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const tally = el('div', 'dtally', ''); tally.hidden = true; D.append(tally);
       let here = null;
       const score = (icon, each) => { won++; if (each) { tally.classList.add('row'); tally.querySelectorAll('b').forEach(b => b.remove()); const kept = [...tally.children]; if (kept.length >= 4) kept[0].remove(); tally.append(icon, el('b', '', String(won))); } else { tally.classList.remove('row'); tally.textContent = ''; tally.append(icon, el('b', '', String(won))); } tally.hidden = false; D.classList.add('tallied'); tally.classList.remove('bounce'); void tally.offsetWidth; tally.classList.add('bounce'); };
-      D.addEventListener('pointerdown', () => { if (waitTap) { const fn = waitTap; waitTap = null; fn(); } });
+
       const go = wait => after(wait, () => {
         if (G.crossing()) return go(1500);      // not while a crossroads is coming up
         G.hold = true;
@@ -4560,6 +5305,23 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const needTap = !!(st.act || (st.drop && pass._ch)), lead = needTap ? 150 : 900;
           const doIt = () => {
           let stay = 3600;
+          if (atSea && st.drop) {
+            // Each stop has a different response when the passenger goes ashore.
+            const [x,y,a] = mid();
+            if (st.pic === 'd_lighthouse') {
+              const beam = el('i','sea-beacon');
+              beam.style.left = x+'px'; beam.style.top = (y-a.height*.05)+'px';
+              transient(beam,[{rotate:'-30deg',opacity:0},{rotate:'0deg',opacity:1},{rotate:'40deg',opacity:0}],2350);
+              tone(740,.34,'sine',.1); tone(990,.4,'sine',.09,.35);
+            } else {
+              const art = st.pic === 'd_harbor' ? 'p_box' : st.pic === 'd_beach' ? 'd_sailboat' : 'd_dolphin';
+              const item = dimg(art,'sea-jump');
+              item.style.left='10%'; item.style.top='45%';
+              const path = art === 'p_box' ? ['0% 75%','45% -100%','150% -35%'] :
+                art === 'd_sailboat' ? ['-80% 25%','35% 18%','160% 10%'] : ['0 25%','40% -80%','120% 15%'];
+              transient(item,path.map((translate,i)=>({translate,opacity:i===1?1:0})),2300);
+            }
+          }
           if (st.act === 'water') {
             for (let k = 0; k < 11; k++) after((needTap ? 100 : 500) + k * 170, () => {
               const [x, y, a] = mid(), w = dimg('q_water', 'dwater'), x0 = a.width * 0.5, y0 = a.height * 0.66; w.style.left = x0 + 'px'; w.style.top = y0 + 'px'; D.append(w); hiss(0.2, 0.06, 0, 1800, 2600);
@@ -4615,7 +5377,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           // waits for a touch
           const hint = ASSETS.includes('assets/c_d_tap.png') ? dimg('d_tap', 'dtap') : el('div', 'dtap', '👆'), [hx, hy] = mid(); hint.style.left = hx + 'px'; hint.style.top = hy + 'px'; D.append(hint);
           const mine = waitTap = () => { hint.remove(); tone(880, 0.1, 'sine', 0.14); doIt(); };
-          const nag = () => after(9000, () => { if (waitTap === mine) { tellD(st.line); nag(); } }); nag();
+          after(4800 + twice(), () => { if (waitTap === mine) finishTask(); });
         };
       });
       go(3000);
