@@ -1634,29 +1634,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 @keyframes hPoint { to { translate:-.6cqmin 1.4cqmin; } }
 .v-helicopter[data-heli]:not([data-heli=pad]) .dname { visibility:hidden; }
 .drive.v-helicopter[data-heli] :is(.dname,.dsay) { top:6%; padding:4px 12px; font-size:clamp(14px,min(5vw,5cqh),26px); line-height:1.1; }
-.v-helicopter .h-jobs {
-  display:none; position:absolute; left:50%; translate:-50% 0; top:19%; z-index:6;
-  gap:clamp(6px,2cqw,18px); width:max-content;
-}
-.v-helicopter[data-heli=pad] .h-jobs { display:flex; }
-.h-jobs button {
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  width:min(27cqw,31cqh,136px); padding:clamp(3px,1cqmin,7px) 2px;
-  border:clamp(2px,.58cqmin,3px) solid var(--hc-line); border-radius:clamp(13px,4cqmin,25px);
-  color:#233d54; font:clamp(12px,3.6cqmin,20px)/1.08 var(--display); white-space:pre-line;
-  background:#fffef5; box-shadow:0 3px 0 #25486580;
-}
-.h-jobs button[aria-current=true] { background:#ffed94; box-shadow:0 3px 0 #c28322,0 0 0 3px #fff9; }
-.h-jobs button:active { scale:.96; }
-.h-jobs :is(img,svg) { width:min(13cqw,11cqh,64px); aspect-ratio:1; pointer-events:none; }
 .drive.v-helicopter[data-heli] .dsay { box-sizing:border-box; max-width:88%; text-wrap:balance; }
-.drive.v-helicopter[data-heli=pad] :is(.dname,.dsay) { top:3%; }
-@container (aspect-ratio > 1) {
-  .v-helicopter .h-jobs { top:20%; }
-  .h-jobs button { width:min(25cqw,42cqh,174px); flex-direction:row; padding:2px 4px; height:clamp(44px,17cqh,90px); }
-  .h-jobs :is(img,svg) { width:min(12cqh,56px); }
-  .drive.v-helicopter[data-heli=pad] .dsay { top:1.6%; font-size:min(4.4cqh,22px); padding:2px 10px; }
-}
 .v-helicopter .h-patient { aspect-ratio:1; }
 .v-helicopter .h-patient img { position:absolute; inset:0; width:100%; transition:opacity .28s; }
 .h-patient .h-wave, .h-patient.well .h-bed { opacity:0; }
@@ -1917,7 +1895,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
-  const EN = {"그림 스타일":"Illustrations","만화풍":"Comic","수채화풍":"Watercolor","보호자 설정 · 꾹 누르기":"Grown-ups: press and hold for settings","받기 · 꾹 누르기":"Download: press and hold","그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.":"Saving the pictures and voices on this device lets the playground open without the internet. Without saving, it still works while you are online.","동물 고르기":"Choose an animal","나는 누굴까요?":"Who am I?","나는 고기가 좋아요. 냠냠!":"I love meat. Yum yum!","나는 생선이 좋아요. 냠냠!":"I love fish. Yum yum!","나는 대나무가 좋아요. 냠냠!":"I love bamboo. Yum yum!","나는 꿀이 좋아요. 냠냠!":"I love honey. Yum yum!","나는 당근이 좋아요. 냠냠!":"I love carrots. Yum yum!","나는 풀이 좋아요. 냠냠!":"I love grass. Yum yum!","나는 모이가 좋아요. 냠냠!":"I love seeds. Yum yum!","나는 바나나가 좋아요. 냠냠!":"I love bananas. Yum yum!","나는 벌레가 좋아요. 냠냠!":"I love bugs. Yum yum!","나는 열매가 좋아요. 냠냠!":"I love berries. Yum yum!","나는 새우가 좋아요. 냠냠!":"I love shrimp. Yum yum!","나는 사과가 좋아요. 냠냠!":"I love apples. Yum yum!","나는 우유가 좋아요. 냠냠!":"I love milk. Yum yum!","콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음과 합성 효과음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons and synthesized effects","꾹 누르기":"hold","이제 너무 졸려요. 안녕~":"I am so sleepy now. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","친구가 버스에 타요":"A friend gets on the bus","친구가 내려요. 안녕!":"Our friend gets off. Bye-bye!","손님을 태워요":"Let's pick up a passenger","친구가 배에 타요":"A friend gets on the boat","섬에 도착했어요!":"We are at the island!","등대에 도착했어요!":"We are at the lighthouse!","항구에 도착했어요!":"We are at the harbor!","바닷가에 도착했어요!":"We are at the beach!","집에 도착했어요!":"We're home!","친구가 기차에 타요":"A friend gets on the train","기차역에 도착했어요":"We've arrived at the station","기차역":"Station","셋!":"Three!","둘!":"Two!","하나!":"One!","발사!":"Blast off!","우주에 왔어요!":"We are in space!","달에 도착했어요!":"We've reached the moon!","지구로 돌아가요!":"Let's go back to Earth!","이륙해요!":"Taking off!","하늘을 날아요!":"We are flying!","착륙해요!":"Coming in to land!","도착했어요!":"We have arrived!","빨간불! 멈춰요":"Red light! Stop","초록불! 출발!":"Green light! Go!","불이 났어요! 물을 뿌려요!":"Fire! Spray the water!","불을 다 껐어요!":"The fire is out!","소방서에 왔어요":"Back at the fire station","아픈 친구를 태워요":"Let's take the sick friend to the hospital","병원에 도착했어요":"We are at the hospital","도둑 잡아라!":"Catch the thief!","길 잃은 친구예요. 태워 줘요!":"A friend is lost. Let's give a ride!","집에 데려다줬어요!":"We took our friend home!","오리 가족이 길을 건너요. 멈춰요!":"A duck family is crossing. Stop!","모두 안전하게 건넜어요!":"Everyone crossed safely!","곰 인형이 떨어져 있어요. 주워요!":"A teddy bear is on the road. Pick it up!","곰 인형을 찾아 줬어요!":"We gave the teddy bear back!","차가 멈췄어요. 도와줘요!":"A car has stopped. Let's help!","차가 다시 달려요!":"The car is going again!","고양이가 나무에서 못 내려와요!":"The kitten can't get down from the tree!","고양이가 내려왔어요!":"The kitten is down!","짐을 실어요":"Let's load the box","짐을 배달했어요!":"The box is delivered!","당근을 실어요":"Let's load the carrots","당근을 배달했어요!":"The carrots are delivered!","편지를 배달해요":"Here comes a letter","편지를 전해 줬어요!":"The letter is delivered!","피자를 배달해요":"Here comes a pizza","피자를 전해 줬어요!":"The pizza is delivered!","소가 길을 건너요. 멈춰요!":"Cows are crossing. Stop!","오리 가족이 헤엄쳐 가요. 기다려요!":"A duck family is swimming by. Let's wait!","새들이 날아가요!":"Birds are flying by!","열기구가 지나가요!":"A hot-air balloon is going by!","별똥별이 지나가요!":"A shooting star goes by!","도둑을 잡았어요!":"We caught the thief!","경찰서에 왔어요":"At the police station","소방서":"Fire station","병원":"Hospital","경찰서":"Police station","그림 고르기":"Choose a picture","쿨쿨… 더 잘래요":"Zzz… I want to sleep more","방금 일어났으니 더 놀래요!":"I just woke up! I want to play more!","목욕":"Bath","쓱싹쓱싹! 문질러 주세요":"Scrub, scrub! Rub me!","쏴아~":"Splash~","깨끗해졌다!":"All clean!","씻고 잘래요!":"I want a bath first!","이 닦고 잘래요!":"I want to brush my teeth first!","가족 고르기":"Choose a relative","＋ 가족 고르기":"＋ Relative","카드에 \"외할머니\", \"삼촌\"처럼 가족 이름을 적으면 목소리 파일이 없어도 이름을 말해 줘요.":"Give a card a family name such as \"Grandma\" or \"Uncle\" and it is spoken even without a recording.","외할머니":"Grandma","외할아버지":"Grandpa","삼촌":"Uncle","외삼촌":"Uncle","이모":"Auntie","고모":"Auntie","숙모":"Auntie","이모부":"Uncle","고모부":"Uncle","언니":"Big sister","오빠":"Big brother","동생":"Little one","감귤농장":"Tangerine Farm","귤":"Tangerine","귤을 따 볼까?":"Shall we pick some tangerines?","귤을 다 땄어요!":"We picked them all!","이제 까서 먹어 볼까?":"Shall we peel and eat them now?","안내 친구 (하나만)":"Guide (one only)","좋아하는 것 (여러 개)":"Favourites (several)","안내 친구":"Guide","사료":"Feed","색":"Colours","⭐ 좋아하는 것 고르기":"⭐ Choose favourites","고른 것은 동물 소리, 까꿍 놀이, 탈것, 풍선 팡팡에서 더 자주 나와요. 좋아하는 색은 손가락 그림의 처음 색이 돼요.":"The ones you choose come up more often in Animal Sounds, Peekaboo, Vehicles and Balloon Pop. A favourite colour is the first colour in Finger Painting.","젖소":"Cow","우유":"Milk","음매":"Moo","위로 휙 던져 주세요":"Flick it up to throw","귤 까기":"Peel the Tangerine","껍질을 쭉 당겨 봐!":"Pull the peel down!","잘했어요!":"Well done!","맛있는 귤!":"A yummy tangerine!","냠냠!":"Yum yum!","🎤 마이크 켜기":"🎤 Turn on the microphone","마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.":"The microphone is blocked. Please allow it in the browser’s site settings.","생일 축하합니다":"Happy Birthday","초 줄이기":"Fewer candles","초 늘리기":"More candles","초":"Candle","후~ 불어 봐!":"Blow them out!","생일 축하해!":"Happy birthday!","초를 눌러서 꺼 봐!":"Tap the candles to put them out!","케이크를 누르면 새 케이크!":"Tap the cake for a new one!","사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.":"Photos and voices stay on this device. Each card can hold several, and every touch shows the next photo and plays the next voice.","📤 가족 전체 보내기 (파일)":"📤 Send the whole family (file)","📥 파일로 가져오기":"📥 Import a file","📋 받은 글자 붙여넣기":"📋 Paste received text","받은 글자 붙여넣기":"Paste received text","가져오기":"Import","콩콩 놀이터 가족 카드":"Kongkong Playground family cards","파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.":"The file was saved. Send it from your messenger.","가져왔어요!":"Imported!","이미 모두 들어 있어요.":"Everything is already here.","가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.":"This cannot be imported. Please use the received text or file as it is.","사진 지우기":"Remove photo","목소리 지우기":"Remove voice","＋ 사진":"＋ Photo","🎙 녹음":"🎙 Record","⏹ 녹음 끝내기":"⏹ Stop recording","마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.":"The microphone is not available. Please choose a recorded file.","＋ 목소리 파일":"＋ Voice file","💬 이 카드 글자로 보내기":"💬 Send this card as text","글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.":"The text was copied. Paste it into your messenger.","복사하지 못했어요.":"Could not copy.","카드 삭제":"Delete card","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 안내 친구와 좋아하는 것 고르기":"⭐ Choose the guide and favourites","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","✨ 새 버전으로 바뀌었어요. 눌러서 닫기":"✨ Updated to the new version. Tap to close","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 그림과 목소리를 받으려면 받기 버튼을 꾹 눌러 주세요. 저장이 끝나면 인터넷 없이도 놀 수 있어요. 노래는 따로 받아 주세요.":"Choose “Add to Home Screen” in the browser menu for an app icon. Press and hold Download to save pictures and voices for offline play. Download songs separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells","너무 신나요!":"So much fun!","정말 좋아요!":"I love it here!","같이 놀아요!":"Let's play together!","여기가 최고예요!":"It's the best!","매일매일 즐거워요!":"Every day is fun!","놀러 오세요!":"Come and visit!","참 행복해요!":"I'm so happy!","나는 마당에 살아요.":"I live in the yard.","나는 집에 살아요.":"I live at home.","나는 목장에 살아요.":"I live on the ranch.","나는 농장에 살아요.":"I live on the farm.","나는 숲에 살아요.":"I live in the forest.","나는 대나무 숲에 살아요.":"I live in the bamboo forest.","나는 초원에 살아요.":"I live on the savanna.","나는 북극에 살아요.":"I live in the Arctic.","나는 바다에 살아요.":"I live in the sea.","나는 연못에 살아요.":"I live by the pond.","나는 강에 살아요.":"I live in the river.","나는 공원에 살아요.":"I live in the park.","잡았다!":"Got it!","집을 만들었어요!":"We made a house!","고양이를 만들었어요!":"We made a cat!","곰을 만들었어요!":"We made a bear!","여우를 만들었어요!":"We made a fox!","물고기를 만들었어요!":"We made a fish!","병아리를 만들었어요!":"We made a chick!","배를 만들었어요!":"We made a boat!","열기구를 만들었어요!":"We made a hot-air balloon!","나비를 만들었어요!":"We made a butterfly!","버스를 만들었어요!":"We made a bus!","새를 만들었어요!":"We made a bird!","자동차를 만들었어요!":"We made a car!","거북이를 만들었어요!":"We made a turtle!","아이스크림을 만들었어요!":"We made an ice cream!","밤하늘을 만들었어요!":"We made the night sky!","애벌레를 만들었어요!":"We made a caterpillar!","로켓을 만들었어요!":"We made a rocket!","기차를 만들었어요!":"We made a train!","꽃을 만들었어요!":"We made a flower!","놀이 고르기":"Choose a game","콩콩 농장":"Kongkong Farm","무엇을 키워 볼까?":"What shall we grow?","씨앗을 심어 볼까?":"Shall we plant a seed?","물을 주자!":"Let's water it!","밥 주자!":"Let's feed it!","쑥쑥 자라라!":"Grow, grow, grow!","다 자랐어요!":"It's all grown!","다 모았어요!":"We got them all!","맛있게 먹어 볼까?":"Shall we eat them?","사과를 따 볼까?":"Shall we pick the apples?","고구마를 캐 볼까?":"Shall we dig up the sweet potatoes?","블루베리를 따 볼까?":"Shall we pick the blueberries?","수박을 따 볼까?":"Shall we pick the watermelons?","딸기를 따 볼까?":"Shall we pick the strawberries?","맛있는 사과!":"A yummy apple!","맛있는 고구마!":"A yummy sweet potato!","맛있는 블루베리!":"Yummy blueberries!","맛있는 수박!":"A yummy watermelon!","맛있는 딸기!":"A yummy strawberry!","감귤":"Tangerine","고구마":"Sweet potato","블루베리":"Blueberry","수박":"Watermelon","딸기":"Strawberry","귤 씨앗을 심어 볼까?":"Shall we plant a tangerine seed?","사과 씨앗을 심어 볼까?":"Shall we plant an apple seed?","씨고구마를 심어 볼까?":"Shall we plant a seed sweet potato?","블루베리 씨앗을 심어 볼까?":"Shall we plant a blueberry seed?","수박 씨앗을 심어 볼까?":"Shall we plant a watermelon seed?","딸기 모종을 심어 볼까?":"Shall we plant a strawberry seedling?","꽃이 피었어요!":"It is in flower!","나의 몸":"My body","어디를 눌러 볼까?":"Where shall we touch?","눈":"Eyes","코":"Nose","입":"Mouth","귀":"Ears","손":"Hands","발":"Feet","팔":"Arms","다리":"Legs","어깨":"Shoulders","무릎":"Knees","눈으로 봐요.":"I see with my eyes.","코로 냄새를 맡아요.":"I smell with my nose.","입으로 먹고 말해요.":"I eat and talk with my mouth.","귀로 소리를 들어요.":"I hear with my ears.","손으로 잡아요.":"I hold things with my hands.","발로 걸어요.":"I walk on my feet.","팔을 높이 들어요.":"I lift my arms up high.","다리로 뛰어요.":"I jump with my legs.","어깨를 으쓱해요.":"I shrug my shoulders.","무릎을 굽혀요.":"I bend my knees.","깜빡깜빡!":"Blink, blink!","찡긋!":"Wink!","킁킁!":"Sniff, sniff!","아~!":"Aah!","쫑긋!":"Listen!","짝짝짝!":"Clap, clap, clap!","쿵쿵쿵!":"Stomp, stomp, stomp!","만세!":"Hooray!","폴짝폴짝!":"Hop, hop!","으쓱으쓱!":"Shrug, shrug!","굽혔다 폈다!":"Bend and stretch!","콕콕!":"Boop, boop!","뽀뽀 쪽!":"Kiss, mwah!","꼭 막아요!":"Cover your ears!","안녕 안녕!":"Bye-bye!","살금살금!":"Tiptoe, tiptoe!","꼭 안아요!":"Big hug!","뻥!":"Kick!","토닥토닥!":"Pat, pat!","무릎 톡톡!":"Tap, tap!","빨간 풍선":"Red balloon","노란 풍선":"Yellow balloon","파란 풍선":"Blue balloon","초록 풍선":"Green balloon","보라 풍선":"Purple balloon","주황 풍선":"Orange balloon","선물 상자":"Gift box","하얀 눈사람":"White snowman","루돌프 사슴":"Rudolph the reindeer","딸랑딸랑 종":"Jingle bell","반짝반짝 별":"Twinkling star","뒤뚱뒤뚱 펭귄":"Waddling penguin","새콤한 감귤":"Tangy tangerine","빨간 사과":"Red apple","달콤한 고구마":"Yummy sweet potato","동글동글 블루베리":"Round blueberries","커다란 수박":"Big watermelon","새콤달콤 딸기":"Sweet and tangy strawberry","눈사람을 만들었어요!":"We made a snowman!","판다를 만들었어요!":"We made a panda!","당근을 만들었어요!":"We made a carrot!","펭귄을 만들었어요!":"We made a penguin!","선물을 만들었어요!":"We made a present!","토끼를 만들었어요!":"We made a rabbit!","돼지를 만들었어요!":"We made a pig!","개구리를 만들었어요!":"We made a frog!","크리스마스트리를 만들었어요!":"We made a Christmas tree!","강아지를 만들었어요!":"We made a dog!","양을 만들었어요!":"We made a sheep!","부엉이를 만들었어요!":"We made an owl!","보호자 메뉴":"Grown-ups","오른쪽 끝까지 밀기":"Slide all the way right","계속 놀기":"Keep playing","그림 다시 고르기":"Choose another picture","다른 놀이 고르기":"Choose another game","보호자 확인":"Grown-ups","인사 다시 듣기":"Play the goodbye again","순서대로 숫자를 눌러 주세요":"Tap these numbers in order","다시 확인해 주세요":"Please try again","취소":"Cancel","놀이 시간이 끝나면 보호자가 숫자 네 자리를 입력해야 다시 시작할 수 있어요.":"When time is up, a grown-up enters four digits to start again.","길을 비춰요!":"Light the way!","병원으로 가요!":"Let's fly to the hospital!","산불이에요! 물을 뿌려요!":"A forest fire! Drop the water!","길 안내":"Light the way","환자 이송":"Air rescue","산불 진화":"Forest fire"};
+  const EN = {"그림 스타일":"Illustrations","만화풍":"Comic","수채화풍":"Watercolor","보호자 설정 · 꾹 누르기":"Grown-ups: press and hold for settings","받기 · 꾹 누르기":"Download: press and hold","그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.":"Saving the pictures and voices on this device lets the playground open without the internet. Without saving, it still works while you are online.","동물 고르기":"Choose an animal","나는 누굴까요?":"Who am I?","나는 고기가 좋아요. 냠냠!":"I love meat. Yum yum!","나는 생선이 좋아요. 냠냠!":"I love fish. Yum yum!","나는 대나무가 좋아요. 냠냠!":"I love bamboo. Yum yum!","나는 꿀이 좋아요. 냠냠!":"I love honey. Yum yum!","나는 당근이 좋아요. 냠냠!":"I love carrots. Yum yum!","나는 풀이 좋아요. 냠냠!":"I love grass. Yum yum!","나는 모이가 좋아요. 냠냠!":"I love seeds. Yum yum!","나는 바나나가 좋아요. 냠냠!":"I love bananas. Yum yum!","나는 벌레가 좋아요. 냠냠!":"I love bugs. Yum yum!","나는 열매가 좋아요. 냠냠!":"I love berries. Yum yum!","나는 새우가 좋아요. 냠냠!":"I love shrimp. Yum yum!","나는 사과가 좋아요. 냠냠!":"I love apples. Yum yum!","나는 우유가 좋아요. 냠냠!":"I love milk. Yum yum!","콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음과 합성 효과음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons and synthesized effects","꾹 누르기":"hold","이제 너무 졸려요. 안녕~":"I am so sleepy now. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","친구가 버스에 타요":"A friend gets on the bus","친구가 내려요. 안녕!":"Our friend gets off. Bye-bye!","손님을 태워요":"Let's pick up a passenger","친구가 배에 타요":"A friend gets on the boat","섬에 도착했어요!":"We are at the island!","등대에 도착했어요!":"We are at the lighthouse!","항구에 도착했어요!":"We are at the harbor!","바닷가에 도착했어요!":"We are at the beach!","집에 도착했어요!":"We're home!","친구가 기차에 타요":"A friend gets on the train","기차역에 도착했어요":"We've arrived at the station","기차역":"Station","셋!":"Three!","둘!":"Two!","하나!":"One!","발사!":"Blast off!","우주에 왔어요!":"We are in space!","달에 도착했어요!":"We've reached the moon!","지구로 돌아가요!":"Let's go back to Earth!","이륙해요!":"Taking off!","하늘을 날아요!":"We are flying!","착륙해요!":"Coming in to land!","도착했어요!":"We have arrived!","빨간불! 멈춰요":"Red light! Stop","초록불! 출발!":"Green light! Go!","불이 났어요! 물을 뿌려요!":"Fire! Spray the water!","불을 다 껐어요!":"The fire is out!","소방서에 왔어요":"Back at the fire station","아픈 친구를 태워요":"Let's take the sick friend to the hospital","병원에 도착했어요":"We are at the hospital","도둑 잡아라!":"Catch the thief!","길 잃은 친구예요. 태워 줘요!":"A friend is lost. Let's give a ride!","집에 데려다줬어요!":"We took our friend home!","오리 가족이 길을 건너요. 멈춰요!":"A duck family is crossing. Stop!","모두 안전하게 건넜어요!":"Everyone crossed safely!","곰 인형이 떨어져 있어요. 주워요!":"A teddy bear is on the road. Pick it up!","곰 인형을 찾아 줬어요!":"We gave the teddy bear back!","차가 멈췄어요. 도와줘요!":"A car has stopped. Let's help!","차가 다시 달려요!":"The car is going again!","고양이가 나무에서 못 내려와요!":"The kitten can't get down from the tree!","고양이가 내려왔어요!":"The kitten is down!","짐을 실어요":"Let's load the box","짐을 배달했어요!":"The box is delivered!","당근을 실어요":"Let's load the carrots","당근을 배달했어요!":"The carrots are delivered!","편지를 배달해요":"Here comes a letter","편지를 전해 줬어요!":"The letter is delivered!","피자를 배달해요":"Here comes a pizza","피자를 전해 줬어요!":"The pizza is delivered!","소가 길을 건너요. 멈춰요!":"Cows are crossing. Stop!","오리 가족이 헤엄쳐 가요. 기다려요!":"A duck family is swimming by. Let's wait!","새들이 날아가요!":"Birds are flying by!","열기구가 지나가요!":"A hot-air balloon is going by!","별똥별이 지나가요!":"A shooting star goes by!","도둑을 잡았어요!":"We caught the thief!","경찰서에 왔어요":"At the police station","소방서":"Fire station","병원":"Hospital","경찰서":"Police station","그림 고르기":"Choose a picture","쿨쿨… 더 잘래요":"Zzz… I want to sleep more","방금 일어났으니 더 놀래요!":"I just woke up! I want to play more!","목욕":"Bath","쓱싹쓱싹! 문질러 주세요":"Scrub, scrub! Rub me!","쏴아~":"Splash~","깨끗해졌다!":"All clean!","씻고 잘래요!":"I want a bath first!","이 닦고 잘래요!":"I want to brush my teeth first!","가족 고르기":"Choose a relative","＋ 가족 고르기":"＋ Relative","카드에 \"외할머니\", \"삼촌\"처럼 가족 이름을 적으면 목소리 파일이 없어도 이름을 말해 줘요.":"Give a card a family name such as \"Grandma\" or \"Uncle\" and it is spoken even without a recording.","외할머니":"Grandma","외할아버지":"Grandpa","삼촌":"Uncle","외삼촌":"Uncle","이모":"Auntie","고모":"Auntie","숙모":"Auntie","이모부":"Uncle","고모부":"Uncle","언니":"Big sister","오빠":"Big brother","동생":"Little one","감귤농장":"Tangerine Farm","귤":"Tangerine","귤을 따 볼까?":"Shall we pick some tangerines?","귤을 다 땄어요!":"We picked them all!","이제 까서 먹어 볼까?":"Shall we peel and eat them now?","안내 친구 (하나만)":"Guide (one only)","좋아하는 것 (여러 개)":"Favourites (several)","안내 친구":"Guide","사료":"Feed","색":"Colours","⭐ 좋아하는 것 고르기":"⭐ Choose favourites","고른 것은 동물 소리, 까꿍 놀이, 탈것, 풍선 팡팡에서 더 자주 나와요. 좋아하는 색은 손가락 그림의 처음 색이 돼요.":"The ones you choose come up more often in Animal Sounds, Peekaboo, Vehicles and Balloon Pop. A favourite colour is the first colour in Finger Painting.","젖소":"Cow","우유":"Milk","음매":"Moo","위로 휙 던져 주세요":"Flick it up to throw","귤 까기":"Peel the Tangerine","껍질을 쭉 당겨 봐!":"Pull the peel down!","잘했어요!":"Well done!","맛있는 귤!":"A yummy tangerine!","냠냠!":"Yum yum!","🎤 마이크 켜기":"🎤 Turn on the microphone","마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.":"The microphone is blocked. Please allow it in the browser’s site settings.","생일 축하합니다":"Happy Birthday","초 줄이기":"Fewer candles","초 늘리기":"More candles","초":"Candle","후~ 불어 봐!":"Blow them out!","생일 축하해!":"Happy birthday!","초를 눌러서 꺼 봐!":"Tap the candles to put them out!","케이크를 누르면 새 케이크!":"Tap the cake for a new one!","사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.":"Photos and voices stay on this device. Each card can hold several, and every touch shows the next photo and plays the next voice.","📤 가족 전체 보내기 (파일)":"📤 Send the whole family (file)","📥 파일로 가져오기":"📥 Import a file","📋 받은 글자 붙여넣기":"📋 Paste received text","받은 글자 붙여넣기":"Paste received text","가져오기":"Import","콩콩 놀이터 가족 카드":"Kongkong Playground family cards","파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.":"The file was saved. Send it from your messenger.","가져왔어요!":"Imported!","이미 모두 들어 있어요.":"Everything is already here.","가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.":"This cannot be imported. Please use the received text or file as it is.","사진 지우기":"Remove photo","목소리 지우기":"Remove voice","＋ 사진":"＋ Photo","🎙 녹음":"🎙 Record","⏹ 녹음 끝내기":"⏹ Stop recording","마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.":"The microphone is not available. Please choose a recorded file.","＋ 목소리 파일":"＋ Voice file","💬 이 카드 글자로 보내기":"💬 Send this card as text","글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.":"The text was copied. Paste it into your messenger.","복사하지 못했어요.":"Could not copy.","카드 삭제":"Delete card","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 안내 친구와 좋아하는 것 고르기":"⭐ Choose the guide and favourites","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","✨ 새 버전으로 바뀌었어요. 눌러서 닫기":"✨ Updated to the new version. Tap to close","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 그림과 목소리를 받으려면 받기 버튼을 꾹 눌러 주세요. 저장이 끝나면 인터넷 없이도 놀 수 있어요. 노래는 따로 받아 주세요.":"Choose “Add to Home Screen” in the browser menu for an app icon. Press and hold Download to save pictures and voices for offline play. Download songs separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells","너무 신나요!":"So much fun!","정말 좋아요!":"I love it here!","같이 놀아요!":"Let's play together!","여기가 최고예요!":"It's the best!","매일매일 즐거워요!":"Every day is fun!","놀러 오세요!":"Come and visit!","참 행복해요!":"I'm so happy!","나는 마당에 살아요.":"I live in the yard.","나는 집에 살아요.":"I live at home.","나는 목장에 살아요.":"I live on the ranch.","나는 농장에 살아요.":"I live on the farm.","나는 숲에 살아요.":"I live in the forest.","나는 대나무 숲에 살아요.":"I live in the bamboo forest.","나는 초원에 살아요.":"I live on the savanna.","나는 북극에 살아요.":"I live in the Arctic.","나는 바다에 살아요.":"I live in the sea.","나는 연못에 살아요.":"I live by the pond.","나는 강에 살아요.":"I live in the river.","나는 공원에 살아요.":"I live in the park.","잡았다!":"Got it!","집을 만들었어요!":"We made a house!","고양이를 만들었어요!":"We made a cat!","곰을 만들었어요!":"We made a bear!","여우를 만들었어요!":"We made a fox!","물고기를 만들었어요!":"We made a fish!","병아리를 만들었어요!":"We made a chick!","배를 만들었어요!":"We made a boat!","열기구를 만들었어요!":"We made a hot-air balloon!","나비를 만들었어요!":"We made a butterfly!","버스를 만들었어요!":"We made a bus!","새를 만들었어요!":"We made a bird!","자동차를 만들었어요!":"We made a car!","거북이를 만들었어요!":"We made a turtle!","아이스크림을 만들었어요!":"We made an ice cream!","밤하늘을 만들었어요!":"We made the night sky!","애벌레를 만들었어요!":"We made a caterpillar!","로켓을 만들었어요!":"We made a rocket!","기차를 만들었어요!":"We made a train!","꽃을 만들었어요!":"We made a flower!","놀이 고르기":"Choose a game","콩콩 농장":"Kongkong Farm","무엇을 키워 볼까?":"What shall we grow?","씨앗을 심어 볼까?":"Shall we plant a seed?","물을 주자!":"Let's water it!","밥 주자!":"Let's feed it!","쑥쑥 자라라!":"Grow, grow, grow!","다 자랐어요!":"It's all grown!","다 모았어요!":"We got them all!","맛있게 먹어 볼까?":"Shall we eat them?","사과를 따 볼까?":"Shall we pick the apples?","고구마를 캐 볼까?":"Shall we dig up the sweet potatoes?","블루베리를 따 볼까?":"Shall we pick the blueberries?","수박을 따 볼까?":"Shall we pick the watermelons?","딸기를 따 볼까?":"Shall we pick the strawberries?","맛있는 사과!":"A yummy apple!","맛있는 고구마!":"A yummy sweet potato!","맛있는 블루베리!":"Yummy blueberries!","맛있는 수박!":"A yummy watermelon!","맛있는 딸기!":"A yummy strawberry!","감귤":"Tangerine","고구마":"Sweet potato","블루베리":"Blueberry","수박":"Watermelon","딸기":"Strawberry","귤 씨앗을 심어 볼까?":"Shall we plant a tangerine seed?","사과 씨앗을 심어 볼까?":"Shall we plant an apple seed?","씨고구마를 심어 볼까?":"Shall we plant a seed sweet potato?","블루베리 씨앗을 심어 볼까?":"Shall we plant a blueberry seed?","수박 씨앗을 심어 볼까?":"Shall we plant a watermelon seed?","딸기 모종을 심어 볼까?":"Shall we plant a strawberry seedling?","꽃이 피었어요!":"It is in flower!","나의 몸":"My body","어디를 눌러 볼까?":"Where shall we touch?","눈":"Eyes","코":"Nose","입":"Mouth","귀":"Ears","손":"Hands","발":"Feet","팔":"Arms","다리":"Legs","어깨":"Shoulders","무릎":"Knees","눈으로 봐요.":"I see with my eyes.","코로 냄새를 맡아요.":"I smell with my nose.","입으로 먹고 말해요.":"I eat and talk with my mouth.","귀로 소리를 들어요.":"I hear with my ears.","손으로 잡아요.":"I hold things with my hands.","발로 걸어요.":"I walk on my feet.","팔을 높이 들어요.":"I lift my arms up high.","다리로 뛰어요.":"I jump with my legs.","어깨를 으쓱해요.":"I shrug my shoulders.","무릎을 굽혀요.":"I bend my knees.","깜빡깜빡!":"Blink, blink!","찡긋!":"Wink!","킁킁!":"Sniff, sniff!","아~!":"Aah!","쫑긋!":"Listen!","짝짝짝!":"Clap, clap, clap!","쿵쿵쿵!":"Stomp, stomp, stomp!","만세!":"Hooray!","폴짝폴짝!":"Hop, hop!","으쓱으쓱!":"Shrug, shrug!","굽혔다 폈다!":"Bend and stretch!","콕콕!":"Boop, boop!","뽀뽀 쪽!":"Kiss, mwah!","꼭 막아요!":"Cover your ears!","안녕 안녕!":"Bye-bye!","살금살금!":"Tiptoe, tiptoe!","꼭 안아요!":"Big hug!","뻥!":"Kick!","토닥토닥!":"Pat, pat!","무릎 톡톡!":"Tap, tap!","빨간 풍선":"Red balloon","노란 풍선":"Yellow balloon","파란 풍선":"Blue balloon","초록 풍선":"Green balloon","보라 풍선":"Purple balloon","주황 풍선":"Orange balloon","선물 상자":"Gift box","하얀 눈사람":"White snowman","루돌프 사슴":"Rudolph the reindeer","딸랑딸랑 종":"Jingle bell","반짝반짝 별":"Twinkling star","뒤뚱뒤뚱 펭귄":"Waddling penguin","새콤한 감귤":"Tangy tangerine","빨간 사과":"Red apple","달콤한 고구마":"Yummy sweet potato","동글동글 블루베리":"Round blueberries","커다란 수박":"Big watermelon","새콤달콤 딸기":"Sweet and tangy strawberry","눈사람을 만들었어요!":"We made a snowman!","판다를 만들었어요!":"We made a panda!","당근을 만들었어요!":"We made a carrot!","펭귄을 만들었어요!":"We made a penguin!","선물을 만들었어요!":"We made a present!","토끼를 만들었어요!":"We made a rabbit!","돼지를 만들었어요!":"We made a pig!","개구리를 만들었어요!":"We made a frog!","크리스마스트리를 만들었어요!":"We made a Christmas tree!","강아지를 만들었어요!":"We made a dog!","양을 만들었어요!":"We made a sheep!","부엉이를 만들었어요!":"We made an owl!","보호자 메뉴":"Grown-ups","오른쪽 끝까지 밀기":"Slide all the way right","계속 놀기":"Keep playing","그림 다시 고르기":"Choose another picture","다른 놀이 고르기":"Choose another game","보호자 확인":"Grown-ups","인사 다시 듣기":"Play the goodbye again","순서대로 숫자를 눌러 주세요":"Tap these numbers in order","다시 확인해 주세요":"Please try again","취소":"Cancel","놀이 시간이 끝나면 보호자가 숫자 네 자리를 입력해야 다시 시작할 수 있어요.":"When time is up, a grown-up enters four digits to start again.","길을 비춰요!":"Light the way!","병원으로 가요!":"Let's fly to the hospital!","산불이에요! 물을 뿌려요!":"A forest fire! Drop the water!"};
   // screen mode: follow the device, or force light or dark; remembered on this device
   let theme = 'system';
   try { const t = localStorage.getItem('kk-theme'); if (t === 'light' || t === 'dark') theme = t; } catch (e) {}
@@ -1932,7 +1910,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"version":"kongkong-ceb25eae8b","ko":["헬기에서 길을 비추고, 아픈 친구를 병원에 데려다주고, 산불도 꺼요! 버스와 택시를 기다리는 친구들이 차를 바라보고, 구급차가 달릴 때 사이렌이 울려요.","아픈 동물 친구가 구급차를 바라보며 기다려요. 돌봐 주면 같은 친구가 방긋 웃어요.","자동차를 타고 달리면 멀리 있는 집과 나무가 조금씩 커져요. 양치할 때는 칫솔이 친구마다 다른 입 모양을 따라 움직여요.","비행기가 활주로에서 서서히 떠올라요. 경찰서와 소방서 앞까지 길이 이어지고, 기차는 언덕 아래 터널을 지나가요.","헬기를 높이 띄워 친구의 집을 찾아보세요. 배를 타는 친구가 부두에서 배를 바라보고, 경찰서가 길 끝에서 천천히 가까워져요.","교차로에서 차가 앞을 보고 달려요. 중앙선과 횡단보도가 제자리를 지키고, 돌고래는 뛰어오른 뒤 물속으로 쏙 들어가요.","탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 집에 가는 길을 비춰 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요."],"en":["Fly the helicopter to light the way, take a sick friend to the hospital or put out a forest fire! Friends face the bus and taxi, and the ambulance siren sounds as you drive.","Animal friends look toward your ambulance as they wait. Help them feel better and see them smile!","Watch distant houses and trees grow bigger as you drive. The toothbrush now follows each animal’s smile.","Take off gently, drive up to the station or ride a train through a hill.","Fly over the hills, meet friends on the pier and drive to the police station.","Cars face the way they travel at crossings. Road markings stay in place, and dolphins dive back into the waves after each jump.","Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or light the way home by helicopter.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings."]};
+  const NEWS = {"version":"kongkong-1d79dfde36","ko":["헬기로 길을 비추고, 아픈 친구를 병원에 데려다주고, 산불을 꺼요! 세 가지 임무를 한 번씩 마칠 때마다 순서를 새로 섞어요. 한국어와 영어 목소리도 더 또렷해졌어요.","아픈 동물 친구가 구급차를 바라보며 기다려요. 돌봐 주면 같은 친구가 방긋 웃어요.","자동차를 타고 달리면 멀리 있는 집과 나무가 조금씩 커져요. 양치할 때는 칫솔이 친구마다 다른 입 모양을 따라 움직여요.","비행기가 활주로에서 서서히 떠올라요. 경찰서와 소방서 앞까지 길이 이어지고, 기차는 언덕 아래 터널을 지나가요.","헬기를 높이 띄워 친구의 집을 찾아보세요. 배를 타는 친구가 부두에서 배를 바라보고, 경찰서가 길 끝에서 천천히 가까워져요.","교차로에서 차가 앞을 보고 달려요. 중앙선과 횡단보도가 제자리를 지키고, 돌고래는 뛰어오른 뒤 물속으로 쏙 들어가요.","탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 집에 가는 길을 비춰 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요."],"en":["Light the way, fly a sick friend to the hospital, and put out a forest fire! The three helicopter missions shuffle after each round. Voices sound clearer in Korean and English, too.","Animal friends look toward your ambulance as they wait. Help them feel better and see them smile!","Watch distant houses and trees grow bigger as you drive. The toothbrush now follows each animal’s smile.","Take off gently, drive up to the station or ride a train through a hill.","Fly over the hills, meet friends on the pier and drive to the police station.","Cars face the way they travel at crossings. Road markings stay in place, and dolphins dive back into the waves after each jump.","Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or light the way home by helicopter.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings."]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -5636,24 +5614,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const clouds = [0,1,2].map(()=>dimg('d_cloud','h-cloud'));
         const trees = ['d_tree','d_pine','d_house'].map(id=>dimg(id,''));
         port.replaceChildren(...hills,sun,...clouds,field,home,friend,patient,hint);
-        const jobs = el('div','h-jobs');
         const routes = [
-          { id:'light', title:'길 안내', prompt:'길을 비춰요!' },
-          { id:'rescue', title:'환자 이송', prompt:'아픈 친구를 태워요' },
-          { id:'fire', title:'산불 진화', prompt:'산불이에요! 물을 뿌려요!' }
+          { id:'light', prompt:'길을 비춰요!' },
+          { id:'rescue', prompt:'아픈 친구를 태워요' },
+          { id:'fire', prompt:'산불이에요! 물을 뿌려요!' }
         ];
-        const lamp = el('span');
-        lamp.innerHTML = '<svg viewBox="0 0 56 56" style="display:block"><circle cx="28" cy="28" r="27" fill="#32547b"/><path d="M24 22L10 48Q30 58 47 43L31 21" fill="#ffe164"/><g stroke="#192a47" stroke-width="2.2" stroke-linejoin="round"><rect x="22" y="4" width="12" height="17" rx="4" fill="#ef6f4e"/><path d="M22 15H34L39 24H17Z" fill="#7bc4da"/><path d="M18 24H38" stroke="#fff" stroke-width="3"/></g><path d="M29 28L31 35L38 37L31 39L29 46L27 39L20 37L27 35Z" fill="#fff"/></svg>';
-        const icons = [lamp,child(),dimg('q_flame','')];
-        routes.forEach(({id,title},i)=>{
-          const button = el('button');
-          button.type='button';
-          button.dataset.job=id;
-          button.append(icons[i],el('span','',title));
-          button.addEventListener('click',()=>{ if (phase==='pad') takeoff(i); });
-          jobs.append(button);
-        });
-        D.append(caption,seat,jobs);
+        D.append(caption,seat);
         {
           const cabin = el('div', 'hc-glass');
           cabin.setAttribute('aria-hidden', 'true');
@@ -5693,116 +5659,142 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const key = FLINES[line] || MLINES[line];
           if (key) for (const l of voiceLangs()) loadClip(voiceUrl(key,l)).catch(()=>{});
         };
+        // Decoded KO + 180 ms language gap + EN: light 3.42s, rescue 4.42s, fire 5.47s.
+        // A tap starts the action immediately. Allow the cue to finish before the next voice.
+        let cue;
+        const afterCue = (ms, fn) => {
+          const current = cue;
+          later(ms,()=>{
+            if (current.done) return fn();
+            current.resume = fn;
+            later(4000,current.finish); // keep flying if playback stalls
+          });
+        };
         const say = line => {
+          // Replacing a voice stops its audio without firing onEnd.
+          cue?.finish();
+          const current = cue = { done:false, finish() {
+            if (current.done || ride !== me) return;
+            current.done = true;
+            if (current.resume) later(180,current.resume);
+          }};
+          const hold = line === '산불이에요! 물을 뿌려요!' ? (twice() ? 6.1 : 3.5)
+            : line === '병원으로 가요!' ? (twice() ? 4.9 : 2.9) : 2.1 + twice()/500;
           caption.textContent = T(line);
-          caption.style.setProperty('--hold',(2.1 + twice()/500) + 's');
+          caption.style.setProperty('--hold',hold + 's');
           caption.classList.remove('bounce');
           void caption.offsetWidth;
           caption.classList.add('bounce');
           const key = FLINES[line] || MLINES[line];
-          if (key) voice(key);
+          if (key) voice(key,current.finish);
+          else current.finish();
         };
         let phase, started, dragId, height = 0, target = .72, last = 0, cycle = 0, lastTap = -Infinity;
-        let route = 0;
+        let route, bag = [];
+        const drawRoute = () => {
+          if (!bag.length) {
+            bag = shuffle(routes);
+            if (bag[0] === route) {
+              const i = 1 + Math.floor(Math.random() * (bag.length - 1));
+              [bag[0],bag[i]] = [bag[i],bag[0]];
+            }
+          }
+          return bag.shift();
+        };
         const stage = name => {
           dragId = null;
           D.style.setProperty('--steer','0deg');
           started = performance.now();
           phase = D.dataset.heli = name;
-          const job = routes[route].id;
+          const job = route.id;
           home.hidden = friend.hidden = job !== 'light';
           patient.hidden = job !== 'rescue' || !['village','hover','board','unload'].includes(name);
         };
         const ready = () => {
+          route = drawRoute();
           stage('pad');
           prepareLine('이륙해요!');
           target = .72;
-          D.dataset.mission = routes[route].id;
-          Array.from(jobs.children).forEach((button,i)=>button.setAttribute('aria-current',String(i===route)));
+          D.dataset.mission = route.id;
           patient.classList.remove('well');
           const walker = dimg(pick(['cat_1','rabbit_1','dog_1']),'');
           standOn(walker,walker);
           friend.replaceChildren(walker);
           const turn = ++cycle;
-          later(5000,()=>{ if (turn === cycle && phase === 'pad') takeoff(); });
+          later(3400,()=>{ if (turn === cycle && phase === 'pad') takeoff(); });
         };
-        const takeoff = (choice=route) => {
-          route = choice;
-          D.dataset.mission = routes[route].id;
+        const takeoff = () => {
           stage('lift');
           loud(.55,.9);
           say('이륙해요!');
           prepareLine('하늘을 날아요!');
-          later(lang==='both' ? 2700 : 2400,()=>{
+          afterCue(lang==='both' ? 2700 : 2400,()=>{
             stage('village');
             say('하늘을 날아요!');
-            prepareLine(routes[route].prompt);
-            later(6600,()=>{
+            prepareLine(route.prompt);
+            afterCue(6600,()=>{
               stage('hover');
               loud(.26,.6);
               tone(784,.16,'sine',.1);
               tone(988,.22,'sine',.1,.17);
-              say(routes[route].prompt);
               const turn = cycle;
-              later(4500+twice(),()=>{ if (turn === cycle && phase === 'hover') help(); });
+              later(180,()=>{ if (turn === cycle && phase === 'hover') say(route.prompt); });
+              later(route.id==='fire' && twice() ? 6400 : 4700+twice(),()=>{ if (turn === cycle && phase === 'hover') help(); });
             });
           });
-        };
-        const nextFlight = () => {
-          route = (route + 1) % routes.length;
-          ready();
         };
         const flyBack = () => {
           stage('return');
           target = .72;
           loud(.48,.7);
-          const carrying = routes[route].id === 'rescue';
+          const carrying = route.id === 'rescue';
           if (carrying) say('병원으로 가요!');
           prepareLine('착륙해요!');
-          later(4600,()=>{
+          afterCue(carrying && twice() ? 4900 : 4600,()=>{
             stage('land');
             say('착륙해요!');
             loud(.21,2);
-            later(2600 + (lang==='both' ? 320 : 0),()=>{
-              if (!carrying) { say('도착했어요!'); nextFlight(); return; }
+            afterCue(2600 + (lang==='both' ? 320 : 0),()=>{
+              if (!carrying) { say('도착했어요!'); ready(); return; }
               stage('unload');
               seat.classList.remove('aboard');
               say('병원에 도착했어요');
               later(1700,()=>{
                 patient.classList.add('well');
                 sfx.sparkle();
-                later(1900,()=>{ caption.textContent=''; nextFlight(); });
+                afterCue(1900,()=>{ caption.textContent=''; ready(); });
               });
             });
           });
         };
         const help = () => {
-          switch (routes[route].id) {
+          switch (route.id) {
             case 'rescue':
               stage('board');
+              prepareLine('병원으로 가요!');
               loud(.21,1.2);
               later(2150,()=>sfx.boop());
               later(2710,()=>seat.classList.add('aboard'));
-              later(3500+twice(),flyBack);
+              afterCue(3500+twice(),flyBack);
               break;
             case 'fire':
               stage('water');
               hiss(2.7,.17,0,1250,3900);
               [600,1430,2260].forEach(ms=>later(ms,()=>puff(0,.52,'bandpass',1250,550,1,.19)));
-              later(3600+twice(),()=>{
+              afterCue(3600+twice(),()=>{
                 stage('clear');
                 say('불을 다 껐어요!');
                 sfx.sparkle();
-                later(2200,flyBack);
+                afterCue(2200,flyBack);
               });
               break;
             case 'light':
               stage('guide');
               glide('sine',[[0,530],[.26,880]],.12);
-              later(3200,()=>{
+              afterCue(3200,()=>{
                 stage('home');
                 say('집에 도착했어요!');
-                later(1800,flyBack);
+                afterCue(1800,flyBack);
               });
           }
         };
@@ -5812,10 +5804,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           D.style.setProperty('--steer',(target-.55)*26+'deg');
         };
         flightTap = e => {
-          if (phase === 'pad') {
-            const button = e.target.closest('[data-job]');
-            return takeoff(button ? routes.findIndex(r=>r.id===button.dataset.job) : route);
-          }
+          if (phase === 'pad') return takeoff();
           if (phase === 'hover') return help();
           const time = performance.now();
           if (time-lastTap >= 320) {
@@ -5832,7 +5821,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const dt = Math.min(100,now-last);
           last = now;
           const t = Math.max(0,now-started);
-          const job = routes[route].id, rescueFlight = job==='rescue';
+          const job = route.id, rescueFlight = job==='rescue';
           const boarding = phase==='board' ? smooth(t/1600) : 0;
           let cam = 0, aim = 0, look = 0, walk = 0, light = 0;
           switch (phase) {
@@ -7250,13 +7239,21 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     "assets/tts/ko/v2_helicopter.mp3",
     "assets/tts/ko/v2_police.mp3",
     "assets/tts/ko/v_train.mp3",
+    "assets/tts/ko/y_light.mp3",
+    "assets/tts/en/y_light.mp3",
+    "assets/tts/ko/y_rescue.mp3",
+    "assets/tts/en/y_rescue.mp3",
+    "assets/tts/ko/y_wildfire.mp3",
+    "assets/tts/en/y_wildfire.mp3",
+    "assets/tts/ko/p_farewell.mp3",
+    "assets/tts/en/p_farewell.mp3",
     "assets/v_airplane.mp3",
     "assets/v_car.mp3",
     "assets/v_police.mp3",
     "assets/v_rocket.mp3",
     "assets/v_taxi.mp3"
   ]);
-  const vaultKey = key => key.startsWith('assets/ink_') || key === 'assets/book_winter.webp' ? 'ink-v4/' + key : revisedAudio.has(key) ? 'sound-v3/' + key : /^assets\/(?!v_)[^/]+\.mp3$/.test(key) ? 'calls-v2/' + key : key;
+  const vaultKey = key => key.startsWith('assets/ink_') || key === 'assets/book_winter.webp' ? 'ink-v4/' + key : revisedAudio.has(key) ? 'sound-v4/' + key : /^assets\/(?!v_)[^/]+\.mp3$/.test(key) ? 'calls-v2/' + key : key;
   const vault = {
     open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('kongkong-assets', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
     async get(key) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('files').objectStore('files').get(vaultKey(key)); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },

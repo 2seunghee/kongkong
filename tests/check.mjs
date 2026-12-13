@@ -19,6 +19,37 @@ for (const key of keys) for (const lang of ['ko', 'en']) {
   const path = 'assets/tts/' + lang + '/' + key + '.mp3';
   assert.ok(files[path], path);
 }
+// Exercise the helicopter's real timers with controlled voice completions.
+const laterSource = html.match(/const later = \(ms, fn\) => \{[\s\S]*?\n      \};/)[0];
+const cueSource = html.slice(html.indexOf('let cue;'),html.indexOf('let phase, started, dragId'));
+for (const event of ['early','complete','replace','timeout','exit','exitAfterFinish']) {
+  const timers = [], ends = [];
+  const ctx = {
+    mt:[], me:1, ride:1, setTimeout(fn,ms) { timers.push({fn,ms}); return timers.length; },
+    FLINES:{line:'key'}, voice:(_,end)=>ends.push(end), twice:()=>0, T:s=>s,
+    caption:{style:{setProperty(){}},classList:{remove(){},add(){}}}
+  };
+  const {say,afterCue} = runInNewContext(laterSource + cueSource + '({say,afterCue})',ctx);
+  let resumes = 0;
+  say('line');
+  afterCue(3200,()=>{ resumes++; say('line'); });
+  if (event==='early') ends[0]();
+  timers.shift().fn();
+  if (event==='exit') ctx.ride = 2;
+  if (event==='replace') {
+    say('line');
+    assert.deepEqual(timers.map(t=>t.ms),[4000,180],'replacement must release the waiter before the fallback');
+  }
+  if (event==='timeout') timers.shift().fn();
+  ends[0]();
+  if (event==='exitAfterFinish') ctx.ride = 2;
+  timers.sort((a,b)=>a.ms-b.ms);
+  while (timers.length) timers.shift().fn();
+  ends[0]();
+  assert.equal(resumes,event.startsWith('exit') ? 0 : 1,event);
+  assert.equal(timers.length,0,event);
+}
+console.log('Helicopter cue replacement, completion, timeout, reentry and exit checks passed');
 // A translated caption alone won't play a voice in the cockpit.
 const flightLines = html.match(/const FLINES = (\{[\s\S]*?\});/)[1];
 for (const [, text, key] of flightLines.matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)) {
