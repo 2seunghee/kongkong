@@ -37,9 +37,13 @@ const art = runInNewContext([
   section('const ANIMALS = [', 'const artOf ='),
   section('const VEHICLES = [', 'const MOVES ='),
   section('const storySheets =', 'let artStyle ='),
+  section('const portraitOf =', 'function storyPic('),
+  section('const inkMouths =', 'function bookCharacter('),
   section('const petPrints =', 'selectPictures(artStyle);'),
+  "let artStyle = 'ink';",
+  section('const artAliases =', 'function illustrate('),
   section('const songArt =', 'function songPic'),
-  '({ prints, PICS, prizeFor, selectPictures, songArt, ANIMALS, VEHICLES, petPrints })'
+  '({ prints, printFor, PICS, prizeFor, selectPictures, portraitOf, inkMouths, songArt, ANIMALS, VEHICLES, petPrints })'
 ].join('\n'), { prints: new Map(), document: { documentElement: { dataset: {} }, querySelectorAll: () => [] } });
 const puzzles = art.PICS;
 assert.equal(new Set(puzzles.map(pic => pic.k)).size, puzzles.length);
@@ -69,12 +73,42 @@ for (const style of ['ink', 'water']) {
   }
   // Different animal ordering in the two sets of illustrations.
   const ink = style === 'ink';
+  const animals = new Set([...art.ANIMALS.map(a => a.id), ...Object.values(art.petPrints).flat()]);
+  for (const id of animals) {
+    const portrait = art.portraitOf(id);
+    if (!ink) { assert.equal(portrait, id); continue; }
+    assert.ok(portrait.endsWith('_turn') && pictures.has(portrait), id);
+    assert.ok(art.inkMouths[portrait]?.length === 2, 'mouth ' + portrait);
+    assert.notDeepEqual(pictures.get(portrait), pictures.get(id), id);
+  }
   assert.equal(pictures.get('rabbit')[1], ink ? 4 : 5);
   assert.equal(pictures.get('donkey')[1], ink ? 11 : 12);
   assert.equal(pictures.get('polarbear')[0], ink ? 'assets/ink_friends.webp' : 'assets/story_friends.webp');
   assert.equal(pictures.get('polarbear')[1], ink ? 15 : 4);
   if (ink) {
     assert.equal(pictures.get('horn')[1], 14);
+    const resolve = key => art.printFor('assets/c_' + key + '.png');
+    assert.equal(resolve('g_tile'), 'peel');
+    const unique = names => {
+      const cells = names.map(key => {
+        assert.equal(resolve(key), key);
+        assert.ok(pictures.has(key), key);
+        return pictures.get(key).join('/');
+      });
+      assert.equal(new Set(cells).size, names.length, names.join(', '));
+    };
+    unique(['q_thief', 'q_thief_fox', 'q_thief_cat', 'q_thief_weasel', 'q_thief_wolf']);
+    unique(['apple','blueberry','strawberry','sweetpotato','watermelon','tangerine']
+      .flatMap(crop => ['seed','sprout','young','flower'].map(stage => 'g_' + crop + '_' + stage)));
+    for (const id of ['owl','crow','pigeon','sparrow','whale','dolphin']) {
+      const action = ['whale','dolphin'].includes(id) ? 'swim' : 'fly';
+      unique([1,2].map(i => id + '_1_' + action + i));
+    }
+    unique(['d_tap','d_tower_launch','g_can','g_soil','n_base','n_arms','n_pat']);
+    const habitats = read(pictures.get('h_pond')[0]);
+    assert.equal(habitats.toString('ascii', 12, 16), 'VP8 ');
+    assert.equal(habitats.readUInt16LE(26), 4 * 768);
+    assert.equal(habitats.readUInt16LE(28), 3 * 1152);
     for (const name of ['q_rider','m_tree','g_sweetpotato_plant','d_tower','m_fruit','h_pond','g_tangerine_young']) {
       assert.ok(pictures.has(name), 'missing ink art for ' + name);
     }
