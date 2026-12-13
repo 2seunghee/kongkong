@@ -74,6 +74,12 @@ const assert = require('node:assert/strict');
         assert.equal(await p.locator('#exit-lock,#exit-dialog,.shoutback,.dback,#update-bar').count(), 0);
         const target = p.locator('#stage '+selectors[id]).first();
         await target.waitFor();
+        const fits = await p.locator('#game-title').evaluate(async title => {
+          const icon = title.querySelector('img');
+          if (icon?.src) await icon.decode();
+          return title.scrollWidth <= title.clientWidth + 1;
+        });
+        assert.ok(fits, [id, lang, width, height, 'title clipped'].join(' '));
         if (['animals','vehicles','routine'].includes(id)) {
           const pictures = p.locator(id === 'routine' ? '.pet .pic' : '.story-grid .story');
           assert.equal(await pictures.count(), {animals:4, vehicles:6, routine:1}[id]);
