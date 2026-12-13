@@ -2,6 +2,8 @@
 // Example:
 //   PLAYWRIGHT_MODULE=/path/to/playwright node tests/vehicles.cjs --style ink --orient portrait --lang ko
 //   PLAYWRIGHT_MODULE=/path/to/playwright node tests/vehicles.cjs --style both --orient both --lang both
+//   FLIGHT_REVIEW=1 node tests/vehicles.cjs --vehicles airplane --style both --orient both
+//   STATION_REVIEW=1 node tests/vehicles.cjs --vehicles police --viewport 412x930 --lang both
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -309,7 +311,7 @@ function resolveOutDir(rawOut) {
         const drive = document.querySelector('#stage .drive');
         const title = document.querySelector('#game-title');
         const wheel = drive ? drive.querySelector('.dwheel') : null;
-        const dash = drive ? drive.querySelector('.ddash') : null;
+        const dash = drive?.querySelector(drive.classList.contains('v-helicopter') ? '.hc-panel' : '.ddash');
         const horn = drive ? drive.querySelector('.dhorn') : null;
         const rect = el => {
           if (!el) return null;
@@ -392,7 +394,8 @@ function resolveOutDir(rawOut) {
       // Sample real playback on either side of the apex. A still or fading
       // dolphin must not count as a jump, even if the touch made a ripple.
       const dive = page.locator('.drive .sea-dive');
-      await dive.waitFor({state: 'attached', timeout: 1800});
+      // The sprite sheet is sliced asynchronously. decode() rejects before src is set.
+      await dive.locator('img[src]').waitFor({state:'attached',timeout:1800});
       const sampleJump = dive.evaluate(async mask => {
         const fish = mask.querySelector('img');
         await fish.decode();
@@ -441,9 +444,61 @@ function resolveOutDir(rawOut) {
         }
       }
 
-      return { mode: 'boat', seaRings: ringCount, jump, afterLeft, afterRight };
+      // Follow the pier through the approach and braking, not just the final still.
+      const pier = page.locator('.drive.v-boat .boarding-pier');
+      await pier.waitFor({state:'visible', timeout:9000});
+      const berth = await pier.evaluate(async dest => {
+        const drive = dest.closest('.drive'), dock = dest.querySelector('.dwith');
+        const friend = dest.querySelector('.danimal img.f0');
+        const ink = document.documentElement.dataset.art === 'ink';
+        const limit = performance.now()+6000;
+        let stopped = 0, overlap = 0, frames = 0;
+        while (performance.now() < limit && dest.isConnected) {
+          const d = dock.getBoundingClientRect();
+          for (const b of drive.querySelectorAll('[data-sea=d_buoy]')) {
+            const r = b.getBoundingClientRect();
+            if (getComputedStyle(b).opacity > .05 && r.width > 1 &&
+                Math.min(d.right,r.right) > Math.max(d.left,r.left)+1 &&
+                Math.min(d.bottom,r.bottom) > Math.max(d.top,r.top)+1) overlap++;
+          }
+          frames++;
+          if (drive.classList.contains('stopped') && ++stopped >= 12) break;
+          await new Promise(requestAnimationFrame);
+        }
+        await friend.decode();
+        const rect = dock.getBoundingClientRect(), animal = dest.querySelector('.danimal').getBoundingClientRect();
+        const x = (animal.left+animal.width/2-rect.left)/rect.width;
+        const y = (animal.bottom-rect.top)/rect.height;
+        const facing = getComputedStyle(friend.closest('.pic')).scale;
+        const keep = ink ? ['goat','duck'] : ['sheep','horse','duck','bear','frog'];
+        return {frames, stopped, overlap, x, y, ink, sprite:friend._picture,
+          facingOK: (parseFloat(facing)<0) === !keep.includes(friend._picture)};
+      });
+      assert.ok(berth.stopped && berth.frames > 1 && !berth.overlap && berth.facingOK &&
+        Math.abs(berth.x-.44)<.025 && Math.abs(berth.y-(berth.ink ? .527 : .729))<.025,
+        'boat: expected passenger facing boat on clear planks '+JSON.stringify(berth));
+      if (runDir) await page.screenshot({path:path.join(runDir,'boat-pier.png')});
+      await page.touchscreen.tap(box.x+box.width*.5, box.y+box.height*.47);
+      await page.locator('.drive.v-boat .dpass .pic img.f0').waitFor({state:'visible',timeout:3000});
+      await page.waitForTimeout(1000);
+      assert.equal(await page.locator('.drive.v-boat .dpass img.f0').evaluate(im=>im._picture),
+        berth.sprite, 'boat: expected the same passenger in the seat');
+      if (runDir) await page.screenshot({path:path.join(runDir,'boat-aboard.png')});
+      return { mode: 'boat', seaRings: ringCount, jump, afterLeft, afterRight, berth };
     };
 
+    // Sample the rendered tarmac at a fixed screen height. Tracking --alt alone
+    // would miss a runway that fades out, reverses or disappears under the dash.
+    const sampleRunway = () => page.locator('.drive.v-airplane .air-view').evaluate(canvas => {
+      const w = canvas.width, y = Math.round(canvas.height * .59);
+      const pixels = canvas.getContext('2d').getImageData(0, y, w, 1).data;
+      const color = document.documentElement.dataset.art === 'ink' ? [133,143,165] : [119,125,137];
+      let count = 0;
+      for (let i=0; i<pixels.length; i+=4) {
+        if (color.every((c,k) => Math.abs(pixels[i+k]-c) < 3) && pixels[i+3] === 255) count++;
+      }
+      return count / w;
+    });
     const exerciseAirplaneInput = async (box, runDir) => {
       const readState = () => page.evaluate(() => {
         const d = document.querySelector('#stage .drive.v-airplane');
@@ -458,6 +513,8 @@ function resolveOutDir(rawOut) {
 
       const beforeTap = await readState();
       assert.ok(beforeTap, 'airplane: missing .drive.v-airplane');
+      const full = process.env.FLIGHT_REVIEW === '1';
+      const widths = full ? { parked: await sampleRunway() } : {};
 
       // First tap on runway triggers takeoff (.passing) without setting --steer
       await page.touchscreen.tap(box.x + box.width * 0.28, box.y + box.height * 0.45);
@@ -475,36 +532,92 @@ function resolveOutDir(rawOut) {
         return !!d && !d.classList.contains('aground');
       }, null, { timeout: 9000 });
 
-      // Tap in the air -> expect .air-puff clouds & bank steer
+      // Low banks must not cover the airport with clouds.
       await page.touchscreen.tap(box.x + box.width * 0.68, box.y + box.height * 0.40);
-      await page.locator('#stage .drive .air-puff').first().waitFor({ timeout: 2500 });
       await page.waitForTimeout(150);
       const airborne = await readState();
-      assert.ok(airborne.puffs >= 1, `airplane: expected .air-puff after airborne tap, got ${airborne.puffs}`);
+      assert.equal(airborne.puffs, 0, 'airplane: cloud over the runway at liftoff');
+      assert.ok(parseFloat(airborne.steerRaw)>0, 'airplane: no bank on tap');
       if (runDir) {
         await page.screenshot({ path: path.join(runDir, 'airplane-air.png') });
       }
 
-      return { mode: 'airplane', afterTakeoffTap, airborne };
+      if (full) {
+        const phase = async (name, delay = 0) => {
+          await page.locator('.drive[data-flight="' + name + '"]').waitFor({timeout: 20000});
+          if (delay) await page.waitForTimeout(delay);
+          if (runDir) await page.screenshot({path: path.join(runDir, 'flight-' + name + '.png')});
+        };
+        await phase('lift', 1450);
+        widths.lift = await sampleRunway();
+        await phase('climb', 1150);
+        widths.climb = await sampleRunway();
+        assert.ok(widths.parked > .45 && widths.lift > .03 && widths.lift < widths.parked &&
+          widths.climb < widths.lift, 'runway not receding during lift ' + JSON.stringify(widths));
+        const covered = async above => {
+          await page.waitForFunction(want => {
+            const d = document.querySelector('.v-airplane.infog');
+            return d && d.classList.contains('above') === want &&
+              +getComputedStyle(d.querySelector('.dfog')).opacity >= .999;
+          }, above, {timeout: 9000});
+        };
+        await covered(true);
+        await phase('cruise', 3000);
+        await page.touchscreen.tap(box.x + box.width*.21, box.y + box.height*.43);
+        assert.ok((await readState()).puffs >= 1, 'no cloud response during cruise');
+        assert.equal(await page.locator('.drive .air-find').count(), 0, 'duplicate visitor during flock');
+        await page.waitForTimeout(11500);
+        await page.touchscreen.tap(box.x + box.width*.75, box.y + box.height*.43);
+        await phase('descending');
+        const visitors = page.locator('.drive :is(.dfloat,.dflock,.air-find)');
+        assert.equal(await visitors.count(), 0, 'late visitor over landing clouds');
+        await covered(false);
+        await phase('approach', 2100);
+        assert.equal(await visitors.count(), 0);
+        widths.approach = await sampleRunway();
+        await phase('final', 2750);
+        widths.final = await sampleRunway();
+        await page.touchscreen.tap(box.x + box.width*.39, box.y + box.height*.46);
+        assert.equal((await readState()).puffs, 0, 'cloud across runway during final approach');
+        await phase('rollout', 600);
+        widths.rollout = await sampleRunway();
+        assert.ok(widths.approach > .01 && widths.final > widths.approach &&
+          widths.rollout > widths.final, 'runway not approaching ' + JSON.stringify(widths));
+        await phase('arrived');
+        assert.ok(Math.abs(await sampleRunway() - widths.parked) < .01, 'landing position changed');
+      }
+      return { mode: 'airplane', afterTakeoffTap, airborne, widths };
     };
 
     const exerciseHelicopterInput = async (box, runDir) => {
       const readHeli = () => page.evaluate(() => {
         const d = document.querySelector('#stage .drive.v-helicopter');
-        const friend = d ? d.querySelector('.h-friend') : null;
-        const basket = d ? d.querySelector('.h-basket') : null;
-        return d ? {
+        if (!d) return null;
+        const friend = d.querySelector('.h-friend');
+        const home = d.querySelector('.h-home');
+        const altRaw = d.style.getPropertyValue('--alt').trim();
+        const fRect = friend ? friend.getBoundingClientRect().toJSON() : null;
+        const hRect = home ? home.getBoundingClientRect().toJSON() : null;
+        return {
           phase: d.dataset.heli || '',
-          alt: parseFloat(d.style.getPropertyValue('--alt')) || 0,
+          altRaw,
+          alt: parseFloat(altRaw) || 0,
           tilt: d.style.getPropertyValue('--h-tilt').trim(),
+          basketCount: d.querySelectorAll('.h-basket').length,
           friendVisible: !!friend && getComputedStyle(friend).visibility === 'visible',
-          basketRect: basket ? basket.getBoundingClientRect().toJSON() : null
-        } : null;
+          friendRect: fRect,
+          friendCenterX: fRect ? +(fRect.left + fRect.width / 2).toFixed(2) : null,
+          homeVisible: !!home && getComputedStyle(home).visibility === 'visible' && getComputedStyle(home).display !== 'none',
+          homeRect: hRect,
+          homeCenterX: hRect ? +(hRect.left + hRect.width / 2).toFixed(2) : null
+        };
       });
 
       const initial = await readHeli();
       assert.ok(initial, 'helicopter: missing .drive.v-helicopter');
       assert.equal(initial.phase, 'pad', `helicopter: expected initial data-heli=pad, got ${initial.phase}`);
+      assert.equal(initial.basketCount, 0, 'helicopter: .h-basket should not exist');
+      assert.ok(initial.altRaw !== '', 'helicopter: --alt should be set on pad');
 
       // First tap -> data-heli="lift"
       await page.touchscreen.tap(box.x + box.width * 0.50, box.y + box.height * 0.45);
@@ -514,6 +627,8 @@ function resolveOutDir(rawOut) {
       }, null, { timeout: 2500 });
       const lifted = await readHeli();
       assert.equal(lifted.phase, 'lift', `helicopter: expected data-heli=lift after first tap, got ${lifted.phase}`);
+      assert.equal(lifted.basketCount, 0, 'helicopter: .h-basket should not exist in lift');
+      assert.ok(lifted.altRaw !== '', 'helicopter: --alt should be maintained in lift');
 
       // Wait for village phase (~2.3s) and test vertical drag altitude control
       await page.waitForFunction(() => {
@@ -536,11 +651,12 @@ function resolveOutDir(rawOut) {
 
       assert.ok(atHigh.alt > atLow.alt + 1.5,
         `helicopter: vertical drag in village should change --alt (high=${atHigh.alt}, low=${atLow.alt})`);
+      assert.equal(atLow.basketCount, 0, 'helicopter: .h-basket should not exist in village');
       if (runDir) {
         await page.screenshot({ path: path.join(runDir, 'helicopter-village.png') });
       }
 
-      // Wait for hover phase (~5.1s from village start), then wait for friend visibility, opacity>=0.95 and img decode
+      // Wait for hover after the flight, then for the friend's image to decode.
       await page.waitForFunction(() => {
         const d = document.querySelector('#stage .drive.v-helicopter');
         if (!d || d.dataset.heli !== 'hover') return false;
@@ -557,24 +673,133 @@ function resolveOutDir(rawOut) {
       });
       const hovering = await readHeli();
       assert.equal(hovering.friendVisible, true, 'helicopter: friend should be visible in hover phase');
+      assert.equal(hovering.basketCount, 0, 'helicopter: .h-basket should not exist in hover');
+      assert.ok(hovering.altRaw !== '', 'helicopter: --alt should be maintained in hover');
+      assert.ok(hovering.friendRect && hovering.friendRect.width > 0, 'helicopter: friend rect missing in hover');
       if (runDir) {
         await page.screenshot({ path: path.join(runDir, 'helicopter-hover.png') });
       }
 
+      // Tap during hover -> guide (~3s): friend walks from left to .h-home on the right
       await page.touchscreen.tap(box.x + box.width * 0.50, box.y + box.height * 0.48);
       await page.waitForFunction(() => {
         const d = document.querySelector('#stage .drive.v-helicopter');
-        return d && ['lower', 'board', 'raise'].includes(d.dataset.heli);
+        return d && d.dataset.heli === 'guide';
       }, null, { timeout: 2500 });
-      await page.waitForTimeout(600);
-      const rescuing = await readHeli();
-      assert.ok(['lower', 'board', 'raise'].includes(rescuing.phase),
-        `helicopter: expected lower/board/raise after hover tap, got ${rescuing.phase}`);
+      await page.waitForTimeout(900);
+      const guiding = await readHeli();
+      assert.ok(['guide', 'home'].includes(guiding.phase),
+        `helicopter: expected guide (or home) after hover tap, got ${guiding.phase}`);
+      assert.equal(guiding.basketCount, 0, 'helicopter: .h-basket should not exist in guide');
+      assert.ok(guiding.altRaw !== '', 'helicopter: --alt should be maintained in guide');
+      assert.ok(guiding.homeRect && guiding.homeRect.width > 0 && guiding.homeRect.height > 0,
+        'helicopter: .h-home should be visible with non-zero size in guide');
+      assert.ok(guiding.friendCenterX > hovering.friendCenterX + 5,
+        `helicopter: .h-friend should move rightward during guide (hover=${hovering.friendCenterX}, guide=${guiding.friendCenterX})`);
       if (runDir) {
-        await page.screenshot({ path: path.join(runDir, 'helicopter-rescue.png') });
+        await page.screenshot({ path: path.join(runDir, 'helicopter-guide.png') });
       }
 
-      return { mode: 'helicopter', lifted, atHigh, atLow, hovering, rescuing };
+      // Wait for home phase (~3s from guide start) and verify friend arrived near .h-home
+      await page.waitForFunction(() => {
+        const d = document.querySelector('#stage .drive.v-helicopter');
+        return d && d.dataset.heli === 'home';
+      }, null, { timeout: 5500 });
+      await page.waitForTimeout(150);
+      const atHome = await readHeli();
+      assert.equal(atHome.phase, 'home', `helicopter: expected data-heli=home after guide, got ${atHome.phase}`);
+      assert.equal(atHome.basketCount, 0, 'helicopter: .h-basket should not exist in home');
+      assert.ok(atHome.altRaw !== '', 'helicopter: --alt should be maintained in home');
+      assert.ok(atHome.homeRect && atHome.homeRect.width > 0 && atHome.homeRect.height > 0,
+        'helicopter: .h-home rect missing in home phase');
+      const movedDx = atHome.friendCenterX - hovering.friendCenterX;
+      assert.ok(movedDx > Math.max(30, box.width * 0.12),
+        `helicopter: .h-friend did not travel rightward enough (hover=${hovering.friendCenterX}, home=${atHome.friendCenterX}, dx=${movedDx.toFixed(1)})`);
+      assert.ok(atHome.homeCenterX > hovering.friendCenterX,
+        `helicopter: .h-home should be to the right of starting .h-friend (friend=${hovering.friendCenterX}, home=${atHome.homeCenterX})`);
+      const distToHome = Math.abs(atHome.friendCenterX - atHome.homeCenterX);
+      const maxNearDist = Math.max(atHome.homeRect.width * 1.15, atHome.friendRect.width * 1.25, box.width * 0.18);
+      assert.ok(distToHome <= maxNearDist,
+        `helicopter: .h-friend did not arrive near .h-home (friendX=${atHome.friendCenterX}, homeX=${atHome.homeCenterX}, dist=${distToHome.toFixed(1)}, max=${maxNearDist.toFixed(1)})`);
+      if (runDir) {
+        await page.screenshot({ path: path.join(runDir, 'helicopter-home.png') });
+      }
+
+      // ~1.6s after home -> return, then -> land
+      await page.waitForFunction(() => {
+        const d = document.querySelector('#stage .drive.v-helicopter');
+        return d && d.dataset.heli === 'return';
+      }, null, { timeout: 4000 });
+      const returning = await readHeli();
+      assert.equal(returning.phase, 'return', `helicopter: expected data-heli=return after home, got ${returning.phase}`);
+      assert.equal(returning.basketCount, 0, 'helicopter: .h-basket should not exist in return');
+      assert.ok(returning.altRaw !== '', 'helicopter: --alt should be maintained in return');
+
+      await page.waitForFunction(() => {
+        const d = document.querySelector('#stage .drive.v-helicopter');
+        return d && d.dataset.heli === 'land';
+      }, null, { timeout: 6000 });
+      const landing = await readHeli();
+      assert.equal(landing.phase, 'land', `helicopter: expected data-heli=land after return, got ${landing.phase}`);
+      assert.equal(landing.basketCount, 0, 'helicopter: .h-basket should not exist in land');
+      assert.ok(landing.altRaw !== '', 'helicopter: --alt should be maintained in land');
+
+      return { mode: 'helicopter', lifted, atHigh, atLow, hovering, guiding, atHome, returning, landing };
+    };
+
+    // A label and a transparent gutter both extend below the painted building.
+    // Test the artwork during the whole approach, including its first visible frame.
+    const checkStation = async (vid, box, runDir) => {
+      const hint = page.locator('.drive > .dtap');
+      await hint.waitFor({ timeout: 15000 });
+      await page.touchscreen.tap(box.x + box.width * .45, box.y + box.height * .42);
+      const station = page.locator('.drive .ddest.terminus > img.dpic');
+      await station.waitFor({ state: 'attached', timeout: 25000 });
+      const measured = station.evaluate(img => {
+        const d = img.closest('.drive'), dest = img.parentElement;
+        const ground = d.querySelector('.dground');
+        const start = performance.now();
+        let bottom, wall, minTire = Infinity, minWall = Infinity, frames = 0;
+        return new Promise((resolve, reject) => {
+          function track(now) {
+            if (!img.isConnected || now - start > 8500) return reject(Error('station approach timed out'));
+            if (img.naturalWidth && !bottom) {
+              const canvas = document.createElement('canvas');
+              const w = canvas.width = img.naturalWidth, h = canvas.height = img.naturalHeight;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img,0,0);
+              const rgba = ctx.getImageData(0,0,w,h).data;
+              for (let y = h - 1; y >= 0; --y) {
+                let n = 0, sides = 0;
+                for (let x = 0; x < w; x++) {
+                  if (rgba[(w*y+x)*4+3] < 126) continue;
+                  n++;
+                  if (x < w*.26 || x > w*.74) sides++;
+                }
+                if (n >= 3 && !bottom) bottom = (y+1)/h;
+                if (sides >= 3) { wall = (y+1)/h; break; }
+              }
+            }
+            if (bottom && +getComputedStyle(dest).opacity > .025) {
+              const b = img.getBoundingClientRect(), y = b.top - ground.getBoundingClientRect().top;
+              minTire = Math.min(minTire, y + b.height*bottom);
+              minWall = Math.min(minWall, y + b.height*wall);
+              frames++;
+              if (d.classList.contains('stopped')) return resolve({ frames, minTire, minWall });
+            }
+            requestAnimationFrame(track);
+          }
+          requestAnimationFrame(track);
+        });
+      });
+      await page.waitForTimeout(670);
+      if (runDir) await page.screenshot({path:path.join(runDir, vid + '-approach.png')});
+      const result = await measured;
+      assert.ok(result.frames >= 3 && result.minTire >= -1 && result.minWall >= -1,
+        vid + ' is above the horizon ' + JSON.stringify(result));
+      await page.waitForTimeout(380);
+      if (runDir) await page.screenshot({path:path.join(runDir, vid + '-station.png')});
+      return { mode:'station', ...result };
     };
 
     const exerciseCockpitInput = async (vid, runDir) => {
@@ -582,6 +807,9 @@ function resolveOutDir(rawOut) {
       assert.ok(box && box.width > 0 && box.height > 0, `${vid}: .drive has no boundingBox`);
 
       if (vid === 'boat') return exerciseBoatInput(box, runDir);
+      if (process.env.STATION_REVIEW === '1' && ['police','fire','ambulance'].includes(vid)) {
+        return checkStation(vid, box, runDir);
+      }
       if (vid === 'airplane') return exerciseAirplaneInput(box, runDir);
       if (vid === 'helicopter') return exerciseHelicopterInput(box, runDir);
 
@@ -593,7 +821,9 @@ function resolveOutDir(rawOut) {
       await page.mouse.down();
       await page.waitForTimeout(80);
       let vpCount = 0;
-      if (vpSel) {
+      if (vid === 'rocket') {
+        assert.equal(await page.locator('.drive .vp-star').count(), 0, 'star on the launch pad');
+      } else if (vpSel) {
         await page.locator('#stage .drive ' + vpSel).first().waitFor({ state: 'attached', timeout: 2500 });
         vpCount = await page.locator('#stage .drive ' + vpSel).count();
         assert.ok(vpCount >= 1, `${vid}: expected ${vpSel} after first interaction`);
@@ -621,6 +851,12 @@ function resolveOutDir(rawOut) {
 
       assert.ok(afterLeft.steer < 0, `${vid}: expected negative --steer on left press, got ${afterLeft.steer}`);
       assert.ok(afterRight.steer > 0, `${vid}: expected positive --steer on right drag, got ${afterRight.steer}`);
+      if (vid === 'rocket') {
+        await page.locator('.drive.v-rocket:not(.aground)').waitFor({ timeout: 16000 });
+        await page.touchscreen.tap(leftX, midY);
+        vpCount = await page.locator('.drive .vp-star').count();
+        assert.ok(vpCount > 0, 'rocket: no star after launch');
+      }
 
       // Single-touch tap on horn / wheel center (no-fail single-tap principle)
       const horn = page.locator('#stage .drive .dhorn');

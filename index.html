@@ -581,7 +581,21 @@ img.dobj { width: clamp(52px, 17vw, 96px); height: auto; }
 .dsun { position: absolute; left: 72%; top: 9%; width: min(17%, 12vh); height: auto; pointer-events: none; }
 .dframe { position: absolute; left: -3%; top: -2%; width: 106%; height: 76%; object-fit: cover; object-position: 50% 0; z-index: 3; pointer-events: none; }
 .drive:not(.f-train) .dframe { max-width: none; }
-.drive.f-train .dframe { left: -84%; width: 192%; object-fit: fill; }
+.drive.f-train .dframe { left: -135%; width: 254%; max-width: none; top: -17%; height: 105%; object-fit: fill; }
+.drive.v-train .at-q_rider > .danimal { z-index: 1; }
+.drive.v-train .at-d_station.glued { aspect-ratio:1; will-change:auto; }
+.drive.v-train .at-d_station.glued::before { content:''; position:absolute; z-index:-1; inset:93% -2% -5% -29%; border-radius:20% / 50%; background:#b6a68c; }
+.drive.v-train .at-d_station.glued > .dlabel { position:absolute; top:106%; left:50%; translate:-50% 0; }
+.drive.v-train .at-d_station.glued .danimal.dwell { left:-16%; bottom:-1%; width:36%; }
+@media (orientation:landscape) {
+  .drive.v-train .at-d_station.glued > .dlabel {
+    left:101%; top:66%; translate:0 -50%; white-space:pre; text-align:center;
+    scale:var(--sign-scale); opacity:var(--sign-visible,0); transform-origin:left center;
+    font-size:clamp(12px,3.45vh,18px); line-height:1.15; padding:.2em .5em;
+  }
+}
+.drive.v-train:has(.ddest) .dsun { opacity: 0; }
+.drive.v-train .dsun { transition: opacity .35s; }
 .drive.f-rocket .dframe { left: 0; width: 100%; top: 6%; height: 60%; object-fit: contain; object-position: 50% 50%; }
 .drive.framed .droof, .drive.open .droof { display: none; }
 .drive .ddash.art { left: -2%; right: -2%; bottom: -1%; height: 38%; padding: 0; border: 0; border-radius: 0; background: center bottom / 100% 100% no-repeat; }
@@ -664,6 +678,14 @@ img.dwater { width: min(16vw, 9vh); height: auto; }
 .ddest.glued .dwell { left: -30%; width: 50%; }
 .dtex.side { left: -100%; width: 300%; }
 .dtex.side .dtexin { background-repeat: repeat; }
+/* The watercolor tiles include their verges. Paint only the track beneath them
+   so the side fields cannot show through while the main image decodes. */
+:root[data-art="water"] .drive.k-rail .dtex.main {
+  background: linear-gradient(90deg, transparent 35%, #dfd3bf 35% 42%, #79685f 42% 44%, #dfd3bf 44% 56%, #79685f 56% 58%, #dfd3bf 58% 65%, transparent 65%);
+}
+:root[data-art="water"] .drive.v-tractor .dtex.main {
+  background: linear-gradient(90deg, transparent 39%, #efca90 39% 42%, #c79b6a 42% 44%, #efca90 44% 56%, #c79b6a 56% 58%, #efca90 58% 61%, transparent 61%);
+}
 .danimal { position: relative; aspect-ratio: 1; }
 .danimal .pic { width: 100%; height: 100%; }
 .dsickmark { position: absolute; width: 30%; height: auto; translate: -50% -50%; font-size: 1em; line-height: 1; pointer-events: none; z-index: 2; }
@@ -683,39 +705,37 @@ span.dsickmark { width: auto !important; }
 .drive.v-bicycle.h-rider .dwheel.art { bottom: 22%; left: 30%; width: 15%; }
 .drive.h-yoke .dwheel.art { width: min(46%, 24vh); bottom: -5%; }
 .drive.h-yoke .dwheel.art .dhorn { width: 26%; top: 50%; }
-.k-sky .dworld { inset: -45% -14%; transition: translate 3.4s ease-in-out; }
-.k-sky.aground .dmove { animation: dbump .5s ease-in-out infinite; }
-.k-sky .dtex.strip { left: 34%; width: 32%; opacity: 0; transition: opacity 1.4s; }
-.k-sky.onstrip .dtex.strip { opacity: 1; }
-.dap { position: absolute; top: var(--hz); height: auto; translate: -50% -94%; transform-origin: 50% 100%; opacity: 0; transition: transform 3s ease-in, opacity .9s; pointer-events: none; line-height: 1; }
-.dap.a { left: 24%; width: 13%; } .dap.b { left: 74%; width: 20%; } .dap.c { left: 10%; width: 15%; } .dap.d { left: 60%; width: 7%; }
-.drive.atport .dap { opacity: 1; }
-.drive.passing .dap.a { transform: translateX(-380%) scale(3.4); } .drive.passing .dap.b { transform: translateX(300%) scale(3.4); } .drive.passing .dap.c { transform: translateX(-460%) scale(3.4); } .drive.passing .dap.d { transform: translateX(520%) scale(3.4); }
-.dpad { position: absolute; left: 50%; top: calc(var(--hz) + 8%); width: 82%; aspect-ratio: 3.5; height: auto; translate: -50% 0; transform-origin: 50% 0; transition: transform 4.2s ease-in-out, opacity 2.6s; pointer-events: none; z-index: 2; }
-div.dpad { border-radius: 50%; background: #7a808c; border: 4px solid #f4f1e8; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: var(--display); color: #f4f1e8; font-size: clamp(1.4rem, 9vw, 3rem); line-height: 1; }
-.drive:not(.onpad) .dpad { transform: translateY(160%) scale(.45); opacity: 0; }
-.drive.above .dpad, .drive.above .dap { display: none; }      /* never up above the clouds */
 .dcab { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(#5b6b82, #3a4352 40%, #2b313c); z-index: 3; pointer-events: none; }
 .drive.f-heli .dframe { height: 84%; }
 .dflock { position: absolute; left: 0; width: 62%; height: 22%; z-index: 2; pointer-events: none; } .dflock .dbird { position: absolute; width: 27%; aspect-ratio: 1; animation: dflap .7s ease-in-out infinite alternate; } .dbird img { position: absolute; inset: 0; width: 100%; height: 100%; } .dbird img.a { animation: dwinga .3s steps(1) infinite; } .dbird img.b { animation: dwingb .3s steps(1) infinite; } @keyframes dwinga { 0% { opacity: 1; } 50% { opacity: 0; } } @keyframes dwingb { 0% { opacity: 0; } 50% { opacity: 1; } } @keyframes dflap { from { translate: 0 -8%; } to { translate: 0 8%; } }
 .dfloat { position: absolute; left: 0; width: 24%; height: auto; z-index: 2; pointer-events: none; animation: dfloaty 2.6s ease-in-out infinite alternate; } @keyframes dfloaty { from { translate: 0 -6%; } to { translate: 0 6%; } }
 .dshoot { position: absolute; left: 0; top: 12%; width: 22%; height: auto; z-index: 2; pointer-events: none; font-size: min(16vw, 9vh); line-height: 1; }
-.dfog { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.1s; background: linear-gradient(rgba(255, 255, 255, .94), rgba(232, 242, 251, .97)); }
-.drive.infog .dfog { opacity: 1; }
-.dfog img { position: absolute; top: 0; width: 78%; height: auto; animation: dfogdown 1.5s linear infinite; }
-@keyframes dfogdown { from { transform: translateY(-110%) scale(1.1); } to { transform: translateY(330%) scale(1.7); } }
-.drive.sinking .dfog img { animation-direction: reverse; }
-.dsea { position: absolute; left: 0; right: 0; top: var(--hz); bottom: 0; background: linear-gradient(#fdfeff, #dfecf8 40%, #cfe1f2); display: none; pointer-events: none; }
-.dsea img { position: absolute; height: auto; }
-.drive.seacss .dsea { display: block; }
-.drive.seacss .dground { visibility: hidden; }
-.drive.above .dsky { background: linear-gradient(#3f8fe0, #b5dbff); }
-.dcloudtop { position: absolute; left: 0; right: 0; top: var(--hz); height: 4.5%; translate: 0 -78%; background: repeat-x center bottom / auto 100%; display: none; pointer-events: none; }
-.drive.above .dcloudtop { display: block; }
-.dfog img { width: 105%; }
 .dwith { position: absolute; left: 50%; bottom: 0; width: 125%; max-width: none; height: auto; }
 .dwith.big { left: 80%; width: 320%; }
-.drive.k-sea .ddest.glued img.dwith.big { width: 300%; max-width: none; left: -100%; bottom: -98%; }
+.drive.k-sea .dpass { left:7%; bottom:26%; }
+:root[data-art=ink] .drive.k-sea .dpass { bottom:16%; }
+@media (min-aspect-ratio:1/1) {
+  /* Match the maximum painted width of the centered boat dashboard. */
+  .drive.k-sea .dpass { left:calc(50% - min(43%, (100vh - 88px)*.41)); bottom:27%; }
+  :root[data-art=ink] .drive.k-sea .dpass { bottom:22%; }
+}
+.drive.k-sea .dpass .danimal { width:min(18vw,14vh); }
+.drive.k-sea .dpass .danimal img { width:100%; }
+.drive.k-sea .dpass:not(:empty)::before {
+  content:''; position:absolute; inset:86% -8% -9%; border-radius:50%;
+  background:#f1b864; border:2px solid #603a2a; box-shadow:0 3px #784333;
+}
+.drive.k-sea .boarding-pier { aspect-ratio:1; --deck:72.9%; will-change:auto; }
+:root[data-art=ink] .drive.k-sea .boarding-pier { --deck:52.7%; }
+.drive.k-sea .boarding-pier img.dwith.big { width:100%; left:0; bottom:calc(var(--deck) - 100%); }
+.drive.k-sea .ddest.boarding-pier > .danimal { position:absolute; left:44%; bottom:0; translate:-50% 0; width:34%; }
+.boarding-pier > .danimal::before { content:''; position:absolute; inset:94% 10% -5%; border-radius:50%; background:#50341e57; }
+.drive.k-sea .boarding-pier > .dtap { top:100%; left:13%; width:24%; translate:0 -10%; }
+@media (orientation:landscape) {
+  .drive.k-sea .boarding-pier > .dtap { top:81%; left:6%; width:21%; }
+  :root[data-art=water] .drive.k-sea .boarding-pier > .dtap { top:80%; left:7%; width:16%; }
+  .drive.k-sea .dsay { left:28%; top:6%; max-width:47%; font-size:clamp(14px,5vh,25px); padding:5px 12px; }
+}
 .k-sea .ddest.glued > .danimal { z-index: 1; }
 .k-sea .ddest.glued .danimal.dwell { left: 20%; bottom: 24%; width: 36%; }
 .k-sea .ddest.glued.at-d_harbor > img.dpic { translate: -45% 0; }
@@ -1195,13 +1215,6 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 :root[data-art="ink"] .drive .dsky { background:#9cddf8; }
 :root[data-art="ink"] .drive.k-space .dsky { background:#182656; }
 :root[data-art="ink"] .story-grid .card { border:2px solid #30251d; box-shadow:0 2px #30251d; }
-:root[data-art="ink"] .drive.k-sky:not(.above) .main .dtexin {
-  background-color:#b7dd79;
-  background-image:linear-gradient(110deg,transparent 37%,#82d8f4 38% 44%,transparent 45%),conic-gradient(#ffe57a 25%,#97cb61 0 50%,#e0ee88 0 75%,#a8d778 0) !important;
-}
-:root[data-art="ink"] .drive.k-sky.above .main .dtexin {
-  background-image:radial-gradient(ellipse 16% 6% at 32% 35%,white 90%,transparent),radial-gradient(ellipse 12% 5% at 70% 86%,white 90%,transparent) !important;
-}
 /* The camera stays in its lane. Only the verge and the scenery travel past it. */
 .drive:is(.k-road,.k-rail,.k-sea) .dtexin { animation-name:none; }
 .drive.k-road:not(.v-tractor) .main .dtexin {
@@ -1211,7 +1224,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 }
 :root[data-art="ink"] .drive.k-road:not(.v-tractor) .main .dtexin { background-color:#969eb0; }
 .drive.k-sea { --hz:39%; }
-.drive.k-sea .dsky, .drive.v-airplane .dsky { background:linear-gradient(#68c7ff 32%, #e5fbff) !important; }
+.drive.k-sea .dsky { background:linear-gradient(#68c7ff 32%, #e5fbff) !important; }
 .drive.k-sea .main { opacity:0; }
 .drive.k-sea .dground { background:linear-gradient(#77e4e0,#008bc6 54%,#094b9f) !important; }
 .ocean { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
@@ -1225,16 +1238,33 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .sea-surface { position:absolute; inset:calc(14% / 1.28); pointer-events:none; }
 .sea-ring { position:absolute; translate:-50% -50%; border:3px solid white; border-radius:50%; aspect-ratio:3.6; box-shadow:0 3px 0 #176f9a69; pointer-events:none; }
 .sea-jump { position:absolute; width:min(22%,20vh); pointer-events:none; }
-.v-airplane .dworld { transition:translate 2s ease-in-out,rotate .55s ease-out; }
-.drive.v-airplane.above .dsky { background:linear-gradient(#4269d5 16%,#72caff 75%,#fcf3de) !important; }
-.v-airplane .air-puff { position:absolute; top:36%; width:min(45%,46vh); pointer-events:none; }
-.v-airplane .air-find { position:absolute; width:min(26%,22vh); top:36%; left:50%; translate:-50% -50%; pointer-events:none; }
-.v-airplane .dfloat { width:min(24%,23vh); }
-.v-airplane .dfloat, .v-airplane .dflock { margin-top:4vh; }
+.drive.v-airplane { container-type:size; }
+.drive.v-airplane .dport { isolation:isolate; background:#9cd9ff; }
+.drive.v-airplane .dworld { inset:0; translate:none; transition:none; }
+.air-view { display:block; width:100%; height:100%; }
+.drive.v-airplane .dcab { height:23%; }
+.drive.v-airplane .dframe { top:-6%; left:-6%; width:112%; height:94%; object-fit:fill; }
+.drive.v-airplane :is(.dsay,.dname) { top:7%; font-size:clamp(15px,min(5.8cqw,4.8cqh),26px); padding:4px 12px; }
+.drive.v-airplane .dsay { max-width:69%; }
+.v-airplane .air-puff { position:absolute; top:38%; width:min(42%,38cqh); pointer-events:none; }
+.v-airplane .air-find { position:absolute; width:min(24%,20cqh); top:38%; left:50%; translate:-50% -50%; pointer-events:none; }
+.v-airplane .dfloat { top:25%; width:min(21%,19cqh); }
+.v-airplane .dflock { top:26%; width:min(62%,72cqh); height:16%; }
+.v-airplane .dflock .dbird { width:24%; }
+.v-airplane .dfog {
+  position:absolute; inset:0; z-index:3; opacity:0; overflow:hidden; pointer-events:none;
+  background:linear-gradient(#e0f3ff,#fff 55%,#d3e9ff); visibility:hidden;
+}
+.v-airplane.infog .dfog { visibility:visible; }
+.v-airplane.infog .dfog img {
+  position:absolute; top:0; width:min(56%,57cqh); opacity:.63; animation:air-mist 2.5s linear infinite;
+}
+@keyframes air-mist { from { transform:translateY(-100%) scale(.6); } to { transform:translateY(98cqh) scale(1.45); } }
+.v-airplane.sinking.infog .dfog img { animation-direction:reverse; }
 @media (orientation:landscape) {
-  .drive.v-airplane .dsay { top:4%; padding:4px 12px; font-size:clamp(14px,4.6vh,24px); line-height:1.12; }
-  .v-airplane .air-puff, .v-airplane .air-find { top:44%; }
-  .v-airplane .dfloat, .v-airplane .dflock { margin-top:14vh; }
+  .drive.v-airplane .dframe { left:-7%; width:114%; top:-8%; height:96%; }
+  .drive.v-airplane .dsay { top:3%; }
+  .v-airplane .air-puff, .v-airplane .air-find { top:41%; }
 }
 .air-trail { position:absolute; width:min(18%,22vh); left:50%; pointer-events:none; display:none; }
 .v-airplane.above:not(.infog) .air-trail { display:block; animation:air-pass 9s linear infinite; }
@@ -1244,8 +1274,6 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   85% { opacity:.96; }
   100% { opacity:0; transform:translate(calc(-50% + var(--out)*62vw),48%) scale(2.5); }
 }
-.drive.v-airplane .dmove { animation:plane-glide 6s ease-in-out infinite alternate; }
-@keyframes plane-glide { from { transform:translateY(-1.4%); } to { transform:translateY(1.4%); } }
 :root[data-art="ink"] .drive .dpanland { background-image:none !important; }
 :root[data-art="ink"] .drive .dhill { filter:none; opacity:1; }
 :root[data-art="ink"] .drive .dchick { scale:-1 1; }
@@ -1278,7 +1306,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
    Keep the parent strip full size so the perspective, speed and lane offsets stay in sync. */
 :root[data-art="ink"] .drive.k-rail .main .dtexin { left:34.8%; right:34.8%; }
 :root[data-art="ink"] .drive.v-tractor .main .dtexin { left:29%; right:29%; }
-:root[data-art="ink"] .drive.k-sky .strip .dtexin { background-color:#969eb0; background-image:linear-gradient(90deg,#151417 1%,#fff 1% 3%,transparent 3% 97%,#fff 97% 99%,#151417 99%),linear-gradient(0deg,transparent 22%,white 22% 72%,transparent 72%) !important; background-size:100% 100%,3% var(--th); background-position:center top; }
+
 :root[data-art="ink"] .drive.v-tractor .main .dtexin { background-color:#dba468; background-image:repeating-linear-gradient(90deg,#dba468 0 16%,#bb8146 16% 19%,#dba468 19% 81%,#bb8146 81% 84%,#dba468 84%) !important; }
 :root[data-art="ink"] .drive.k-rail .main .dtexin { background-color:#eaca94; background-image:linear-gradient(90deg,transparent 14%,#171314 14% 15%,#abaebe 15% 19%,#171314 19% 20%,transparent 20% 80%,#171314 80% 81%,#abaebe 81% 85%,#171314 85% 86%,transparent 86%), repeating-linear-gradient(#9d623d 0 7%,#412817 7% 9%,transparent 9% 25%) !important; }
 @media (min-aspect-ratio:1/1) {
@@ -1317,96 +1345,6 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   :root[data-art="ink"] .farm .ftree { width:min(55cqw,96cqh); }
 }
 
-.drive.v-helicopter[data-heli] {
-  --h-edge:#513d35;
-  --h-gold:#ffc955;
-  --h-unit:min(17vw,14vh);
-  --hz:45%;
-}
-:root[data-art="ink"] .drive.v-helicopter[data-heli] { --h-edge:#151316; --h-gold:#ffdc44; }
-.v-helicopter[data-heli] .dworld { transition:translate 1.6s ease-in-out; }
-.v-helicopter[data-heli="village"] .dworld { transition-duration:.65s; }
-.v-helicopter[data-heli] .dmove { animation:none; }
-.v-helicopter[data-heli] .dtexin { animation-play-state:paused; }
-.v-helicopter:is([data-heli="village"],[data-heli="return"]) .dtexin { animation-play-state:running; animation-duration:16s; }
-.v-helicopter[data-heli]:not([data-heli="pad"]) .dname { visibility:hidden; }
-.drive.v-helicopter[data-heli] .dsay { font-size:clamp(15px,min(5vw,4.6vh),26px); top:5%; padding:4px 12px; }
-.v-helicopter .h-pad {
-  position:absolute; left:50%; top:46%; translate:-50% -50%; width:min(57vw,46vh);
-  aspect-ratio:2.55; display:grid; place-items:center; border-radius:50%;
-  color:white; background:radial-gradient(ellipse,#4d707b 53%,#ffda62 54% 61%,#425462 62%);
-  border:3px solid #fffde8; box-shadow:0 4px 0 #32485680;
-  font:bold min(13vw,11vh)/1 sans-serif; z-index:3;
-  transition:top 1.9s,scale 1.9s,opacity 1.65s;
-}
-.v-helicopter[data-heli]:not([data-heli="pad"],[data-heli="land"]) .h-pad { top:75%; scale:.32; opacity:0; }
-.v-helicopter .h-village {
-  position:absolute; top:calc(var(--hz) + 4%); left:0; width:200%; display:flex;
-  translate:0 -100%; animation:heli-pass 16s linear infinite paused;
-}
-.v-helicopter:is([data-heli="village"],[data-heli="return"]) .h-village { animation-play-state:running; }
-@keyframes heli-pass { to { transform:translateX(-50%); } }
-.v-helicopter .h-row { width:50%; display:flex; justify-content:space-around; align-items:end; }
-.v-helicopter .h-row img { width:min(14%,19vh); scale:var(--h-size); transform-origin:bottom; transition:scale .8s; }
-.v-helicopter .h-row img:nth-child(odd) { width:min(10%,14vh); }
-.v-helicopter .h-rotor {
-  position:absolute; top:3%; left:50%; translate:-50% 0; z-index:4;
-  width:min(78vw,85vh); aspect-ratio:1; perspective:500px;
-  transform-origin:50% 0; transform:scaleY(.12) translateY(-15%); pointer-events:none;
-}
-.v-helicopter .h-rotor::before {
-  content:""; position:absolute; inset:45% 0; border-radius:40%;
-  background:linear-gradient(90deg,var(--h-gold) 7%,#394c60 7% 93%,var(--h-gold) 93%);
-  border:3px solid var(--h-edge); animation:heli-spin .56s linear infinite;
-}
-.v-helicopter[data-heli="pad"] .h-rotor::before { animation-duration:1.7s; }
-@keyframes heli-spin { to { transform:rotate(360deg); } }
-.v-helicopter .h-rotor::after {
-  content:""; position:absolute; inset:30% 45%; background:var(--h-gold); border:4px solid var(--h-edge); border-radius:50%;
-}
-.drive.v-helicopter[data-heli] .dwheel.art {
-  width:min(30vw,22vh); bottom:1%; animation:none; rotate:var(--h-tilt);
-  transition:rotate .35s; transform-origin:50% 94%;
-}
-.v-helicopter .h-lever {
-  position:absolute; inset:24% 39% 0; border-radius:999px; border:3px solid var(--h-edge);
-  background:linear-gradient(90deg,#374552,#94a7b7,#283644);
-}
-.v-helicopter .h-lever::after {
-  content:""; position:absolute; bottom:-4%; left:50%; translate:-50% 0;
-  width:310%; height:20%; background:#586879; border:3px solid var(--h-edge); border-radius:50% 50% 25% 25%;
-}
-.drive.v-helicopter[data-heli] .dwheel.art .dhorn {
-  width:58%; top:29%; border:3px solid var(--h-edge); background:var(--h-gold);
-  box-shadow:0 4px #a4572b;
-}
-.v-helicopter :is(.h-friend,.h-hoist,.h-hint) { position:absolute; z-index:4; pointer-events:none; }
-.v-helicopter .h-hint { left:61%; top:45%; width:min(13vw,11vh); animation:heli-point .9s ease-in-out infinite alternate; }
-@keyframes heli-point { to { transform:translate(12%,14%); } }
-.v-helicopter[data-heli]:not([data-heli="pad"],[data-heli="hover"]) .h-hint { display:none; }
-.v-helicopter .h-hoist {
-  left:50%; width:4px; background:var(--h-edge); translate:-50% 0; top:-60%; height:60%;
-  transition:top 1s ease-in-out;
-}
-.v-helicopter .h-basket {
-  position:absolute; bottom:0; left:50%; translate:-50% 0;
-  width:calc(var(--h-unit) * 1.25); height:calc(var(--h-unit) * .47);
-  border:3px solid var(--h-edge); border-radius:12% 12% 38% 38%; box-sizing:border-box;
-  background:repeating-linear-gradient(105deg,#dc8338 0 5px,#ffbb52 5px 10px);
-  box-shadow:inset 0 4px #ffe091;
-}
-.v-helicopter .h-friend {
-  width:var(--h-unit); height:var(--h-unit); left:67%; top:54%; translate:-50% -100%;
-  visibility:hidden; transition:left .48s,top 1s ease-in-out;
-}
-.v-helicopter .h-friend img { width:100%; height:100%; object-fit:contain; }
-.v-helicopter:is([data-heli="hover"],[data-heli="lower"],[data-heli="board"],[data-heli="raise"]) .h-friend { visibility:visible; }
-.v-helicopter[data-heli="hover"] .h-hint { left:71%; top:49%; }
-.v-helicopter:is([data-heli="lower"],[data-heli="board"]) .h-hoist { top:-6%; }
-.v-helicopter[data-heli="board"] .h-friend { left:50%; top:52%; transition-duration:.45s; }
-.v-helicopter[data-heli="raise"] .h-friend { left:50%; top:-2%; }
-.v-helicopter:not([data-heli="lower"],[data-heli="board"],[data-heli="raise"]) .h-hoist { visibility:hidden; }
-
 .sea-beacon {position:absolute; width:90%; height:21%; translate:-100% -50%; transform-origin:100% 50%; background:linear-gradient(90deg,transparent,#fff5a9); clip-path:polygon(100% 50%,0 100%,0 0);pointer-events:none;}
 /* ---- each vehicle's own play (vehicles-other): one layer inside the window, and things standing on the ground ---- */
 .vp { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -1423,14 +1361,18 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 
 /* train: tunnel and bridge */
 .vp-tunnel, .vp-bridge, .vp-dirt, .vp-foam, .vp-wind { inset: 0; }
-.vp-mouth { left: 50%; top: 45%; width: 10%; aspect-ratio: 1 / 1.1; translate: -50% -60%; border-radius: 50% 50% 8% 8%; background: #2b2535; border: .6vmin solid #8d8478; animation: vp-mouth 1.25s ease-in forwards; }
-@keyframes vp-mouth { 0% { scale: .05; opacity: 1; } 80% { scale: 26; opacity: 1; } 100% { scale: 26; opacity: 0; } }
-.vp-dark { inset: 0; background: #2b2535; opacity: 0; animation: vp-dark 3.3s linear forwards; }
-@keyframes vp-dark { 0%, 26% { opacity: 0; } 30%, 92% { opacity: 1; } 100% { opacity: 0; } }
+.vp-tunnel::before { content: ""; position: absolute; inset: 0; background: #655b57; animation: train-wall 1s linear forwards; }
+@keyframes train-wall { 0%, 28% { opacity: 0; } 55%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.vp-mouth::before { content:""; position:absolute; z-index:-1; inset:-45% -135% -3%; background:linear-gradient(160deg,#aad979,#80a86a); border-radius:55% 51% 4% 5% / 99% 95% 5% 5%; }
+.vp-mouth::after { content:""; position:absolute; inset:-4%; background:#2b2535; border:.45vmin solid #8d8478; border-radius:inherit; }
+.vp-mouth { left: 50%; top: 45%; width: 10%; height: 12%; translate: -50% -55%; border-radius: 50% 50% 8% 8%; background: #2b2535; border: .45vmin solid #8d8478; animation: vp-mouth 1s ease-in forwards; }
+@keyframes vp-mouth { 0% { scale: .05; } 93% { scale: 19; opacity: 1; } 100% { scale: 19; opacity: 0; } }
+.vp-dark { inset: 0; background: #2b2535; animation: vp-dark 3.05s linear forwards; }
+@keyframes vp-dark { 0%, 26% { opacity: 0; } 30%, 99% { opacity: 1; } 100% { opacity: 0; } }
 .vp-lamp { left: 50%; top: 30%; width: 3%; aspect-ratio: 1; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 2vmin #ffe08a; opacity: 0; animation: vp-lamp .45s ease-in forwards; }
 @keyframes vp-lamp { from { transform: translate(-50%, 0) scale(.2); opacity: 1; } to { transform: translate(-50%, -260%) scale(4); opacity: 0; } }
-.vp-exit { left: 50%; top: 45%; width: 8%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: linear-gradient(#cdeaff 0 50%, #bcd68f 50%); scale: 0; animation: vp-exit 1.2s ease-in 3s forwards; }
-@keyframes vp-exit { 0% { scale: 0; opacity: 1; } 75% { scale: 30; opacity: 1; } 100% { scale: 30; opacity: 0; } }
+.vp-exit { left: 50%; top: 45%; width: 0; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 120vmax #2b2535; visibility: hidden; animation: vp-exit 1.2s ease-in 3s forwards; }
+@keyframes vp-exit { from { visibility: visible; width: 1px; } to { visibility: visible; width: 160vmax; } }
 .vp-bridge { animation: vp-fade 4.3s linear forwards; }
 .vp-river { top: 45.5%; bottom: 0; width: 50%; background: repeating-linear-gradient(#6ec3e8 0 14px, #9bd8f2 14px 18px); animation: vp-flow .6s linear infinite; }
 .vp-river.l { left: 0; clip-path: polygon(0 0, 74% 0, 14% 100%, 0 100%); }
@@ -1473,7 +1415,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .vp-nav.there { background: #d9f7c8; }
 .vp-nav.bounce { animation: bounce .4s; }
 .vp-nav img { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; object-fit: contain; }
-.drive .vp-hop { animation: vp-hop .5s 2; }
+
 .vp .vp-load { width: min(22vw, 14vh); height: min(24vw, 15vh); border-bottom: 1vmin solid #4a3728; display: flex; flex-direction: column-reverse; align-items: center; transform-origin: 0 100%; transition: rotate .9s ease-in; }
 .vp-load.tip { rotate: -38deg; }
 .vp .vp-box { position: static; flex: none; width: 62%; height: 30%; border: 2.5px solid #4a3728; border-radius: .8vmin; background: linear-gradient(90deg, transparent 44%, #e8d3a8 44% 56%, transparent 56%) #c99a5b; filter: hue-rotate(var(--h, 0deg)); animation: vp-boxin .3s ease-in backwards; }
@@ -1536,37 +1478,198 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 @keyframes vp-peek { from { translate: 0 40%; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vp-wind, .vp-lamp { animation: none; } }
 
-.drive.v-helicopter[data-heli] { container-type:size; --h-unit:min(17vw,13cqh); }
-.v-helicopter .h-skyline {
-  position:absolute; inset:0 0 auto; height:var(--hz); pointer-events:none;
+.drive.v-helicopter[data-heli] {
+  container-type:size;
+  --hc-line:#35465a;
+  --hc-rim:#7a9ab0;
+  --hc-paint:linear-gradient(165deg,#b5d7dd,#7295aa 54%,#536e8e);
+  --hc-metal:linear-gradient(90deg,#648193,#d6eced 32%,#93b7c5 57%,#507089);
+  --hc-button:radial-gradient(circle at 36% 24%,#fff3aa,#ffcf58 54%,#eb8e31 80%);
 }
-.v-helicopter .h-skyline img { position:absolute; height:auto; }
-.v-helicopter .h-far { left:35%; bottom:-5%; width:min(54%,39cqh); opacity:.58; }
-.v-helicopter .h-near { left:5%; bottom:-6%; width:min(48%,44cqh); scale:-1 1; opacity:.82; }
-.v-helicopter .h-cloud { animation:heliDrift 18s ease-in-out infinite alternate; }
-.v-helicopter .h-high { left:13%; bottom:18%; width:min(26%,24cqh); }
-.v-helicopter .h-middle { left:43%; bottom:16%; width:min(15%,16cqh); opacity:.78; animation-duration:28s; }
-.v-helicopter .h-low { right:10%; bottom:8%; width:min(23%,20cqh); animation-delay:-12s; }
-@keyframes heliDrift { to { translate:36% 0; } }
-.v-helicopter[data-heli] .h-village { top:calc(var(--hz) + 1%); }
-.v-helicopter[data-heli] .h-row img { max-width:15cqh; }
-.v-helicopter[data-heli] .h-rotor {
-  width:min(84vw,78cqh); top:4%; transform:scaleY(.16) translateY(-24%);
+:root[data-art="ink"] .drive.v-helicopter[data-heli] {
+  --hc-line:#151316; --hc-rim:#477299; --hc-paint:#74b2ce;
+  --hc-metal:#9ac8da; --hc-button:#ffdc54;
 }
-.v-helicopter[data-heli] .h-rotor::before { inset:43% 0; }
-.v-helicopter:is([data-heli="hover"],[data-heli="lower"],[data-heli="board"],[data-heli="raise"]) .dworld {
-  translate:0 -5.5%; transition-duration:.35s;
+.drive.v-helicopter[data-heli] > :is(.dcab,.droof,.ddash,.dframe,.ink-rim,.h-rotor) { display:none; }
+.drive.v-helicopter :is(.hc-glass,.dwheel.art) {
+  --hc-unit:min(28cqw,19cqh);
+  --hc-stroke:clamp(1.5px,.55cqmin,4px) solid var(--hc-line);
 }
-.v-helicopter[data-heli="hover"] .h-friend { animation:heliHello .55s ease-out both; }
-@keyframes heliHello { 0%,55% { opacity:0; scale:.6; } 100% { opacity:1; scale:1; } }
-.v-helicopter[data-heli="hover"] .h-hint { left:75%; top:50%; }
-.v-helicopter[data-heli] .h-pad { top:49%; width:min(57vw,43cqh); font-size:min(13vw,11cqh); }
-.drive.v-helicopter[data-heli] :is(.dname,.dsay) {
-  top:12%; font-size:clamp(14px,min(5vw,5cqh),26px); line-height:1.1;
+.v-helicopter .hc-glass {
+  position:absolute; inset:0; z-index:3; pointer-events:none; color:var(--hc-line);
 }
-:root[data-art="ink"] .drive.v-helicopter[data-heli] .ddash.ink-panel {
-  /* The painted rotor and mast end just above the panel at y=121 of 350. */
-  clip-path:inset(34.5% 0 0);
+.v-helicopter .hc-glass::before {
+  content:""; position:absolute; width:58%; height:3%; top:0;
+  background:radial-gradient(ellipse at top,#204e661c,transparent 70%);
+  animation:hc-sweep .82s linear infinite;
+}
+@keyframes hc-sweep { from { translate:-100% 0; } to { translate:175% 0; } }
+@media (prefers-reduced-motion:reduce) {
+  .v-helicopter .hc-glass::before { display:none; }
+}
+.v-helicopter .hc-glass::after {
+  content:""; position:absolute; inset:-2cqmin 0 0;
+  border-inline:1.6cqmin solid var(--hc-rim); border-radius:8cqmin;
+  box-shadow:inset 0 0 0 .5cqmin currentColor,inset 0 0 0 .95cqmin #ffffff85;
+  outline:9cqmin solid var(--hc-rim);
+}
+.v-helicopter .hc-sill,.v-helicopter .hc-panel {
+  position:absolute; left:50%; translate:-50% 0; bottom:0; z-index:1;
+  box-sizing:border-box; background:var(--hc-paint); border:var(--hc-stroke); border-bottom:0;
+  box-shadow:inset 0 .9cqmin #ffffff66;
+}
+.v-helicopter .hc-sill { width:112%; height:8%; border-radius:50% 50% 0 0 / 60% 60% 0 0; }
+.v-helicopter .hc-panel {
+  width:calc(3.35 * var(--hc-unit)); height:calc(1.15 * var(--hc-unit));
+  border-radius:18% 18% 0 0 / 50% 50% 0 0; display:flex;
+  align-items:center; justify-content:space-between; padding:0 calc(.14 * var(--hc-unit));
+}
+.v-helicopter :is(.hc-dial,.hc-level) {
+  width:29%; aspect-ratio:1; box-sizing:border-box; border-radius:50%;
+  border:var(--hc-stroke); overflow:hidden; background:#fff9e4;
+  box-shadow:0 .65cqmin var(--hc-line),0 0 0 .65cqmin #ffffff85,inset 0 .6cqmin #53668736;
+}
+.v-helicopter .hc-level { background:#82d6f8; }
+.v-helicopter .hc-level svg { display:block; width:100%; }
+.v-helicopter .hc-hand {
+  transform-origin:50% 50%; transform:rotate(calc(-120deg + 240deg * var(--height,0)));
+  transition:transform .35s ease-out;
+}
+.v-helicopter .hc-land { transform:translateY(calc(-19% + 46% * var(--height,0))); transition:transform .35s ease-out; }
+.drive.v-helicopter[data-heli] .dwheel.art {
+  width:calc(1.15 * var(--hc-unit)); bottom:0; animation:none; transform-origin:50% 94%;
+  rotate:clamp(-13deg,var(--steer,0deg),13deg); transition:rotate .28s;
+}
+.drive.v-helicopter .hc-grip {
+  position:absolute; inset:35% 37% 0; background:var(--hc-metal); border:var(--hc-stroke);
+  border-radius:999px; pointer-events:none;
+}
+.drive.v-helicopter .hc-grip::before,.drive.v-helicopter .hc-grip::after {
+  content:""; position:absolute; left:50%; translate:-50% 0; border:var(--hc-stroke);
+  width:185%; bottom:12%; height:18%; border-radius:999px; background:var(--hc-rim);
+  box-shadow:inset 0 .55cqmin #ffffff66;
+}
+.drive.v-helicopter .hc-grip::after { bottom:-12%; width:290%; height:26%; }
+.drive.v-helicopter[data-heli] .dwheel.art .dhorn {
+  width:59%; top:32%; border:var(--hc-stroke); background:var(--hc-button);
+  box-shadow:0 .6cqmin #ce7031,0 1cqmin var(--hc-line),inset 0 .7cqmin #fff9;
+}
+.drive.v-helicopter[data-heli] .dwheel.art .dhorn::after {
+  content:""; position:absolute; min-width:44px; min-height:44px; border-radius:50%;
+}
+.drive.v-helicopter[data-heli] .dwheel.art .dhorn:active { scale:.93; }
+
+.v-helicopter .dport { background:linear-gradient(#60c3fa,#d3f4ff 38%,#a4db7f); overflow:hidden; }
+.v-helicopter .dport > :not(.dsun) { position:absolute; top:0; left:0; pointer-events:none; }
+.v-helicopter .h-field { width:100%; height:100%; }
+.v-helicopter .h-hill { opacity:.73; }
+.v-helicopter .h-cloud { opacity:.9; }
+.v-helicopter .h-friend { aspect-ratio:1; }
+.v-helicopter .h-friend img { width:100%; height:100%; object-fit:contain; transform-origin:50% 95%; }
+.v-helicopter[data-heli=guide] .h-friend img { animation:hStep .32s ease-in-out infinite alternate; }
+@keyframes hStep { from { transform:rotate(-7deg); } 50% { transform:translateY(-6%); } to { transform:rotate(7deg); } }
+.v-helicopter[data-heli=home] .h-friend::after { content:"♥"; color:#ff5471; font-size:8cqmin; position:absolute; bottom:87%; left:5%; -webkit-text-stroke:1px white; animation:bounce .42s; }
+.v-helicopter .h-hint { display:none; }
+.v-helicopter:is([data-heli=pad],[data-heli=hover]) .h-hint { display:block; animation:hPoint .7s ease-in-out infinite alternate; }
+@keyframes hPoint { to { translate:-.6cqmin 1.4cqmin; } }
+.v-helicopter[data-heli]:not([data-heli=pad]) .dname { visibility:hidden; }
+.drive.v-helicopter[data-heli] :is(.dname,.dsay) { top:6%; padding:4px 12px; font-size:clamp(14px,min(5vw,5cqh),26px); line-height:1.1; }
+
+@media (orientation:portrait) {
+  .drive.sirened.framed.f-car :is(.dsay,.dname) { top:23%; font-size:min(5vw,2.8vh); padding:4px 10px; }
+}
+/* Pin the visible sill to the projection, independent of the sign or image load. */
+.terminus { will-change:auto; }
+.terminus, .vp-it.at-q_policestation, .vp-it.at-q_hospital, .vp-it.at-q_firestation { aspect-ratio:1; }
+.at-q_policestation { --sill:9.375%; }
+.at-q_firestation { --sill:8.33%; }
+.at-q_hospital { --sill:8.68%; }
+:root[data-art=ink] .at-q_policestation { --sill:11.875%; }
+:root[data-art=ink] .at-q_firestation { --sill:5.625%; }
+:root[data-art=ink] .at-q_hospital { --sill:14.6875%; }
+.terminus > img.dpic, .vp-it > img.vp-place { aspect-ratio:1; translate:0 var(--sill,0%); }
+.ddest.terminus > .dlabel { position:absolute; top:102%; left:50%; translate:-50% 0; }
+.ddest.terminus.station-yard::before {
+  content:''; position:absolute; z-index:-1; left:50%; bottom:-5%; translate:-50% 0;
+  width:max(116%,var(--apron)); height:17%; border-radius:15% / 50%;
+  background:radial-gradient(ellipse at center,#463e3a66,transparent 66%),
+    linear-gradient(#d7c6ad 12%,#bba99a 14%,#a18f84 84%);
+}
+:root[data-art=ink] .ddest.terminus.station-yard::before {
+  background:radial-gradient(ellipse at center,#26324166,transparent 66%),
+    linear-gradient(#f5eadb 12%,#bcc2d1 14%,#969eb0 84%);
+}
+@media (orientation:landscape) {
+  .drive.sirened.framed.f-car .dframe { object-fit:fill; height:68%; top:1%; }
+  .drive.sirened.framed.f-car :is(.dsay,.dname) { top:6%; left:23%; max-width:39%; font-size:min(4.4vh,24px); padding:4px 9px; }
+  .drive.sirened.framed.f-car .terminus.station-yard > .dlabel {
+    left:109%; top:57%; translate:0 -50%; margin:0; font-size:clamp(12px,3.45vh,18px);
+    transform-origin:left center; scale:var(--sign-scale); opacity:var(--sign-visible,0);
+    white-space:pre; text-align:center;
+    padding:.22em .54em; border-width:.12em;
+  }
+}
+
+
+.drive.v-helicopter .dsun { top:4%; left:78%; width:min(16%,12cqh); }
+.v-helicopter:is([data-heli=village],[data-heli=return]) .hc-panel::after {
+  content:'↕'; position:absolute; right:30%; top:22%; color:var(--hc-line); font:bold 5cqmin sans-serif;
+}
+@media (orientation:landscape) {
+  .drive.sirened.framed.f-car .dbar { bottom:93%; }
+  .drive.sirened.framed.f-car .ink-rim::after { height:7vh; }
+}
+
+/* Keep the road, passengers and play panels inside the windscreen. */
+.drive:is(.k-road,.k-rail,.k-space) { container-type:size; }
+.drive:is(.k-road,.k-rail) > .dtap { width:min(11cqw,9cqh); }
+:root[data-art=water] .drive:is(.k-road,.k-rail) > .dtap { width:min(9cqw,7.5cqh); }
+:root[data-art] .drive:is(.k-road,.k-rail) > .dtap { translate:-100% -15%; rotate:18deg; }
+.drive.f-car .vp :is(.vp-nav,.vp-seats,.vp-load,.vp-cot) { left:6%; bottom:33%; }
+:root[data-art=water] .drive.f-car .vp :is(.vp-nav,.vp-seats,.vp-load,.vp-cot) { bottom:41%; }
+.drive.f-car .vp :is(.vp-nav,.vp-seats,.vp-load,.vp-cot)::after {
+  content:''; position:absolute; top:100%; left:40%; width:20%; height:14cqh;
+  border:2px solid #302e32; background:linear-gradient(90deg,#596172,#96a4b9,#5d6879); border-radius:3px;
+}
+.drive.f-car .vp .vp-load.tip::after { display:none; }
+.drive.f-car .vp .vp-seats > * { width:min(9cqw,7cqh); }
+.drive.v-taxi .dmeter.art { left:71.5%; bottom:59%; width:22%; }
+.drive.f-rocket .dname, .drive.f-rocket .dsay { top:3%; font-size:clamp(15px,min(5cqw,4.7cqh),26px); padding:4px 10px; }
+@media (orientation:landscape) {
+  .drive.f-car:not(.sirened) .dframe {
+    object-fit:fill; width:126%; left:-13%; top:-6%; height:87%;
+  }
+  :root[data-art=water] .drive.f-car::before {
+    content:''; position:absolute; inset:0 0 auto; height:24%; background:#6b7e94; z-index:2;
+    clip-path:polygon(0 0,100% 0,100% 100%,98% 75%,95% 53%,90% 36%,10% 36%,5% 53%,2% 75%,0 100%);
+  }
+  :root[data-art=water] .drive.f-car:not(.sirened)::before { height:20%; clip-path:polygon(0 0,100% 0,100% 100%,98% 68%,95% 24%,90% 0,10% 0,5% 24%,2% 68%,0 100%); }
+  .drive.sirened.framed.f-car .dframe { object-fit:fill; width:126%; left:-13%; top:5%; height:69%; }
+  .drive.sirened.framed.f-car .dbar { bottom:90%; width:min(40%,38cqh); z-index:4; }
+  .drive.sirened.framed.f-car .dsiren { width:8.6cqh; bottom:89.5%; }
+  .drive:is(.k-road,.k-rail) :is(.dsay,.dname), .drive.sirened.framed.f-car :is(.dsay,.dname) {
+    left:22%; top:8%; max-width:38%; padding:4px 10px; line-height:1.12; font-size:clamp(13px,5cqh,24px);
+    border-width:2px; text-wrap:balance;
+  }
+  .drive.sirened.framed.f-car :is(.dsay,.dname) { top:16%; }
+  .drive.f-car .vp :is(.vp-nav,.vp-seats,.vp-load,.vp-cot),
+  :root[data-art=water] .drive.f-car .vp :is(.vp-nav,.vp-seats,.vp-load,.vp-cot) {
+    bottom:35%; left:max(9%,calc(50% - 69cqh));
+  }
+  :root[data-art=ink] .drive.f-car .vp :is(.vp-nav,.vp-seats,.vp-load,.vp-cot) { bottom:26%; left:max(9%,calc(50% - 80cqh)); }
+  .drive.v-taxi .dmeter.art { left:calc(50% + 23cqh); bottom:53%; width:22cqh; }
+  .drive.f-rocket .dframe { top:1%; height:70%; }
+  .drive.f-rocket :is(.dsay,.dname) { top:21%; left:16%; max-width:28%; }
+}
+@media (orientation:portrait) {
+  :root[data-art=water] .drive.f-car .dframe { width:176%; left:-38%; object-fit:fill; }
+  :root[data-art=water] .drive.sirened.framed.f-car .dframe { top:8%; height:68%; }
+  :root[data-art=water] .drive.sirened.framed.f-car::before { content:''; position:absolute; inset:0 0 auto; height:13%; background:#6b7e94; z-index:2; }
+  :root[data-art=water] .drive.sirened.framed.f-car .dbar { bottom:91%; z-index:4; }
+  :root[data-art=water] .drive.sirened.framed.f-car :is(.dsay,.dname) { top:10%; max-width:87%; font-size:min(4.6vw,2.45vh); padding:3px 9px; }
+  .drive.f-car:not(.sirened) .dname { top:1%; font-size:clamp(14px,5cqw,24px); padding:2px 12px; }
+  :root[data-art=ink] .drive.sirened.framed.f-car :is(.dsay,.dname) { top:27%; }
+  :root[data-art=water] .drive.f-car:not(.sirened) .dsay:not(.signal) { top:2%; font-size:min(5vw,2.6vh); padding:4px 10px; }
 }
 </style>
 </head>
@@ -1704,7 +1807,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
-  const EN = {"그림 스타일":"Illustrations","만화풍":"Comic","수채화풍":"Watercolor","보호자 설정 · 꾹 누르기":"Grown-ups: press and hold for settings","받기 · 꾹 누르기":"Download: press and hold","그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.":"Saving the pictures and voices on this device lets the playground open without the internet. Without saving, it still works while you are online.","동물 고르기":"Choose an animal","나는 누굴까요?":"Who am I?","나는 고기가 좋아요. 냠냠!":"I love meat. Yum yum!","나는 생선이 좋아요. 냠냠!":"I love fish. Yum yum!","나는 대나무가 좋아요. 냠냠!":"I love bamboo. Yum yum!","나는 꿀이 좋아요. 냠냠!":"I love honey. Yum yum!","나는 당근이 좋아요. 냠냠!":"I love carrots. Yum yum!","나는 풀이 좋아요. 냠냠!":"I love grass. Yum yum!","나는 모이가 좋아요. 냠냠!":"I love seeds. Yum yum!","나는 바나나가 좋아요. 냠냠!":"I love bananas. Yum yum!","나는 벌레가 좋아요. 냠냠!":"I love bugs. Yum yum!","나는 열매가 좋아요. 냠냠!":"I love berries. Yum yum!","나는 새우가 좋아요. 냠냠!":"I love shrimp. Yum yum!","나는 사과가 좋아요. 냠냠!":"I love apples. Yum yum!","나는 우유가 좋아요. 냠냠!":"I love milk. Yum yum!","콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음과 합성 효과음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons and synthesized effects","꾹 누르기":"hold","이제 너무 졸려요. 안녕~":"I am so sleepy now. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","친구가 버스에 타요":"A friend gets on the bus","친구가 내려요. 안녕!":"Our friend gets off. Bye-bye!","손님을 태워요":"Let's pick up a passenger","친구가 배에 타요":"A friend gets on the boat","섬에 도착했어요!":"We are at the island!","등대에 도착했어요!":"We are at the lighthouse!","항구에 도착했어요!":"We are at the harbor!","바닷가에 도착했어요!":"We are at the beach!","집에 도착했어요!":"We're home!","친구가 기차에 타요":"A friend gets on the train","기차역에 도착했어요":"We've arrived at the station","기차역":"Station","셋!":"Three!","둘!":"Two!","하나!":"One!","발사!":"Blast off!","우주에 왔어요!":"We are in space!","달에 도착했어요!":"We've reached the moon!","지구로 돌아가요!":"Let's go back to Earth!","이륙해요!":"Taking off!","하늘을 날아요!":"We are flying!","착륙해요!":"Coming in to land!","도착했어요!":"We have arrived!","빨간불! 멈춰요":"Red light! Stop","초록불! 출발!":"Green light! Go!","불이 났어요! 물을 뿌려요!":"Fire! Spray the water!","불을 다 껐어요!":"The fire is out!","소방서에 왔어요":"Back at the fire station","아픈 친구를 태워요":"Let's take the sick friend to the hospital","병원에 도착했어요":"We are at the hospital","도둑 잡아라!":"Catch the thief!","길 잃은 친구예요. 태워 줘요!":"A friend is lost. Let's give a ride!","집에 데려다줬어요!":"We took our friend home!","오리 가족이 길을 건너요. 멈춰요!":"A duck family is crossing. Stop!","모두 안전하게 건넜어요!":"Everyone crossed safely!","곰 인형이 떨어져 있어요. 주워요!":"A teddy bear is on the road. Pick it up!","곰 인형을 찾아 줬어요!":"We gave the teddy bear back!","차가 멈췄어요. 도와줘요!":"A car has stopped. Let's help!","차가 다시 달려요!":"The car is going again!","고양이가 나무에서 못 내려와요!":"The kitten can't get down from the tree!","고양이가 내려왔어요!":"The kitten is down!","짐을 실어요":"Let's load the box","짐을 배달했어요!":"The box is delivered!","당근을 실어요":"Let's load the carrots","당근을 배달했어요!":"The carrots are delivered!","편지를 배달해요":"Here comes a letter","편지를 전해 줬어요!":"The letter is delivered!","피자를 배달해요":"Here comes a pizza","피자를 전해 줬어요!":"The pizza is delivered!","소가 길을 건너요. 멈춰요!":"Cows are crossing. Stop!","오리 가족이 헤엄쳐 가요. 기다려요!":"A duck family is swimming by. Let's wait!","새들이 날아가요!":"Birds are flying by!","열기구가 지나가요!":"A hot-air balloon is going by!","별똥별이 지나가요!":"A shooting star goes by!","도둑을 잡았어요!":"We caught the thief!","경찰서에 왔어요":"At the police station","소방서":"Fire station","병원":"Hospital","경찰서":"Police station","그림 고르기":"Choose a picture","쿨쿨… 더 잘래요":"Zzz… I want to sleep more","방금 일어났으니 더 놀래요!":"I just woke up! I want to play more!","목욕":"Bath","쓱싹쓱싹! 문질러 주세요":"Scrub, scrub! Rub me!","쏴아~":"Splash~","깨끗해졌다!":"All clean!","씻고 잘래요!":"I want a bath first!","이 닦고 잘래요!":"I want to brush my teeth first!","가족 고르기":"Choose a relative","＋ 가족 고르기":"＋ Relative","카드에 \"외할머니\", \"삼촌\"처럼 가족 이름을 적으면 목소리 파일이 없어도 이름을 말해 줘요.":"Give a card a family name such as \"Grandma\" or \"Uncle\" and it is spoken even without a recording.","외할머니":"Grandma","외할아버지":"Grandpa","삼촌":"Uncle","외삼촌":"Uncle","이모":"Auntie","고모":"Auntie","숙모":"Auntie","이모부":"Uncle","고모부":"Uncle","언니":"Big sister","오빠":"Big brother","동생":"Little one","감귤농장":"Tangerine Farm","귤":"Tangerine","귤을 따 볼까?":"Shall we pick some tangerines?","귤을 다 땄어요!":"We picked them all!","이제 까서 먹어 볼까?":"Shall we peel and eat them now?","안내 친구 (하나만)":"Guide (one only)","좋아하는 것 (여러 개)":"Favourites (several)","안내 친구":"Guide","사료":"Feed","색":"Colours","⭐ 좋아하는 것 고르기":"⭐ Choose favourites","고른 것은 동물 소리, 까꿍 놀이, 탈것, 풍선 팡팡에서 더 자주 나와요. 좋아하는 색은 손가락 그림의 처음 색이 돼요.":"The ones you choose come up more often in Animal Sounds, Peekaboo, Vehicles and Balloon Pop. A favourite colour is the first colour in Finger Painting.","젖소":"Cow","우유":"Milk","음매":"Moo","위로 휙 던져 주세요":"Flick it up to throw","귤 까기":"Peel the Tangerine","껍질을 쭉 당겨 봐!":"Pull the peel down!","잘했어요!":"Well done!","맛있는 귤!":"A yummy tangerine!","냠냠!":"Yum yum!","🎤 마이크 켜기":"🎤 Turn on the microphone","마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.":"The microphone is blocked. Please allow it in the browser’s site settings.","생일 축하합니다":"Happy Birthday","초 줄이기":"Fewer candles","초 늘리기":"More candles","초":"Candle","후~ 불어 봐!":"Blow them out!","생일 축하해!":"Happy birthday!","초를 눌러서 꺼 봐!":"Tap the candles to put them out!","케이크를 누르면 새 케이크!":"Tap the cake for a new one!","사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.":"Photos and voices stay on this device. Each card can hold several, and every touch shows the next photo and plays the next voice.","📤 가족 전체 보내기 (파일)":"📤 Send the whole family (file)","📥 파일로 가져오기":"📥 Import a file","📋 받은 글자 붙여넣기":"📋 Paste received text","받은 글자 붙여넣기":"Paste received text","가져오기":"Import","콩콩 놀이터 가족 카드":"Kongkong Playground family cards","파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.":"The file was saved. Send it from your messenger.","가져왔어요!":"Imported!","이미 모두 들어 있어요.":"Everything is already here.","가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.":"This cannot be imported. Please use the received text or file as it is.","사진 지우기":"Remove photo","목소리 지우기":"Remove voice","＋ 사진":"＋ Photo","🎙 녹음":"🎙 Record","⏹ 녹음 끝내기":"⏹ Stop recording","마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.":"The microphone is not available. Please choose a recorded file.","＋ 목소리 파일":"＋ Voice file","💬 이 카드 글자로 보내기":"💬 Send this card as text","글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.":"The text was copied. Paste it into your messenger.","복사하지 못했어요.":"Could not copy.","카드 삭제":"Delete card","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 안내 친구와 좋아하는 것 고르기":"⭐ Choose the guide and favourites","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","✨ 새 버전으로 바뀌었어요. 눌러서 닫기":"✨ Updated to the new version. Tap to close","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 그림과 목소리를 받으려면 받기 버튼을 꾹 눌러 주세요. 저장이 끝나면 인터넷 없이도 놀 수 있어요. 노래는 따로 받아 주세요.":"Choose “Add to Home Screen” in the browser menu for an app icon. Press and hold Download to save pictures and voices for offline play. Download songs separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells","너무 신나요!":"So much fun!","정말 좋아요!":"I love it here!","같이 놀아요!":"Let's play together!","여기가 최고예요!":"It's the best!","매일매일 즐거워요!":"Every day is fun!","놀러 오세요!":"Come and visit!","참 행복해요!":"I'm so happy!","나는 마당에 살아요.":"I live in the yard.","나는 집에 살아요.":"I live at home.","나는 목장에 살아요.":"I live on the ranch.","나는 농장에 살아요.":"I live on the farm.","나는 숲에 살아요.":"I live in the forest.","나는 대나무 숲에 살아요.":"I live in the bamboo forest.","나는 초원에 살아요.":"I live on the savanna.","나는 북극에 살아요.":"I live in the Arctic.","나는 바다에 살아요.":"I live in the sea.","나는 연못에 살아요.":"I live by the pond.","나는 강에 살아요.":"I live in the river.","나는 공원에 살아요.":"I live in the park.","잡았다!":"Got it!","집을 만들었어요!":"We made a house!","고양이를 만들었어요!":"We made a cat!","곰을 만들었어요!":"We made a bear!","여우를 만들었어요!":"We made a fox!","물고기를 만들었어요!":"We made a fish!","병아리를 만들었어요!":"We made a chick!","배를 만들었어요!":"We made a boat!","열기구를 만들었어요!":"We made a hot-air balloon!","나비를 만들었어요!":"We made a butterfly!","버스를 만들었어요!":"We made a bus!","새를 만들었어요!":"We made a bird!","자동차를 만들었어요!":"We made a car!","거북이를 만들었어요!":"We made a turtle!","아이스크림을 만들었어요!":"We made an ice cream!","밤하늘을 만들었어요!":"We made the night sky!","애벌레를 만들었어요!":"We made a caterpillar!","로켓을 만들었어요!":"We made a rocket!","기차를 만들었어요!":"We made a train!","꽃을 만들었어요!":"We made a flower!","놀이 고르기":"Choose a game","콩콩 농장":"Kongkong Farm","무엇을 키워 볼까?":"What shall we grow?","씨앗을 심어 볼까?":"Shall we plant a seed?","물을 주자!":"Let's water it!","밥 주자!":"Let's feed it!","쑥쑥 자라라!":"Grow, grow, grow!","다 자랐어요!":"It's all grown!","다 모았어요!":"We got them all!","맛있게 먹어 볼까?":"Shall we eat them?","사과를 따 볼까?":"Shall we pick the apples?","고구마를 캐 볼까?":"Shall we dig up the sweet potatoes?","블루베리를 따 볼까?":"Shall we pick the blueberries?","수박을 따 볼까?":"Shall we pick the watermelons?","딸기를 따 볼까?":"Shall we pick the strawberries?","맛있는 사과!":"A yummy apple!","맛있는 고구마!":"A yummy sweet potato!","맛있는 블루베리!":"Yummy blueberries!","맛있는 수박!":"A yummy watermelon!","맛있는 딸기!":"A yummy strawberry!","감귤":"Tangerine","고구마":"Sweet potato","블루베리":"Blueberry","수박":"Watermelon","딸기":"Strawberry","귤 씨앗을 심어 볼까?":"Shall we plant a tangerine seed?","사과 씨앗을 심어 볼까?":"Shall we plant an apple seed?","씨고구마를 심어 볼까?":"Shall we plant a seed sweet potato?","블루베리 씨앗을 심어 볼까?":"Shall we plant a blueberry seed?","수박 씨앗을 심어 볼까?":"Shall we plant a watermelon seed?","딸기 모종을 심어 볼까?":"Shall we plant a strawberry seedling?","꽃이 피었어요!":"It is in flower!","나의 몸":"My body","어디를 눌러 볼까?":"Where shall we touch?","눈":"Eyes","코":"Nose","입":"Mouth","귀":"Ears","손":"Hands","발":"Feet","팔":"Arms","다리":"Legs","어깨":"Shoulders","무릎":"Knees","눈으로 봐요.":"I see with my eyes.","코로 냄새를 맡아요.":"I smell with my nose.","입으로 먹고 말해요.":"I eat and talk with my mouth.","귀로 소리를 들어요.":"I hear with my ears.","손으로 잡아요.":"I hold things with my hands.","발로 걸어요.":"I walk on my feet.","팔을 높이 들어요.":"I lift my arms up high.","다리로 뛰어요.":"I jump with my legs.","어깨를 으쓱해요.":"I shrug my shoulders.","무릎을 굽혀요.":"I bend my knees.","깜빡깜빡!":"Blink, blink!","찡긋!":"Wink!","킁킁!":"Sniff, sniff!","아~!":"Aah!","쫑긋!":"Listen!","짝짝짝!":"Clap, clap, clap!","쿵쿵쿵!":"Stomp, stomp, stomp!","만세!":"Hooray!","폴짝폴짝!":"Hop, hop!","으쓱으쓱!":"Shrug, shrug!","굽혔다 폈다!":"Bend and stretch!","콕콕!":"Boop, boop!","뽀뽀 쪽!":"Kiss, mwah!","꼭 막아요!":"Cover your ears!","안녕 안녕!":"Bye-bye!","살금살금!":"Tiptoe, tiptoe!","꼭 안아요!":"Big hug!","뻥!":"Kick!","토닥토닥!":"Pat, pat!","무릎 톡톡!":"Tap, tap!","빨간 풍선":"Red balloon","노란 풍선":"Yellow balloon","파란 풍선":"Blue balloon","초록 풍선":"Green balloon","보라 풍선":"Purple balloon","주황 풍선":"Orange balloon","선물 상자":"Gift box","하얀 눈사람":"White snowman","루돌프 사슴":"Rudolph the reindeer","딸랑딸랑 종":"Jingle bell","반짝반짝 별":"Twinkling star","뒤뚱뒤뚱 펭귄":"Waddling penguin","새콤한 감귤":"Tangy tangerine","빨간 사과":"Red apple","달콤한 고구마":"Yummy sweet potato","동글동글 블루베리":"Round blueberries","커다란 수박":"Big watermelon","새콤달콤 딸기":"Sweet and tangy strawberry","눈사람을 만들었어요!":"We made a snowman!","판다를 만들었어요!":"We made a panda!","당근을 만들었어요!":"We made a carrot!","펭귄을 만들었어요!":"We made a penguin!","선물을 만들었어요!":"We made a present!","토끼를 만들었어요!":"We made a rabbit!","돼지를 만들었어요!":"We made a pig!","개구리를 만들었어요!":"We made a frog!","크리스마스트리를 만들었어요!":"We made a Christmas tree!","강아지를 만들었어요!":"We made a dog!","양을 만들었어요!":"We made a sheep!","부엉이를 만들었어요!":"We made an owl!","보호자 메뉴":"Grown-ups","오른쪽 끝까지 밀기":"Slide all the way right","계속 놀기":"Keep playing","그림 다시 고르기":"Choose another picture","다른 놀이 고르기":"Choose another game","보호자 확인":"Grown-ups","인사 다시 듣기":"Play the goodbye again","순서대로 숫자를 눌러 주세요":"Tap these numbers in order","다시 확인해 주세요":"Please try again","취소":"Cancel","놀이 시간이 끝나면 보호자가 숫자 네 자리를 입력해야 다시 시작할 수 있어요.":"When time is up, a grown-up enters four digits to start again."};
+  const EN = {"그림 스타일":"Illustrations","만화풍":"Comic","수채화풍":"Watercolor","보호자 설정 · 꾹 누르기":"Grown-ups: press and hold for settings","받기 · 꾹 누르기":"Download: press and hold","그림과 목소리를 이 기기에 받아 두면 인터넷 없이도 놀 수 있어요. 받지 않아도 인터넷에 연결되어 있으면 놀 수 있어요.":"Saving the pictures and voices on this device lets the playground open without the internet. Without saving, it still works while you are online.","동물 고르기":"Choose an animal","나는 누굴까요?":"Who am I?","나는 고기가 좋아요. 냠냠!":"I love meat. Yum yum!","나는 생선이 좋아요. 냠냠!":"I love fish. Yum yum!","나는 대나무가 좋아요. 냠냠!":"I love bamboo. Yum yum!","나는 꿀이 좋아요. 냠냠!":"I love honey. Yum yum!","나는 당근이 좋아요. 냠냠!":"I love carrots. Yum yum!","나는 풀이 좋아요. 냠냠!":"I love grass. Yum yum!","나는 모이가 좋아요. 냠냠!":"I love seeds. Yum yum!","나는 바나나가 좋아요. 냠냠!":"I love bananas. Yum yum!","나는 벌레가 좋아요. 냠냠!":"I love bugs. Yum yum!","나는 열매가 좋아요. 냠냠!":"I love berries. Yum yum!","나는 새우가 좋아요. 냠냠!":"I love shrimp. Yum yum!","나는 사과가 좋아요. 냠냠!":"I love apples. Yum yum!","나는 우유가 좋아요. 냠냠!":"I love milk. Yum yum!","콩콩 놀이터":"Kongkong Playground","하고 싶은 놀이를 콕 눌러요":"Tap a game to play","놀이 시간":"Play time","5분":"5 min","10분":"10 min","15분":"15 min","계속":"No limit","놀이 중에는 🏠를 꾹 눌러야 여기로 돌아와요.":"During a game, press and hold 🏠 to come back here.","동물·탈것 소리: 위키미디어 공용의 퍼블릭 도메인·CC0 녹음과 합성 효과음":"Animal and vehicle sounds: public-domain and CC0 recordings from Wikimedia Commons and synthesized effects","꾹 누르기":"hold","이제 너무 졸려요. 안녕~":"I am so sleepy now. Bye-bye!","오늘 놀이는 여기까지예요.":"That is all for today.","다시 놀기":"Play again","우리 가족":"My Family","동물 소리":"Animal Sounds","풍선 팡팡":"Balloon Pop","까꿍 놀이":"Peekaboo","손가락 그림":"Finger Paint","모양 맞추기":"Shape Match","곰돌이 돌보기":"Teddy Care","동요 듣기":"Songs","엄마":"Mommy","아빠":"Daddy","할머니":"Grandma","할아버지":"Grandpa","이름":"Name","✏️ 카드 꾸미기":"✏️ Edit cards","가족 카드 꾸미기":"Edit family cards","＋ 카드 추가":"＋ Add card","완료":"Done","▶ 들어 보기":"▶ Listen","삭제":"Delete","사진":"Photo","목소리":"Voice","사진과 목소리는 이 기기에만 저장돼요. 목소리는 \"엄마야~\"처럼 짧게 녹음한 파일을 골라 주세요. 목소리가 없으면 효과음만 나요.":"Photos and voices are saved on this device only. For a voice, choose a short recording such as \"Mommy is here!\". Without a voice, only a sound effect plays.","강아지":"Dog","멍멍":"Woof woof","고양이":"Cat","야옹":"Meow","양":"Sheep","매애":"Baa","염소":"Goat","음매애":"Maa","수탉":"Rooster","꼬끼오":"Cock-a-doodle-doo","암탉":"Hen","꼬꼬댁":"Cluck cluck","말":"Horse","히힝":"Neigh","당나귀":"Donkey","히호":"Hee-haw","코끼리":"Elephant","뿌우":"Toot","부엉이":"Owl","부엉부엉":"Hoo hoo","까마귀":"Crow","까악까악":"Caw caw","늑대":"Wolf","아우우":"Awooo","거위":"Goose","꽉꽉":"Honk honk","개구리":"Frog","개굴개굴":"Ribbit","돌고래":"Dolphin","끼익끼익":"Eee eee","사자":"Lion","어흥":"Roar","병아리":"Chick","삐약삐약":"Cheep cheep","참새":"Sparrow","짹짹":"Chirp chirp","고래":"Whale","우우웅":"Wooo","비둘기":"Pigeon","구구":"Coo coo","공작":"Peacock","끼야오":"Kee-ow","돼지":"Pig","꿀꿀":"Oink oink","가르랑":"Purr","친구가 버스에 타요":"A friend gets on the bus","친구가 내려요. 안녕!":"Our friend gets off. Bye-bye!","손님을 태워요":"Let's pick up a passenger","친구가 배에 타요":"A friend gets on the boat","섬에 도착했어요!":"We are at the island!","등대에 도착했어요!":"We are at the lighthouse!","항구에 도착했어요!":"We are at the harbor!","바닷가에 도착했어요!":"We are at the beach!","길을 비춰 줘요!":"Light the way!","집에 도착했어요!":"We're home!","친구가 기차에 타요":"A friend gets on the train","기차역에 도착했어요":"We've arrived at the station","기차역":"Station","셋!":"Three!","둘!":"Two!","하나!":"One!","발사!":"Blast off!","우주에 왔어요!":"We are in space!","달에 도착했어요!":"We've reached the moon!","지구로 돌아가요!":"Let's go back to Earth!","이륙해요!":"Taking off!","하늘을 날아요!":"We are flying!","착륙해요!":"Coming in to land!","도착했어요!":"We have arrived!","빨간불! 멈춰요":"Red light! Stop","초록불! 출발!":"Green light! Go!","불이 났어요! 물을 뿌려요!":"Fire! Spray the water!","불을 다 껐어요!":"The fire is out!","소방서에 왔어요":"Back at the fire station","아픈 친구를 태워요":"Let's take the sick friend to the hospital","병원에 도착했어요":"We are at the hospital","도둑 잡아라!":"Catch the thief!","길 잃은 친구예요. 태워 줘요!":"A friend is lost. Let's give a ride!","집에 데려다줬어요!":"We took our friend home!","오리 가족이 길을 건너요. 멈춰요!":"A duck family is crossing. Stop!","모두 안전하게 건넜어요!":"Everyone crossed safely!","곰 인형이 떨어져 있어요. 주워요!":"A teddy bear is on the road. Pick it up!","곰 인형을 찾아 줬어요!":"We gave the teddy bear back!","차가 멈췄어요. 도와줘요!":"A car has stopped. Let's help!","차가 다시 달려요!":"The car is going again!","고양이가 나무에서 못 내려와요!":"The kitten can't get down from the tree!","고양이가 내려왔어요!":"The kitten is down!","짐을 실어요":"Let's load the box","짐을 배달했어요!":"The box is delivered!","당근을 실어요":"Let's load the carrots","당근을 배달했어요!":"The carrots are delivered!","편지를 배달해요":"Here comes a letter","편지를 전해 줬어요!":"The letter is delivered!","피자를 배달해요":"Here comes a pizza","피자를 전해 줬어요!":"The pizza is delivered!","소가 길을 건너요. 멈춰요!":"Cows are crossing. Stop!","오리 가족이 헤엄쳐 가요. 기다려요!":"A duck family is swimming by. Let's wait!","새들이 날아가요!":"Birds are flying by!","열기구가 지나가요!":"A hot-air balloon is going by!","별똥별이 지나가요!":"A shooting star goes by!","도둑을 잡았어요!":"We caught the thief!","경찰서에 왔어요":"At the police station","소방서":"Fire station","병원":"Hospital","경찰서":"Police station","그림 고르기":"Choose a picture","쿨쿨… 더 잘래요":"Zzz… I want to sleep more","방금 일어났으니 더 놀래요!":"I just woke up! I want to play more!","목욕":"Bath","쓱싹쓱싹! 문질러 주세요":"Scrub, scrub! Rub me!","쏴아~":"Splash~","깨끗해졌다!":"All clean!","씻고 잘래요!":"I want a bath first!","이 닦고 잘래요!":"I want to brush my teeth first!","가족 고르기":"Choose a relative","＋ 가족 고르기":"＋ Relative","카드에 \"외할머니\", \"삼촌\"처럼 가족 이름을 적으면 목소리 파일이 없어도 이름을 말해 줘요.":"Give a card a family name such as \"Grandma\" or \"Uncle\" and it is spoken even without a recording.","외할머니":"Grandma","외할아버지":"Grandpa","삼촌":"Uncle","외삼촌":"Uncle","이모":"Auntie","고모":"Auntie","숙모":"Auntie","이모부":"Uncle","고모부":"Uncle","언니":"Big sister","오빠":"Big brother","동생":"Little one","감귤농장":"Tangerine Farm","귤":"Tangerine","귤을 따 볼까?":"Shall we pick some tangerines?","귤을 다 땄어요!":"We picked them all!","이제 까서 먹어 볼까?":"Shall we peel and eat them now?","안내 친구 (하나만)":"Guide (one only)","좋아하는 것 (여러 개)":"Favourites (several)","안내 친구":"Guide","사료":"Feed","색":"Colours","⭐ 좋아하는 것 고르기":"⭐ Choose favourites","고른 것은 동물 소리, 까꿍 놀이, 탈것, 풍선 팡팡에서 더 자주 나와요. 좋아하는 색은 손가락 그림의 처음 색이 돼요.":"The ones you choose come up more often in Animal Sounds, Peekaboo, Vehicles and Balloon Pop. A favourite colour is the first colour in Finger Painting.","젖소":"Cow","우유":"Milk","음매":"Moo","위로 휙 던져 주세요":"Flick it up to throw","귤 까기":"Peel the Tangerine","껍질을 쭉 당겨 봐!":"Pull the peel down!","잘했어요!":"Well done!","맛있는 귤!":"A yummy tangerine!","냠냠!":"Yum yum!","🎤 마이크 켜기":"🎤 Turn on the microphone","마이크가 막혀 있어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요.":"The microphone is blocked. Please allow it in the browser’s site settings.","생일 축하합니다":"Happy Birthday","초 줄이기":"Fewer candles","초 늘리기":"More candles","초":"Candle","후~ 불어 봐!":"Blow them out!","생일 축하해!":"Happy birthday!","초를 눌러서 꺼 봐!":"Tap the candles to put them out!","케이크를 누르면 새 케이크!":"Tap the cake for a new one!","사진과 목소리는 이 기기에만 저장돼요. 카드마다 여러 개를 넣을 수 있고, 누를 때마다 다음 사진과 목소리가 나와요.":"Photos and voices stay on this device. Each card can hold several, and every touch shows the next photo and plays the next voice.","📤 가족 전체 보내기 (파일)":"📤 Send the whole family (file)","📥 파일로 가져오기":"📥 Import a file","📋 받은 글자 붙여넣기":"📋 Paste received text","받은 글자 붙여넣기":"Paste received text","가져오기":"Import","콩콩 놀이터 가족 카드":"Kongkong Playground family cards","파일을 저장했어요. 메신저에서 이 파일을 보내 주세요.":"The file was saved. Send it from your messenger.","가져왔어요!":"Imported!","이미 모두 들어 있어요.":"Everything is already here.","가져올 수 없는 내용이에요. 받은 글자나 파일을 그대로 넣어 주세요.":"This cannot be imported. Please use the received text or file as it is.","사진 지우기":"Remove photo","목소리 지우기":"Remove voice","＋ 사진":"＋ Photo","🎙 녹음":"🎙 Record","⏹ 녹음 끝내기":"⏹ Stop recording","마이크를 쓸 수 없어요. 녹음한 파일을 골라 주세요.":"The microphone is not available. Please choose a recorded file.","＋ 목소리 파일":"＋ Voice file","💬 이 카드 글자로 보내기":"💬 Send this card as text","글자를 복사했어요. 메신저에 붙여넣어 보내 주세요.":"The text was copied. Paste it into your messenger.","복사하지 못했어요.":"Could not copy.","카드 삭제":"Delete card","조금만 먹을래":"Just a little bite","입으로 끌어다 주세요":"Drag it to the mouth","간지러워! 히히":"That tickles! Hee hee","빙글빙글!":"Round and round!","사랑해!":"I love you!","까꿍!":"Peekaboo!","신난다!":"Yay, so fun!","⭐ 좋아하는 동물·탈것":"⭐ Favourite animals and vehicles","고른 것은 동물 소리, 까꿍 놀이, 탈것에서 더 자주 나와요.":"The ones you choose come up more often in Animal Sounds, Peekaboo and Vehicles.","동물":"Animals","⭐ 안내 친구와 좋아하는 것 고르기":"⭐ Choose the guide and favourites","캐롤 전체":"All carols","한국어 캐롤":"Korean carols","영어 캐롤":"English carols","펭귄":"Penguin","저장된 노래":"Saved songs","✅ 노래도 모두 저장됐어요.":"✅ All songs are saved too.","🎵 노래는 아직 다 저장되지 않았어요. 저장된 노래만 인터넷 없이 나와요.":"🎵 Not all songs are saved yet. Only saved songs play without the internet.","노래 모두 받기":"Save all songs","⏳ 노래를 받는 중이에요. 이 화면을 열어 두세요.":"⏳ Saving songs. Please keep this screen open.","일부는 받지 못했어요. 다시 눌러 주세요.":"Some could not be saved. Please tap again.","산타 할아버지께":"Dear Santa","펠리스 나비다":"Feliz Navidad","크리스마스 폴카":"The Merry Christmas Polka","장식하세":"Deck the Halls","겨울이 좋아":"I Love Winter","즐거운 성 니콜라스 할아버지":"Jolly Old St. Nicholas","썰매 여행":"Sleigh Ride","실버벨":"Silver Bell","해피 메리 크리스마스":"Happy Merry Christmas","축하해요 기쁜 크리스마스":"We Wish You a Merry Christmas","크리스마스에는 축복을":"Blessings at Christmas","동물 돌보기":"Animal Care","이전 동물":"Previous animal","다음 동물":"Next animal","뭘 먹을까?":"What shall we eat?","싫어 싫어!":"No, no! Yuck!","당근":"Carrot","고기":"Meat","생선":"Fish","사과":"Apple","바나나":"Banana","한국어 전체":"All Korean","영어 전체":"All English","모두":"All","1곡 반복":"Repeat one","전체 반복":"Repeat all","셔플":"Shuffle","편집":"Edit","내 목록":"My list","새 목록":"New list","한 번 더 누르면 삭제":"Tap again to delete","목록 이름":"List name","넣을 노래를 눌러 주세요":"Tap the songs to include","이 목록에는 아직 들을 수 있는 노래가 없어요":"No songs to play in this list yet","나비야 나비야":"Butterfly, Butterfly","아기 돼지 삼 형제":"Three Little Pigs","예쁜 아기곰":"Pretty Baby Bear","텔레비전":"Television","동물 흉내":"Animal Sounds","나처럼 해봐라":"Do As I Do","빙빙 돌아라":"Spin Around","도깨비 빤스":"Goblin’s Pants","쥐가 백마리":"A Hundred Mice","귀여운 꼬마":"Cute Little One","코끼리와 거미줄":"Elephant and the Spider Web","유치원에 갑니다":"Off to Kindergarten","꼭꼭 숨어라":"Hide and Seek","당신은 누구시라고":"Who Are You?","오른손 왼손":"Right Hand, Left Hand","바둑이와 고양이":"Puppy and Kitty","작은 별":"Little Star","열 꼬마 인디언":"Ten Little Indians","바둑이 방울":"Puppy’s Bell","아기 도깨비":"Baby Goblin","꼭꼭 약속해":"Pinky Promise","올챙이와 개구리":"Tadpole and Frog","머리 어깨 무릎 발":"Head, Shoulders, Knees and Toes","거미가 줄을 타고":"Itsy Bitsy Spider","둥글게 둥글게":"Round and Round","코끼리 아저씨":"Mr. Elephant","악어떼":"Crocodiles","꼬마 자동차 붕붕":"Little Car Boong Boong","기찻길 옆 오막살이":"Cottage by the Railway","따르릉 자전거":"Ring Ring Bicycle","학교 종":"School Bell","작은 동물원":"Little Zoo","병원차와 소방차":"Ambulance and Fire Engine","그대로 멈춰라":"Freeze!","우리 모두 다 같이":"If You’re Happy and You Know It","뽀뽀뽀":"Ppo Ppo Ppo","아기 염소":"Baby Goat","송아지":"Calf","고기잡이":"Going Fishing","퐁당퐁당":"Splash Splash","봄나들이":"Spring Outing","꼬부랑 할머니":"Granny with a Bent Back","옹달샘":"Little Spring","숲 속을 걸어요":"Walking in the Forest","멋쟁이 토마토":"Fancy Tomato","아기 상어":"Baby Shark","솜사탕":"Cotton Candy","통통통통 털보 영감님":"Bearded Old Man","숫자송":"Number Song","사과 같은 내 얼굴":"My Face Like an Apple","주먹 쥐고 손을 펴서":"Make a Fist, Open Your Hand","개굴개굴 개구리":"Ribbit Ribbit Frog","동물 농장":"Old MacDonald Had a Farm","구슬비":"Drizzle","지붕 위에":"Up on the Housetop","창밖을 보라":"Look Out the Window","꼬마 눈사람":"Little Snowman","탄일종":"Christmas Bells","펠리스 나비다드":"Feliz Navidad","화이트 크리스마스":"White Christmas","북 치는 소년":"The Little Drummer Boy","저 들 밖에 한밤중에":"The First Noel","천사 찬송하기를":"Hark! The Herald Angels Sing","참 반가운 성도여":"Come, All Ye Faithful","그 어린 주 예수":"Away in a Manger","천사들의 노래가":"Angels We Have Heard on High","오 거룩한 밤":"Holy Night","노래: LibriVox와 위키미디어 공용의 퍼블릭 도메인·CC0 녹음 (영어)":"Songs: public-domain and CC0 recordings from LibriVox and Wikimedia Commons (English)","악어":"Crocodile","으르렁":"Grr","내려받기가 끊겼어요. 인터넷에 연결된 상태로 다시 열어 주세요.":"The download was interrupted. Please open the app again while connected to the internet.","🎁 새 버전이 준비됐어요. 눌러서 적용하기":"🎁 A new version is ready. Tap to apply","✨ 새 버전으로 바뀌었어요. 눌러서 닫기":"✨ Updated to the new version. Tap to close","⏳ 새 버전을 받는 중이에요. 다 받으면 알려 드릴게요.":"⏳ Downloading a new version. We will let you know when it is ready.","시스템":"System","밝게":"Light","어둡게":"Dark","📱 앱처럼 설치하고 인터넷 없이 쓰기":"📱 Install like an app and use it offline","브라우저 메뉴에서 \"홈 화면에 추가\"를 누르면 앱 아이콘이 생겨요. 그림과 목소리를 받으려면 받기 버튼을 꾹 눌러 주세요. 저장이 끝나면 인터넷 없이도 놀 수 있어요. 노래는 따로 받아 주세요.":"Choose “Add to Home Screen” in the browser menu for an app icon. Press and hold Download to save pictures and voices for offline play. Download songs separately.","⏳ 오프라인용 파일을 받는 중이에요. 잠시만 이 화면을 열어 두세요.":"⏳ Saving files for offline use. Please keep this screen open for a moment.","✅ 놀이 준비 완료! 그림과 목소리는 인터넷 없이도 나와요.":"✅ Games are ready! Pictures and voices work without the internet.","이 브라우저에서는 오프라인 저장을 쓸 수 없어요. 인터넷에 연결된 상태로 사용해 주세요.":"This browser cannot save files for offline use. Please stay connected to the internet.","📲 콩콩 놀이터가 새 주소로 옮겼어요. 앱처럼 설치하고 인터넷 없이도 놀 수 있어요.":"📲 Kongkong Playground has moved. Install it like an app and play without the internet.","여기를 눌러 새 주소로 가기 →":"Tap here to go to the new address →","깡충깡충":"Hop hop","받는 중…":"Downloading…","🗑 받아 둔 파일 지우기":"🗑 Remove saved files","📥 오프라인용으로 모두 받기":"📥 Download everything for offline","✓ 모두 받아 두었어요. 페이지를 연 뒤에는 인터넷 없이도 놀 수 있어요.":"✓ Everything is saved. Once the page is open, it works without the internet.","일부 파일을 받지 못했어요. 다시 눌러 주세요.":"Some files could not be downloaded. Please tap again.","받아 두면 놀이 중에 인터넷이 끊겨도 돼요. 페이지를 처음 여는 데에는 인터넷이 필요해요.":"Once saved, play continues if the internet drops. Opening the page still needs the internet.","북극곰":"Polar Bear","낑낑":"Squeak","크앙":"Roar","크르릉":"Grr","루돌프":"Rudolph","루돌프 사슴 코":"Rudolph the Red-Nosed Reindeer","울면 안 돼":"Santa Claus Is Comin’ to Town","탈것":"Vehicles","택시":"Taxi","빵빵":"Beep beep","구급차":"Ambulance","삐뽀삐뽀":"Wee-woo","경찰차":"Police Car","애앵애앵":"Woo-woo","소방차":"Fire Truck","위용위용":"Nee-naw","버스":"Bus","부릉부릉":"Vroom","자동차":"Car","트럭":"Truck","부르릉":"Rumble","기차":"Train","칙칙폭폭":"Choo choo","비행기":"Airplane","슈웅":"Whoosh","헬리콥터":"Helicopter","두두두두":"Chop chop","배":"Boat","자전거":"Bicycle","따르릉":"Ring ring","트랙터":"Tractor","털털털":"Putt putt","오토바이":"Motorcycle","부아앙":"Vroom vroom","로켓":"Rocket","슈우웅":"Zoom","성탄절":"Christmas","산타 할아버지":"Santa","산타 할머니":"Mrs. Claus","크리스마스트리":"Christmas Tree","선물":"Present","눈사람":"Snowman","사슴":"Reindeer","종":"Bell","메리 크리스마스":"We Wish You a Merry Christmas","고요한 밤":"Silent Night","성탄 장식 노래":"Deck the Halls","기쁘다 구주 오셨네":"Joy to the World","소나무야":"Christmas Tree","오리":"Duck","꽥꽥":"Quack quack","빨강":"Red","노랑":"Yellow","파랑":"Blue","초록":"Green","보라":"Purple","주황":"Orange","열 개!":"Ten!"," 풍선":" balloon","누가 숨었을까":"Who is hiding?","모두 지우기":"Erase all","토끼":"Rabbit","곰":"Bear","판다":"Panda","동그라미":"Circle","네모":"Square","세모":"Triangle","별":"Star","하트":"Heart","곰돌이":"Teddy","곰돌이랑 뭐 할까?":"What shall we do with Teddy?","잘 잤다! 좋은 아침!":"Good morning!","안녕!":"Hello!","치카치카!":"Brush, brush!","이가 반짝반짝!":"Sparkly teeth!","아~ 해 봐요!":"Open wide!","냠냠! 맛있다!":"Yum yum!","쿨쿨… 잘 자요":"Zzz… good night","양치":"Brush teeth","밥 먹기":"Eat","코 자기":"Sleep","반짝반짝 작은 별":"Twinkle, Twinkle, Little Star","나비야":"Little Butterfly","곰 세 마리":"Three Bears","산토끼":"Mountain Bunny","떴다 떴다 비행기":"Mary Had a Little Lamb","런던 다리":"London Bridge","생일 축하":"Happy Birthday","징글벨":"Jingle Bells","너무 신나요!":"So much fun!","정말 좋아요!":"I love it here!","같이 놀아요!":"Let's play together!","여기가 최고예요!":"It's the best!","매일매일 즐거워요!":"Every day is fun!","놀러 오세요!":"Come and visit!","참 행복해요!":"I'm so happy!","나는 마당에 살아요.":"I live in the yard.","나는 집에 살아요.":"I live at home.","나는 목장에 살아요.":"I live on the ranch.","나는 농장에 살아요.":"I live on the farm.","나는 숲에 살아요.":"I live in the forest.","나는 대나무 숲에 살아요.":"I live in the bamboo forest.","나는 초원에 살아요.":"I live on the savanna.","나는 북극에 살아요.":"I live in the Arctic.","나는 바다에 살아요.":"I live in the sea.","나는 연못에 살아요.":"I live by the pond.","나는 강에 살아요.":"I live in the river.","나는 공원에 살아요.":"I live in the park.","잡았다!":"Got it!","집을 만들었어요!":"We made a house!","고양이를 만들었어요!":"We made a cat!","곰을 만들었어요!":"We made a bear!","여우를 만들었어요!":"We made a fox!","물고기를 만들었어요!":"We made a fish!","병아리를 만들었어요!":"We made a chick!","배를 만들었어요!":"We made a boat!","열기구를 만들었어요!":"We made a hot-air balloon!","나비를 만들었어요!":"We made a butterfly!","버스를 만들었어요!":"We made a bus!","새를 만들었어요!":"We made a bird!","자동차를 만들었어요!":"We made a car!","거북이를 만들었어요!":"We made a turtle!","아이스크림을 만들었어요!":"We made an ice cream!","밤하늘을 만들었어요!":"We made the night sky!","애벌레를 만들었어요!":"We made a caterpillar!","로켓을 만들었어요!":"We made a rocket!","기차를 만들었어요!":"We made a train!","꽃을 만들었어요!":"We made a flower!","놀이 고르기":"Choose a game","콩콩 농장":"Kongkong Farm","무엇을 키워 볼까?":"What shall we grow?","씨앗을 심어 볼까?":"Shall we plant a seed?","물을 주자!":"Let's water it!","밥 주자!":"Let's feed it!","쑥쑥 자라라!":"Grow, grow, grow!","다 자랐어요!":"It's all grown!","다 모았어요!":"We got them all!","맛있게 먹어 볼까?":"Shall we eat them?","사과를 따 볼까?":"Shall we pick the apples?","고구마를 캐 볼까?":"Shall we dig up the sweet potatoes?","블루베리를 따 볼까?":"Shall we pick the blueberries?","수박을 따 볼까?":"Shall we pick the watermelons?","딸기를 따 볼까?":"Shall we pick the strawberries?","맛있는 사과!":"A yummy apple!","맛있는 고구마!":"A yummy sweet potato!","맛있는 블루베리!":"Yummy blueberries!","맛있는 수박!":"A yummy watermelon!","맛있는 딸기!":"A yummy strawberry!","감귤":"Tangerine","고구마":"Sweet potato","블루베리":"Blueberry","수박":"Watermelon","딸기":"Strawberry","귤 씨앗을 심어 볼까?":"Shall we plant a tangerine seed?","사과 씨앗을 심어 볼까?":"Shall we plant an apple seed?","씨고구마를 심어 볼까?":"Shall we plant a seed sweet potato?","블루베리 씨앗을 심어 볼까?":"Shall we plant a blueberry seed?","수박 씨앗을 심어 볼까?":"Shall we plant a watermelon seed?","딸기 모종을 심어 볼까?":"Shall we plant a strawberry seedling?","꽃이 피었어요!":"It is in flower!","나의 몸":"My body","어디를 눌러 볼까?":"Where shall we touch?","눈":"Eyes","코":"Nose","입":"Mouth","귀":"Ears","손":"Hands","발":"Feet","팔":"Arms","다리":"Legs","어깨":"Shoulders","무릎":"Knees","눈으로 봐요.":"I see with my eyes.","코로 냄새를 맡아요.":"I smell with my nose.","입으로 먹고 말해요.":"I eat and talk with my mouth.","귀로 소리를 들어요.":"I hear with my ears.","손으로 잡아요.":"I hold things with my hands.","발로 걸어요.":"I walk on my feet.","팔을 높이 들어요.":"I lift my arms up high.","다리로 뛰어요.":"I jump with my legs.","어깨를 으쓱해요.":"I shrug my shoulders.","무릎을 굽혀요.":"I bend my knees.","깜빡깜빡!":"Blink, blink!","찡긋!":"Wink!","킁킁!":"Sniff, sniff!","아~!":"Aah!","쫑긋!":"Listen!","짝짝짝!":"Clap, clap, clap!","쿵쿵쿵!":"Stomp, stomp, stomp!","만세!":"Hooray!","폴짝폴짝!":"Hop, hop!","으쓱으쓱!":"Shrug, shrug!","굽혔다 폈다!":"Bend and stretch!","콕콕!":"Boop, boop!","뽀뽀 쪽!":"Kiss, mwah!","꼭 막아요!":"Cover your ears!","안녕 안녕!":"Bye-bye!","살금살금!":"Tiptoe, tiptoe!","꼭 안아요!":"Big hug!","뻥!":"Kick!","토닥토닥!":"Pat, pat!","무릎 톡톡!":"Tap, tap!","빨간 풍선":"Red balloon","노란 풍선":"Yellow balloon","파란 풍선":"Blue balloon","초록 풍선":"Green balloon","보라 풍선":"Purple balloon","주황 풍선":"Orange balloon","선물 상자":"Gift box","하얀 눈사람":"White snowman","루돌프 사슴":"Rudolph the reindeer","딸랑딸랑 종":"Jingle bell","반짝반짝 별":"Twinkling star","뒤뚱뒤뚱 펭귄":"Waddling penguin","새콤한 감귤":"Tangy tangerine","빨간 사과":"Red apple","달콤한 고구마":"Yummy sweet potato","동글동글 블루베리":"Round blueberries","커다란 수박":"Big watermelon","새콤달콤 딸기":"Sweet and tangy strawberry","눈사람을 만들었어요!":"We made a snowman!","판다를 만들었어요!":"We made a panda!","당근을 만들었어요!":"We made a carrot!","펭귄을 만들었어요!":"We made a penguin!","선물을 만들었어요!":"We made a present!","토끼를 만들었어요!":"We made a rabbit!","돼지를 만들었어요!":"We made a pig!","개구리를 만들었어요!":"We made a frog!","크리스마스트리를 만들었어요!":"We made a Christmas tree!","강아지를 만들었어요!":"We made a dog!","양을 만들었어요!":"We made a sheep!","부엉이를 만들었어요!":"We made an owl!","보호자 메뉴":"Grown-ups","오른쪽 끝까지 밀기":"Slide all the way right","계속 놀기":"Keep playing","그림 다시 고르기":"Choose another picture","다른 놀이 고르기":"Choose another game","보호자 확인":"Grown-ups","인사 다시 듣기":"Play the goodbye again","순서대로 숫자를 눌러 주세요":"Tap these numbers in order","다시 확인해 주세요":"Please try again","취소":"Cancel","놀이 시간이 끝나면 보호자가 숫자 네 자리를 입력해야 다시 시작할 수 있어요.":"When time is up, a grown-up enters four digits to start again."};
   // screen mode: follow the device, or force light or dark; remembered on this device
   let theme = 'system';
   try { const t = localStorage.getItem('kk-theme'); if (t === 'light' || t === 'dark') theme = t; } catch (e) {}
@@ -1719,7 +1822,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"version":"kongkong-00f4ac614b","ko":["교차로에서 차가 앞을 보고 달려요. 중앙선과 횡단보도가 제자리를 지키고, 돌고래는 뛰어오른 뒤 물속으로 쏙 들어가요.","탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 친구를 태워 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요.","업데이트를 한 번 누르면 적용돼요. 같은 버전의 안내는 다시 뜨지 않아요."],"en":["Cars face the way they travel at crossings. Road markings stay in place, and dolphins dive back into the waves after each jump.","Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or lower a helicopter basket to pick up a friend.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose.","Tap once to update. The same update will no longer appear twice."]};
+  const NEWS = {"version":"kongkong-05bbf5202f","ko":["비행기가 활주로에서 서서히 떠올라요. 경찰서와 소방서 앞까지 길이 이어지고, 기차는 언덕 아래 터널을 지나가요.","헬기를 높이 띄워 친구의 집을 찾아보세요. 배를 타는 친구가 부두에서 배를 바라보고, 경찰서가 길 끝에서 천천히 가까워져요.","교차로에서 차가 앞을 보고 달려요. 중앙선과 횡단보도가 제자리를 지키고, 돌고래는 뛰어오른 뒤 물속으로 쏙 들어가요.","탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 집에 가는 길을 비춰 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요."],"en":["Take off gently, drive up to the station or ride a train through a hill.","Fly over the hills, meet friends on the pier and drive to the police station.","Cars face the way they travel at crossings. Road markings stay in place, and dolphins dive back into the waves after each jump.","Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or light the way home by helicopter.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose."]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -4515,6 +4618,160 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       };
       return {paint, steer:x=>{ turn = x; }, stop:()=>observer.disconnect()};
     }
+    // A fixed point (x,z) on the airfield projects to one contact point on the ground.
+    // The tarmac, markings, apron and painted feet of the buildings all use this camera.
+    let airportArt;
+    const prepareAirport = () => {
+      if (!airportArt) {
+        airportArt={};
+        for (const id of ['tower','terminal','hangar','windsock','tree','pine','house','cloud','mountain'])
+          airportArt[id]=dimg('d_'+id,'');
+      }
+      return airportArt;
+    };
+    function flightView(world, ink, sun) {
+      const canvas = el('canvas','air-view'), c = canvas.getContext('2d', {alpha:false});
+      world.replaceChildren(canvas);
+      const art = {...prepareAirport(),sun};
+      const feet = ink
+        ? {tower:.95, terminal:.895, hangar:.832, windsock:.905, tree:.955, pine:.968, house:.965}
+        : {tower:1, terminal:1, hangar:.99, windsock:1, tree:.93, pine:.93, house:.93};
+      const props = [
+        ['tower',-21,65,15], ['terminal',27,84,23], ['windsock',11.5,47,5],
+        ['hangar',-51,123,21], ['hangar',-29,143,24], ['tower',26,203,18],
+        ['windsock',-12,231,6], ['terminal',-39,264,26], ['hangar',38,283,22],
+        ['windsock',-12,-78,5], ['hangar',32,-46,22], ['tower',-30,-33,16],
+        ['windsock',12,-13,6]
+      ];
+      // Low landmarks beyond the runway make the change of altitude legible.
+      for (let j=-8; j<=25; j++) {
+        for (const side of [-1,1]) {
+          const z = j*32 + side*7;
+          const span = z>-155 && z<330 ? 67 : 12;
+          for (let k=0;k<4;k++) {
+            // Vary the spacing while keeping the same landmarks on every pass.
+            const seed = Math.imul((j+10)*163 + k*53 + side*79, 2654435761) >>> 0;
+            const id = ['pine','house','tree','pine','tree','house','pine'][(seed>>>11)%7];
+            const x=span+8+k*35+((seed>>>23)%26);
+            props.push([id,side*x,z+((seed>>>5)%25),id==='house'?13:9]);
+          }
+        }
+      }
+      props.sort((a,b)=>b[2]-a[2]);
+      const oval = (x,y,rx,ry,fill) => {
+        c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fillStyle=fill; c.fill();
+      };
+      const image = (id,x,y,size,base=.5) => {
+        const im=art[id];
+        if (im.naturalWidth) c.drawImage(im,x-size/2,y-size*base,size,size);
+      };
+      const smooth = t => { const u=Math.max(0,Math.min(1,t)); return u*u*(3-2*u); };
+      const paint = (t, bank) => {
+        const w=canvas.clientWidth, h=canvas.clientHeight;
+        if (!w || !h) return;
+        const dpr=Math.min(devicePixelRatio,2,1440/Math.max(w,h));
+        if (canvas.width!==Math.round(w*dpr) || canvas.height!==Math.round(h*dpr)) {
+          canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+        }
+        c.setTransform(dpr,0,0,dpr,0,0);
+        const high = t>=14.2 && t<33.8;
+        // Accelerate to 36 units/s in 5.4s. On landing decelerate to rest on the
+        // same apron, so the next flight starts without resetting the landscape.
+        const takeoff=t<14.2, roll=takeoff ? t : 49.2-t;
+        const up=Math.max(0,roll-5.4);
+        const along=roll<=5.4 ? Math.max(0,roll)**2*36/10.8 : 97.2+36*up;
+        const pos=takeoff ? along : -along;
+        const eye=4.7+1.92*up*up;
+        const pitch=takeoff ? .407+.083*smooth((t-3.8)/2.4)-.205*smooth((t-6.2)/5.1)
+                            : .285+.122*smooth((t-35.5)/8.3);
+        const horizon=h*(high ? .49+.012*Math.sin(t*1.35) : pitch);
+        const unit=Math.min(w,h*1.22);
+        c.save();
+        c.translate(w*.5,horizon);
+        c.rotate(bank);
+        c.translate(-w*.5,-horizon);
+        const sky=c.createLinearGradient(0,0,0,horizon);
+        sky.addColorStop(0,high?'#408ddd':'#68c5fc'); sky.addColorStop(1,high?'#caefff':'#e7fbff');
+        c.fillStyle=sky; c.fillRect(-w,-h,w*3,h*3);
+        image('sun',w*.85,h*.174,unit*.133);
+        if (high) {
+          // A scalloped cloud deck with slower rows at the horizon.
+          for (let i=0;i<4;i++) {
+            const r=w*.078*(1+i*.38), step=r*1.46;
+            const y=horizon+h*i*.095;
+            const fill=['#e6f5ff','#f8fbff','#d4ebfa','#f8fdff'][i];
+            c.fillStyle=fill; c.fillRect(-w,y,w*3,h);
+            for(let k=-8;k<11;k++) {
+              const x=w*.5+k*step+(i%2)*r+.16*r*Math.sin(t*.5+i);
+              const ry=Math.min(r*.67,h*.072)*(1+.2*Math.sin(t*.74+k*4));
+              oval(x,y,r,ry,fill);
+            }
+          }
+          c.restore();
+          return;
+        }
+        const fx=w*.84, fy=h*.76;
+        const xAt=(x,z)=>w*.5+fx*x/(z-pos);
+        const yAt=z=>horizon+fy*eye/(z-pos);
+        const near=pos+eye*.5;
+        const patch=(l,r,z0,z1,fill) => {
+          if(z1<=near) return;
+          z0=Math.max(z0,near);
+          c.beginPath(); c.moveTo(xAt(l,z0),yAt(z0)); c.lineTo(xAt(r,z0),yAt(z0));
+          c.lineTo(xAt(r,z1),yAt(z1)); c.lineTo(xAt(l,z1),yAt(z1));
+          c.closePath(); c.fillStyle=fill; c.fill();
+        };
+        const distant=1-smooth(up/8.5)*.54;
+        for(let k=-1;k<4;k++) {
+          image('cloud',w*(.15+k*.39)+.02*w*Math.sin(t*.51+k),horizon*(.37+.13*(k%2)),unit*.146);
+          const size=unit*[.25,.2,.32,.23,.29][k+1]*distant;
+          image('mountain',w*(.5+(k-1)*.36*(1+pos*.00048)),horizon+size*.16,size,.87);
+        }
+        const grass=c.createLinearGradient(0,horizon,0,h);
+        grass.addColorStop(0,ink?'#aedc75':'#b1cf8b'); grass.addColorStop(1,ink?'#76bd64':'#9fc278');
+        c.fillStyle=grass; c.fillRect(-w,horizon,w*3,2*h);
+        const colors=ink?['#d3e97e','#9bce62','#ffe188','#b5df73']:['#c3d993','#acc98d','#efd990','#c8dd9b'];
+        for(let j=Math.floor(pos/54);j<24;j++) {
+          const z=j*54;
+          for(let k=-5;k<5;k++) {
+            const x=k*68+Math.sin(j*2.38)*22;
+            patch(x,x+66,z,z+52,colors[Math.abs(3*k+7*j+Math.floor((j*k+19)*.38))%4]);
+          }
+        }
+        // Aprons and shoulders are painted underneath a single opaque runway.
+        patch(-66,66,-145,315,ink?'#add56e':'#b3cd85');
+        patch(-63,-13,-54,280,'#bbbdb5'); patch(13,61,-62,291,'#bbbdb5');
+        for(const z of [-51,46,121,213]) patch(-22,22,z,z+7,'#b4b6af');
+        patch(-9.1,9.1,-131,305,'#676d7a');
+        patch(-8.5,8.5,-131,305,ink?'#858fa5':'#777d89');
+        for(const side of [-1,1]) {
+          patch(side*7.68,side*8.05,-131,305,'#fff8cf');
+          for(let k=1;k<=4;k++) patch(side*(k*1.55-.35),side*(k*1.55+.55),-127,-117,'#fff');
+          for(let z=-124;z<=304;z+=16) {
+            if(z<=near) continue;
+            const r=Math.min(6,.27*unit/(z-pos));
+            oval(xAt(side*9.45,z),yAt(z),r,r*.84,'#fff6b1');
+          }
+        }
+        for(let z=-112;z<=297;z+=16) patch(-.35,.35,z,z+8,'#fffdf3');
+        // Aerial perspective only at the horizon. Prop shadows and visible sills
+        // use the same y as the ground at that depth, even during rotation.
+        const mist=c.createLinearGradient(0,horizon,0,horizon+fy*eye/470);
+        mist.addColorStop(0,'#c3dfcb'); mist.addColorStop(1,'#c3dfcb00');
+        c.fillStyle=mist; c.fillRect(-w,horizon,w*3,fy*eye/470);
+        for (const [id,x,z,span] of props) {
+          const depth=z-pos;
+          if(z<=near || depth>570) continue;
+          const sx=xAt(x,z), sy=yAt(z), size=span*unit*.84/depth;
+          if(sx < -size-w*.18 || sx>w*1.18+size || sy-size>h) continue;
+          c.globalAlpha=1-smooth((depth-345)/220);
+          oval(sx,sy,size*.46,size*.052,'#36444437');
+          image(id,sx,sy,size,feet[id]);
+        }
+        c.restore();
+      };
+      return paint;
+    }
     function cockpit(v, card) {
       if (player) { player.stop(); player = null; } clearTimeout(endT); if (shout) { shout.remove(); shout = null; }
       const kind = KIND[v.id] || 'road', D = el('div', 'drive k-' + kind + ' v-' + v.id + ' h-' + (HELM[v.id] || 'wheel'));
@@ -4554,7 +4811,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       } else if (frameName) D.append(dimg('d_frame_' + frameName, 'dframe'));
       D.append(el('div', 'droof'), dash, wheel, el('div', 'dname', T(v.n).replace('\n', ' · '))); S.append(D);
       // the ground: a picture laid flat from the far end to the seat, running towards it
-      if (groundName) {
+      if (groundName && kind !== 'sky') {
         D.classList.add('tex'); ground.style.background = SIDE[groundName];
         // what lies beside the way goes on to both edges: a wide strip of the same grass under the road, running at the same pace
         const SIDES = { road: 0.6, rail: 0.6, dirt: 0.44 }, wide = SIDES[groundName] ? el('div', 'dtex side') : null, win = wide ? el('div', 'dtexin') : null;
@@ -4574,7 +4831,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       }
       // the rocket's round window: the world shows only through the glass
       if (frameName === 'rocket') {
-        const cutOut = () => { const W = D.offsetWidth, H = D.offsetHeight, side = Math.min(W, H * 0.6); D.style.setProperty('--diameter', side * .63 + 'px'); port.style.clipPath = 'circle(' + (side * 0.315) + 'px at ' + (W / 2) + 'px ' + (H * 0.36) + 'px)'; };
+        const cutOut = () => { const W = D.offsetWidth, H = D.offsetHeight, side = Math.min(W, H * (innerWidth>innerHeight ? .7 : .6)); D.style.setProperty('--diameter', side * .63 + 'px'); port.style.clipPath = 'circle(' + (side * 0.315) + 'px at ' + (W / 2) + 'px ' + (H * 0.36) + 'px)'; };
         cutOut(); addEventListener('resize', cutOut); ctx.cleanup.push(() => removeEventListener('resize', cutOut));
       }
       // ---- things by the way ----
@@ -4600,7 +4857,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           road: [['d_tree', -0.3, 0.2], ['d_tree', 0.3, 0.2], ['d_house', -0.36, 0.3, 1], ['d_pine', 0.3, 0.17], ['d_pine', -0.3, 0.17], ['d_tree', 0.3, 0.2], ['d_tree', -0.3, 0.2], ['d_house', 0.36, 0.3], ['d_tree', 0.3, 0.2], ['d_stop', -0.24, 0.11], ['d_pine', -0.3, 0.17], ['d_pine', 0.3, 0.17]],
           farm: [['d_tree', -0.34, 0.2], ['d_cow', 0.36, 0.2], ['d_pine', -0.34, 0.17], ['d_tree', 0.34, 0.2], ['d_cow', -0.38, 0.2], ['d_house', 0.4, 0.3], ['d_tree', -0.34, 0.2], ['d_pine', 0.34, 0.17]],
           rail: [['d_pine', -0.3, 0.17], ['d_pine', 0.3, 0.17], ['d_tree', -0.3, 0.2], ['d_light', 0.24, 0.095], ['d_pine', 0.3, 0.17], ['d_house', -0.38, 0.3, 1], ['d_tree', 0.3, 0.2], ['d_pine', -0.3, 0.17]],
-          sea: [['d_buoy', 0.08, 0.035], ['d_island', -0.24, 0.13], ['d_buoy', -0.08, 0.035], ['d_sailboat', 0.22, 0.09], ['d_island', 0.27, 0.13], ['d_sailboat', -0.22, 0.09]]
+          sea: [['d_buoy', 0.08, 0.035], ['d_island', -0.24, 0.13], ['d_buoy', -0.119, 0.035], ['d_sailboat', 0.22, 0.09], ['d_island', 0.27, 0.13], ['d_sailboat', -0.22, 0.09]]
         }[v.id === 'tractor' ? 'farm' : kind];
         const tin = tex.firstChild, items = []; let geo = null, k = 0, sinceRow = 0, last = performance.now(), driven = 0;
         // which side of the road: to the right of its middle, by this share of the strip's width (the road is 0.30 of it wide)
@@ -4611,11 +4868,13 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         let tilePhase = 0;
         let spd = 0;      // 0 standing, 1 full speed
         const measure = () => {
+          const prevStop = geo?.stopY;
           const p = parseFloat(ground.style.perspective) || 300, W = tex.offsetWidth, far = p * 0.97 / SIN;
           tex.style.marginLeft = (-lane * W) + 'px';
-          geo = { p, W, far, mid: objs.offsetWidth / 2, cx: objs.offsetWidth / 2 - lane * W, v: W * 0.672 / (parseFloat(getComputedStyle(tin).animationDuration) || 1), gap: far / (kind === 'sea' ? 4.5 : 6), view: D.offsetHeight * 0.2 };
+          geo = { screenW:D.offsetWidth, screenH:D.offsetHeight, p, W, far, mid: objs.offsetWidth / 2, cx: objs.offsetWidth / 2 - lane * W, v: W * 0.672 / (parseFloat(getComputedStyle(tin).animationDuration) || 1), gap: far / (kind === 'sea' ? 4.5 : 6), view: D.offsetHeight * 0.2 };
           // how far along the ground the place is where the vehicle waits (a little before the dashboard)
           let lo = 0, hi = far; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; (m * COS * p / (p - m * SIN) < geo.view * 0.62 ? lo = m : hi = m); } geo.stopY = lo;
+          if (prevStop) for (const item of items) if (item.end) item.y *= lo/prevStop;
         };
         const at = y => { const sc = geo.p / (geo.p - Math.min(y, geo.far) * SIN); return [sc, Math.min(y, geo.far) * COS * sc]; };
         const put = (name, x, w, y, flip) => {
@@ -4629,6 +4888,17 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const it = { e, x, w, y, flip: !!flip, foot: post ? (ink ? 11 / 320 : 29 / 512) : 0 };
           if (ocean) {
             it.bob = name === 'd_buoy' || name === 'd_sailboat';
+            it.pier = e.classList.contains('boarding-pier');
+            // Keep the approach to the right-hand berth clear.
+            // Retire existing markers smoothly and reserve that lane until the pier exits.
+            if (it.pier) {
+              it.progress = 0;
+              for (const marker of items) {
+                if (marker.e.dataset.sea === 'd_buoy' && marker.x * x > 0) marker.fadeFrom ??= last;
+              }
+            } else if (name === 'd_buoy' && items.some(p => p.pier && p.x * x > 0)) {
+              it.fadeFrom = last - 350;
+            }
             if (it.bob || name === 'd_island') it.foot = .08;
           }
           items.push(it); return it;
@@ -4639,25 +4909,74 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             // where the road itself passes through, as wide as it is at the far and the near edge of the crossing
             st.setProperty('--c1', (geo.mid - lane * geo.W * a[0]) + 'px'); st.setProperty('--c2', (geo.mid - lane * geo.W * b[0]) + 'px'); st.setProperty('--g1', (geo.W * 0.152 * a[0]) + 'px'); st.setProperty('--g2', (geo.W * 0.152 * b[0]) + 'px'); st.setProperty('--t', Math.max(1, (b[1] - a[1]) * 0.07) + 'px'); return;
           }
+          if (it.pier) {
+            // One anchor for the plank, passenger and hint. Keep it stable on rotation.
+            const { screenW:w, screenH:h, mid } = geo, p = it.progress;
+            const size = Math.min(w*.58,h*.63);
+            const scale = .19+.81*p*p;
+            const x = mid+w*(.08+.105*p+Math.max(0,p-1)*.9);
+            const y = h*.115*p;
+            const st = it.e.style;
+            st.width = size+'px';
+            st.zIndex = 10+Math.round(it.y);
+            st.opacity = Math.min(1,Math.max(0,(p-.15)*4));
+            st.visibility = p<.15 ? 'hidden' : 'visible';
+            st.transform = 'translate('+x+'px,'+y+'px) translate(-50%,-100%) scale('+scale+')';
+            return;
+          }
           const [s0, sy] = at(it.y);
           const width = it.bob ? Math.min(geo.W, geo.view * 11) : geo.W;
           it.e.style.width = (it.w * width) + 'px';
-          it.e.style.zIndex = (it.landmark ? 10000 : 10) + Math.round(it.y);
+          it.e.style.zIndex = it.fadeFrom != null ? 1 : (it.landmark ? 10000 : 10) + Math.round(it.y);
           // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
-          const near = it.y / geo.far, sc = s0;      // as large as the road itself is at that distance; far away it comes out of the haze
+          const near = it.y / geo.far, anchored = it.own || it.end || it.landmark || it.station;
+          const sc = it.end ? s0 * (.3 + .7 * Math.min(1, it.y / (geo.stopY * .7))) : s0;
+          if (it.yard) {
+            // Cut in the road's unprojected coordinates. The paving shares the sprite's transform.
+            tex.style.clipPath = 'inset(' + it.y + 'px 0 0)';
+            const style = it.e.style;
+            style.setProperty('--apron', (.46 * geo.W * s0 / sc) + 'px');
+            style.zIndex = 10000;
+            if (innerWidth > innerHeight) {
+              // Allow growth only as the foot moves away from the rear-view mirror.
+              style.width = Math.min(it.w * width, ((ink ? .162 : .14) * geo.screenH + sy) / sc) + 'px';
+            }
+          }
+          if ((it.yard || it.station) && innerWidth>innerHeight) {
+            it.e.style.setProperty('--sign-scale',1/sc);
+            it.e.style.setProperty('--sign-visible',Math.min(1,Math.max(0,(it.y/geo.stopY-.3)/.3)));
+          }
           // Fade oncoming traffic in at its projected contact point. Lifting a car
           // out of the scenery would move its wheels backwards during the reveal.
-          const rise = it.own ? 0 : Math.max(0, 1 - near / 0.13);
-          it.e.style.opacity = Math.min(1, it.own ? near / .13 : .6 + near / .25);
+          const rise = anchored ? 0 : Math.max(0, 1 - near / 0.13);
+          const visibility = it.fadeFrom == null ? 1 : Math.max(0, 1 - (last - it.fadeFrom) / 350);
+          it.e.style.opacity = visibility * Math.min(1, anchored ? near / .18 : .6 + near / .25);
+          if (!visibility) it.e.hidden = true;
           const cut = rise + (ocean ? it.foot : 0);
           it.e.style.clipPath = cut > 0 ? 'inset(-300% -300% ' + (cut * 100).toFixed(1) + '% -300%)' : '';
           const xe = it.own ? it.x : it.x + lane * (it.x >= 0 ? 0.7 : 0.3);
+          if (it.e.trainStation) {
+            const station = it.e.trainStation.style, rider = it.w * width;
+            const wide = geo.screenW > geo.screenH;
+            const offset = wide ? .62 * rider : -.22 * rider;
+            const room = geo.screenW * .425 / sc - xe * geo.W - offset;
+            station.left = (rider / 2 + offset) + 'px';
+            station.width = Math.max(0, Math.min(1.52 * rider, room, .35 * geo.screenH / sc)) + 'px';
+            station.bottom = (sy * (wide ? .12 : .81) / sc) + 'px';
+          }
           it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')' + ((rise + it.foot) > 0 ? ' translateY(' + ((rise + it.foot) * 100).toFixed(1) + '%)' : '');
           if (it.bob) it.e.style.transform += ' rotate(' + (4*Math.sin(last*.002 + it.x*23)).toFixed(2) + 'deg)';
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
         let keepClear = 0;
-        G = { put, hold: false, crossing: () => !!cross, flip() { items.forEach(it => { if (!it.len && !it.own) { it.x = -it.x; it.flip = !it.flip; } }); }, drop(it) { const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.e.remove(); }, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
+        G = { put, hold: false, crossing: () => !!cross, flip() {
+          // The reverse view is revealed only after the panorama covers the road.
+          for (const it of items.slice()) {
+            if (it.own) G.drop(it);
+            else if (!it.len) { it.x = -it.x; it.flip = !it.flip; }
+          }
+          nextOn = Math.max(nextOn,2);
+        }, drop(it) { if (it.yard) tex.style.clipPath = ''; const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.e.remove(); }, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
         // the way is already lined when the ride begins
         for (let y = geo.far - geo.gap; y > 0; y -= geo.gap) { const r = ROWS[k++ % ROWS.length]; put(r[0], r[1], r[2], y, r[3]); }
         // crossroads with a light: only for the ordinary road vehicles (the ones with sirens do not wait)
@@ -4684,7 +5003,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             if (lane && ONCOMING.length && geo.W > 0) {
               nextOn -= dt;
               // Keep the intersection clear for cross traffic. Existing cars continue.
-              if (nextOn <= 0 && (!cross || cross.state === 'green') && !items.some(it => it.own)) {
+              if (nextOn <= 0 && (!cross || cross.state === 'green') && !items.some(it => it.own || it.end)) {
                 const car = put(pick(ONCOMING), -0.075, 0.14, 0);
                 car.own = 0.7;
                 car.depth = 0;
@@ -4701,6 +5020,17 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
                 if (it.depth >= 1 || at(it.y)[1] > geo.view * 4) G.drop(it);
                 continue;
               }
+              if (it.pier) {
+                // A fixed approach time keeps a wide screen from skipping the stop.
+                it.progress += dt*spd/2.45;
+                if (it.arrive && it.progress+spd/(2.45*4.2)>=1) {
+                  const arrive = it.arrive; it.arrive = null; arrive();
+                }
+                if (halted) it.progress = Math.min(1,it.progress);
+                it.y = geo.stopY*it.progress;
+                if (it.progress>1.65) G.drop(it);
+                continue;
+              }
               it.y += d;
               const farEdge = it.y - (it.len || 0);
               if (farEdge > geo.far * 1.02 || at(farEdge)[1] > geo.view * 4) {
@@ -4710,7 +5040,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
               }
             }
             const brake = geo.v * spd / 4.2;      // how far it still rolls while braking
-            items.forEach(it => { if (it.arrive && it.y + brake >= geo.stopY * (it.k || 1)) { const fn = it.arrive; it.arrive = null; fn(); } });      // the place the vehicle was driving to
+            items.forEach(it => { if (!it.pier && it.arrive && it.y + brake >= geo.stopY * (it.k || 1)) { const fn = it.arrive; it.arrive = null; fn(); } });      // the place the vehicle was driving to
             if (sinceRow >= geo.gap) { sinceRow -= geo.gap; if (!(cross && cross.band.y < geo.gap * 1.5)) { const r = ROWS[k++ % ROWS.length]; if (keepClear > 0 && r[1] > 0) keepClear--; else put(r[0], r[1], r[2], 0, r[3]); } }
             if (lights && !cross && !G.hold && !halted && driven > nextCross) {
               // the crossing road, flat on the ground, and the light at its near right corner
@@ -4772,7 +5102,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           const once = () => { if (ride !== me) return; const one = a.createBufferSource(), g1 = a.createGain(); one.buffer = buf; g1.gain.value = siren ? 0.38 : 0.6; one.connect(g1); g1.connect(a.destination); one.start(); loop = one; later(buf.duration * 1000 + 13000 + Math.random() * 12000, once); };
           later(siren ? 12000 : 1500, once); return;
         }
-        src.buffer = buf; src.loop = true; g.gain.value = 0.7; src.connect(g); g.connect(a.destination); src.start(); loop = src; loopG = g;
+        src.buffer = buf; src.loop = true; g.gain.value = v.id === 'helicopter' ? (D.dataset.heli === 'pad' ? .21 : .55) : .7; src.connect(g); g.connect(a.destination); src.start(); loop = src; loopG = g;
       }).catch(() => {});
       let flightTap = null, flightDrag = null, waitTap = null;
       const later = (ms, fn) => {
@@ -4858,7 +5188,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           transient(ring,[{scale:.08,opacity:1},{scale:1,opacity:0}],800, waterLayer);
         });
         hiss(.22,.09,0,650,2700); swoop(0,430,820,.12,'sine',.06);
-        const hit = [...objs.querySelectorAll('[data-sea]')].find(node=>{
+        const hit = [...objs.querySelectorAll('[data-sea]:not([hidden])')].find(node=>{
           const b=node.getBoundingClientRect();
           return e.clientX>b.left-12 && e.clientX<b.right+12 && e.clientY>b.top-12 && e.clientY<b.bottom+12;
         });
@@ -4868,225 +5198,486 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         } else dive(x,y);
         return true;
       };
+      // Align the painted feet, not the transparent square around a character.
+      const standOn = (image, body) => {
+        const align = () => {
+          const sample = document.createElement('canvas');
+          sample.width = sample.height = 96;
+          const ctx = sample.getContext('2d');
+          ctx.drawImage(image,0,0,96,96);
+          const data = ctx.getImageData(0,0,96,96).data;
+          for (let y=95; y>45; y--) {
+            let solid = 0;
+            for (let x=0; x<96; x++) if (data[4*(y*96+x)+3]>=128) solid++;
+            if (solid>=2) { body.style.translate = '0 '+((95-y)*100/96)+'%'; break; }
+          }
+        };
+        if (image.naturalWidth) align();
+        else image.addEventListener('load',align,{once:true});
+      };
       if (v.id === 'helicopter') {
-        const after = later;
-        const caption = el('div', 'dsay'), rotor = el('div', 'h-rotor');
-        const pad = el('div', 'h-pad', 'H'), hint = dimg('d_tap', 'h-hint');
-        const village = el('div', 'h-village'), rope = el('div', 'h-hoist');
-        const basket = el('div', 'h-basket'), friend = el('div', 'h-friend');
-        const lever = el('div', 'h-lever');
-        wheel.replaceChildren(lever, hornB);
-        rope.append(basket);
-        D.append(pad, friend, rope, rotor, hint, caption);
-        ground.after(village);
+        // The landscape, landing site and walkers share one perspective camera.
+        const field = el('canvas','h-field'), c = field.getContext('2d');
+        const caption = el('div','dsay'), hint = dimg('d_tap','h-hint');
+        const friend = el('div','h-friend'), home = dimg('d_house','h-home');
+        const hills = [0,1,2,3].map(()=>dimg('d_mountain','h-hill'));
+        const clouds = [0,1,2].map(()=>dimg('d_cloud','h-cloud'));
+        const trees = ['d_tree','d_pine','d_house'].map(id=>dimg(id,''));
+        port.replaceChildren(...hills,sun,...clouds,field,home,friend,hint);
+        D.append(caption);
         {
-          const skyline = el('div', 'h-skyline');
-          skyline.append(dimg('d_mountain', 'h-far'), dimg('d_mountain', 'h-near'));
-          for (const depth of ['high', 'middle', 'low']) {
-            skyline.append(dimg('d_cloud', 'h-cloud h-' + depth));
+          const cabin = el('div', 'hc-glass');
+          cabin.setAttribute('aria-hidden', 'true');
+          let ticks = '';
+          for (let i = -6; i <= 6; i++) {
+            ticks += `<path transform="rotate(${i * 20} 50 50)" d="M50 14v${i % 2 ? 4 : 9}" stroke-width="${i % 2 ? 2.5 : 4}"/>`;
           }
-          ground.before(skyline);
-        }
-        for (let i = 0; i < 2; i++) {
-          const row = el('div', 'h-row');
-          for (const pic of ['d_tree','d_house','d_pine','d_house','d_tree','d_pine','d_house']) {
-            row.append(dimg(pic, ''));
-          }
-          village.append(row);
+          cabin.innerHTML = `
+            <div class="hc-sill"></div>
+            <div class="hc-panel">
+              <svg class="hc-dial" viewBox="0 0 100 100" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 69A38 38 0 0 1 50 12" stroke="#85d596" stroke-width="7" fill="none"/>
+                <path d="M50 12A38 38 0 0 1 83 69" stroke="#82d7ef" stroke-width="7" fill="none"/>
+                ${ticks}
+                <path d="M35 81L47 65Q49 62 52 65L58 72L62 68L73 81Z" fill="#7cc9a1" stroke-width="2.5"/>
+                <path d="M44 69L49 63L55 70L50 69L48 72Z" fill="white" stroke="none"/>
+                <path class="hc-hand" d="M45 51L50 18L55 51Q50 60 45 51Z" fill="#ff6046" stroke-width="2.3"/>
+                <circle cx="50" cy="50" r="6" fill="#ffda57" stroke-width="3"/>
+              </svg>
+              <div class="hc-level">
+                <svg viewBox="0 0 100 100" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+                  <g class="hc-land">
+                    <path d="M-5 51Q15 31 50 50T105 48V130H-5Z" fill="#b5de77"/>
+                    <path d="M-5 70Q30 72 52 59T105 62V130H-5Z" fill="#70c698"/>
+                  </g>
+                  <path d="M18 24Q12 18 20 16Q25 4 34 15Q45 14 41 24Z" fill="#fff" stroke="none"/>
+                  <path d="M7 47H33L50 58L67 47H93V54H69L50 67L31 54H7Z" fill="#ffcf45"/>
+                  <circle cx="50" cy="50" r="6" fill="#ff7861"/>
+                </svg>
+              </div>
+            </div>`;
+          wheel.before(cabin);
+          wheel.replaceChildren(el('div', 'hc-grip'), hornB);
         }
         const say = line => {
           caption.textContent = T(line);
-          caption.style.setProperty('--hold', (2 + twice() / 1000 * 1.6) + 's');
+          caption.style.setProperty('--hold',(1.8 + twice()/1000) + 's');
           caption.classList.remove('bounce');
           void caption.offsetWidth;
           caption.classList.add('bounce');
-          voice(FLINES[line] || MLINES[line]);
+          const key = FLINES[line] || MLINES[line];
+          if (key) voice(key);
         };
-        const beat = () => {
-          for (let i = 0; i < 3; i++) glide('triangle', [[0, 190], [.09, 76]], .14, i * .105);
-        };
-        let phase, cycle = 0, dragId = null, lastBeat = -Infinity;
+        let phase, started, dragId, height = 0, target = .72, last = 0, cycle = 0, lastTap = -Infinity;
         const stage = name => {
           dragId = null;
+          D.style.setProperty('--steer','0deg');
+          started = performance.now();
           phase = D.dataset.heli = name;
-        };
-        const altitude = h => {
-          D.style.setProperty('--alt', (h * 6) + '%');
-          D.style.setProperty('--h-tilt', (16 - h * 32) + 'deg');
-          D.style.setProperty('--h-size', 1 - h * .36);
         };
         const ready = () => {
           stage('pad');
-          altitude(0);
+          target = .72;
+          const walker = dimg(pick(['cat_1','rabbit_1','dog_1']),'');
+          standOn(walker,walker);
+          friend.replaceChildren(walker);
           const turn = ++cycle;
-          after(3400, () => { if (turn === cycle && phase === 'pad') takeoff(); });
+          later(3400,()=>{ if (turn === cycle && phase === 'pad') takeoff(); });
         };
         const takeoff = () => {
           stage('lift');
-          beat();
-          altitude(1);
+          loud(.55,.9);
           say('이륙해요!');
-          after(2300, () => {
+          later(2400,()=>{
             stage('village');
-            altitude(.48);
             say('하늘을 날아요!');
-            after(5100, hover);
+            later(6600,()=>{
+              stage('hover');
+              loud(.26,.6);
+              tone(784,.16,'sine',.1);
+              tone(988,.22,'sine',.1,.17);
+              say('길을 비춰 줘요!');
+              const turn = cycle;
+              later(4500,()=>{ if (turn === cycle && phase === 'hover') guide(); });
+            });
           });
         };
-        const hover = () => {
-          stage('hover');
-          altitude(.28);
-          friend.replaceChildren(dimg(pick(['cat_1','rabbit_1','bear_1']), ''));
-          say('길 잃은 친구예요. 태워 줘요!');
-          const turn = cycle;
-          after(4500, () => { if (turn === cycle && phase === 'hover') rescue(); });
-        };
-        const rescue = () => {
-          stage('lower');
-          glide('sine', [[0, 810], [.85, 340]], .09);
-          after(1100, () => {
-            stage('board');
-            tone(740, .15, 'sine', .12);
-            after(550, () => {
-              stage('raise');
-              glide('sine', [[0, 340], [1, 980]], .09);
-              after(1400, () => {
-                stage('return');
-                sfx.yay();
-                altitude(.72);
-                after(2600, () => {
-                  stage('land');
-                  say('착륙해요!');
-                  altitude(0);
-                  after(2500, () => { say('도착했어요!'); ready(); });
-                });
+        const guide = () => {
+          stage('guide');
+          caption.textContent = '';
+          glide('sine',[[0,530],[.26,880]],.12);
+          later(3200,()=>{
+            stage('home');
+            say('집에 도착했어요!');
+            later(1800,()=>{
+              stage('return');
+              target = .72;
+              loud(.48,.7);
+              later(4600,()=>{
+                stage('land');
+                say('착륙해요!');
+                loud(.21,2);
+                later(2600,()=>{ say('도착했어요!'); ready(); });
               });
             });
           });
         };
         const adjust = e => {
           const r = D.getBoundingClientRect();
-          altitude(Math.max(0, Math.min(1, 1.15 - (e.clientY - r.top) / r.height * 1.35)));
+          target = Math.max(.15,Math.min(1,1.12-(e.clientY-r.top)/r.height*1.27));
+          D.style.setProperty('--steer',(target-.55)*26+'deg');
         };
         flightTap = e => {
-          if (ride !== me) return;
           if (phase === 'pad') return takeoff();
-          if (phase === 'hover') return rescue();
-          if (phase === 'village') { dragId = e.pointerId; adjust(e); }
-          if (performance.now() - lastBeat < 320) return;
-          lastBeat = performance.now();
-          beat();
-          hornB.animate([{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], 320);
+          if (phase === 'hover') return guide();
+          const time = performance.now();
+          if (time-lastTap >= 320) {
+            lastTap = time;
+            glide('triangle',[[0,175],[.1,80]],.09);
+          }
+          if (phase === 'village' || phase === 'return') { dragId = e.pointerId; adjust(e); }
+          else hornB.animate([{scale:1},{scale:1.12},{scale:1}],300);
         };
-        flightDrag = e => {
-          if (ride === me && phase === 'village' && e.buttons && e.pointerId === dragId) adjust(e);
+        flightDrag = e => { if (e.buttons && e.pointerId === dragId) adjust(e); };
+        const smooth = t => { const u = Math.max(0,Math.min(1,t)); return u*u*(3-2*u); };
+        const flight = now => {
+          if (!alive || ride !== me) return;
+          const dt = Math.min(100,now-last);
+          last = now;
+          const t = Math.max(0,now-started);
+          let cam = 0, aim = 0, look = 0, walk = 0, light = 0;
+          switch (phase) {
+            case 'lift': aim = .72*smooth(t/2300); break;
+            case 'village':
+              cam = 1.8*smooth(t/6600);
+              look = smooth((t-5100)/1500);
+              aim = target*(1-look)+.48*look;
+              break;
+            case 'hover': case 'guide': case 'home':
+              cam = 1.8; aim = .48; look = 1;
+              if (phase === 'guide') { walk = smooth(t/3150); light = smooth(t/240); }
+              if (phase === 'home') { walk = 1; light = 1-smooth((t-500)/1100); }
+              break;
+            case 'return':
+              cam = 1.8*(1-smooth(t/4600));
+              look = 1-smooth(t/1250);
+              aim = .48*look+(1-look)*(target+(.72-target)*smooth((t-3500)/1100));
+              walk = 1;
+              break;
+            case 'land': aim = .72*(1-smooth(t/2350)); walk = 1; break;
+          }
+          height += (aim-height)*(1-Math.exp(-dt/195));
+          if (phase === 'pad') height = 0;
+          D.style.setProperty('--height',height.toFixed(3));
+          D.style.setProperty('--alt',(6*height).toFixed(2)+'%');
+          const w = port.clientWidth, h = port.clientHeight, unit = Math.min(w,h*1.25);
+          const ratio = Math.min(devicePixelRatio,2,1440/Math.max(w,h));
+          if (field.width !== Math.round(w*ratio) || field.height !== Math.round(h*ratio)) {
+            field.width = Math.round(w*ratio); field.height = Math.round(h*ratio);
+          }
+          c.setTransform(ratio,0,0,ratio,0,0);
+          c.clearRect(0,0,w,h);
+          const horizon = h*(.414-.123*height-.09*look+.006*height*Math.sin(now*.0026));
+          const tilt = h*(.18+.24*height+.125*look);
+          // Inverse depth z grows toward the near edge. Altitude widens the field of view.
+          const zoom = z => z/(1+height*.62*z);
+          const X = (x,z) => w*(.5+(x-cam)*zoom(z));
+          const Y = z => horizon+tilt*zoom(z);
+          const place = (node,x,y,size) => {
+            node.style.width = size+'px';
+            node.style.transform = 'translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
+          };
+          hills.forEach((im,i)=>{
+            const size = Math.min(unit*(i%2 ? .34 : .46),horizon*1.06);
+            place(im,w*(.08+i*.385-.082*cam),horizon+size*.21,size);
+          });
+          clouds.forEach((im,i)=>place(im,w*(.16+i*.44-.094*cam+.04*Math.sin(now*.0003+i)),horizon*(.53+i*.13),unit*(.23-i*.025)));
+          const oval = (x,y,rx,ry,color) => {
+            c.fillStyle = color; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill();
+          };
+          const meadow = c.createLinearGradient(0,horizon,0,h*.88);
+          meadow.addColorStop(0,ink?'#91cd8b':'#90bea2');
+          meadow.addColorStop(.52,ink?'#cae677':'#d4e594');
+          meadow.addColorStop(1,ink?'#8fd261':'#9fcc87');
+          c.fillStyle = meadow; c.fillRect(0,horizon+tilt*.26,w,h);
+          // Two ridgelines behind the valley, drawn before the nearer meadows.
+          for (const layer of [0,1]) {
+            c.beginPath(); c.moveTo(0,horizon+tilt*.28);
+            for (let i=0;i<=90;i++) {
+              const x=i/90, f=x+cam*(.06+layer*.08);
+              c.lineTo(w*x,horizon+tilt*(layer*.123-.035+.067*Math.cos(13*f+layer)+.036*Math.sin(21*f+layer)));
+            }
+            c.lineTo(w,horizon+tilt*.28); c.closePath();
+            c.fillStyle=layer?'#96cd82':'#69b791'; c.fill();
+          }
+          for (let i=-3;i<=14;i++) {
+            const x = i*.37;
+            for (let j=0;j<4;j++) {
+              const z = .43+j*.47+.13*Math.sin(i+j);
+              oval(X(x,z),Y(z),w*.27*zoom(z),tilt*.17*zoom(z),['#508f531a','#ffec793f','#b8dc7738'][(i+3+j)%3]);
+            }
+          }
+          // Curved banks and a footpath are sampled in the same coordinates as the houses.
+          const path = (point,width,colour) => {
+            c.beginPath();
+            for (const side of [-1,1]) for(let i=0;i<=48;i++) {
+              const [x,z] = point(side<0 ? i/48 : 1-i/48);
+              c.lineTo(X(x+side*width,z),Y(z));
+            }
+            c.closePath(); c.fillStyle = colour; c.fill();
+          };
+          for (const bank of [.86,2.78]) {
+            const river = u=>[bank+.125*Math.sin(13*u+.6),.18+3.8*u];
+            path(river,.138,'#76b97f'); path(river,.116,'#f3dc96');
+            path(river,.098,ink?'#46bfec':'#6cc4db');
+            for (let i=1;i<18;i++) {
+              const [x,z] = river(i/28);
+              oval(X(x+.047*Math.sin(i*3.7),z),Y(z),.021*w*zoom(z),1.2,'#ffffffb0');
+            }
+          }
+          const way = u=>[1.48+.62*u,1.08-.16*u+.09*Math.sin(u*6.28)];
+          const line = (u,colour,width) => {
+            c.strokeStyle = colour; c.lineWidth = width; c.lineCap='round'; c.lineJoin='round'; c.beginPath();
+            for(let i=0;i<=36;i++) { const [x,z]=way(u*i/36); c.lineTo(X(x,z),Y(z)); }
+            c.stroke();
+          };
+          line(1,'#bcab65',unit*.081); line(1,'#ffe0a5',unit*.068);
+          if (light) {
+            const [x,z]=way(Math.min(1,walk+.14));
+            const a=X(x,z), b=Y(z), r=unit*.205;
+            c.globalAlpha = light;
+            line(Math.min(1,walk+.16),'#fff888',unit*.058);
+            const glow = c.createRadialGradient(a,b,0,a,b,r);
+            glow.addColorStop(0,'#fffdec'); glow.addColorStop(.6,'#ffec6988'); glow.addColorStop(1,'#ffdf5100');
+            oval(a,b,r,r,glow);
+            c.globalAlpha = 1;
+          }
+          {
+            const a=X(0,1), b=Y(1), r=unit*.257*zoom(1);
+            c.save(); c.translate(a,b); c.scale(1,.42+.1*height);
+            oval(0,r*.08,r*1.03,r,'#55765d'); oval(0,0,r,r,'#617987');
+            oval(0,0,r*.88,r*.88,'#ffe797'); oval(0,0,r*.8,r*.8,'#526c7b');
+            c.fillStyle='#fff'; c.font='900 '+r*1.45+'px sans-serif'; c.textAlign='center'; c.fillText('H',0,r*.51);
+            c.restore();
+          }
+          // Isolated clumps of flowers give the foreground scale as the camera lifts.
+          for (let i=0;i<90;i++) {
+            const x=(i*1.618%5)-.65,z=.59+(i*.753%1.94), k=zoom(z);
+            if (Math.abs(x-.86)<.31 || Math.abs(x-2.78)<.31 || (z<1.45 && z>.72)) continue;
+            const a=X(x,z), b=Y(z), r=unit*.006*k;
+            if (a<0 || a>w) continue;
+            oval(a,b,r*2,r*.63,'#5baf6773');
+            oval(a-r*.38,b-r*.64,r*.72,r*.78,i%3?'#fffbd3':'#ff9e83');
+            oval(a+r,b-r*.42,r*.61,r*.55,'#ffda4d');
+          }
+          // The aircraft's shadow stays on the meadow and shrinks on ascent.
+          if (height>.015) {
+            const k=unit*(.18-.075*height);
+            c.save(); c.translate(w*.5+unit*.10*height,h*.717);
+            c.scale(k,k*.58); c.globalAlpha=Math.min(.17,height*.42)*(1-look*.82);
+            c.fillStyle='#193956'; c.beginPath();
+            c.moveTo(-1,-.15); c.lineTo(-.23,-.04); c.bezierCurveTo(-.12,-.58,.68,-.48,.74,.02);
+            c.quadraticCurveTo(.75,.52,-.23,.27); c.lineTo(-1,.015); c.closePath(); c.fill();
+            c.rotate(now*.008); c.fillRect(-1.35,-.045,2.7,.09); c.restore();
+          }
+          const scenery = (x,z,n,size) => {
+            const im=trees[n], a=X(x,z), b=Y(z), r=unit*size*zoom(z);
+            if (a < -r || a > w+r || !im.naturalWidth) return;
+            oval(a-r*.08,b,r*.45,r*.075,'#386a4645');
+            c.drawImage(im,a-r*.5,b-r*(ink ? .96 : .93),r,r);
+          };
+          for(let i=-10;i<32;i++) {
+            const x = i*.19;
+            if (Math.abs(x-.98)>.2 && Math.abs(x-2.9)>.2) scenery(x,.34+.055*Math.cos(i),Math.abs(i)%3,.215);
+          }
+          for(const x of [0,1.8,3.6]) {
+            scenery(x-.42,.63,2,.25); scenery(x-.24,.54,1,.16);
+            scenery(x+.245,.52,0,.22); scenery(x+.61,.72,1,.22);
+            scenery(x-.46,1.36,0,.23); scenery(x+.48,1.51,1,.26);
+            scenery(x-.285,2.09,1,.16); scenery(x+.28,2.35,0,.17);
+          }
+          const hx=X(2.1,.92), hy=Y(.92), hs=unit*.293*zoom(.92);
+          oval(hx,hy,.44*hs,.07*hs,'#45623955');
+          place(home,hx,hy+hs*(ink ? .035 : .073),hs);
+          const [fx,fz] = way(walk), r=unit*.18*zoom(fz);
+          const a=X(fx,fz)-walk*hs*.52, b=Y(fz)+walk*hs*.12;
+          oval(a,b,.39*r,.075*r,'#41643966');
+          place(friend,a,b,r);
+          if (phase === 'pad') place(hint,X(0,1)+unit*.17,Y(1)+unit*.1,unit*.13);
+          if (phase === 'hover') place(hint,a+r*.67,b+r*.69,r*.76);
+          requestAnimationFrame(flight);
         };
         ready();
-
+        requestAnimationFrame(flight);
       } else if (kind === 'sky') {
         const after = later;
         const has = name => ASSETS.includes('assets/c_' + name + '.png');
         const capF = el('div', 'dsay', ''); D.append(capF);
         const sayF = t => { capF.textContent = T(t); capF.style.setProperty('--hold', (2.1 + twice() / 1000 * 1.6) + 's'); capF.classList.remove('bounce'); void capF.offsetWidth; capF.classList.add('bounce'); voice(FLINES[t]); };
-        const alt = pct => D.style.setProperty('--alt', pct + '%');
-        // how fast a strip of ground runs: the running picture is slowed or sped up without a jump
-        const pace = (node, r) => { if (node) node.getAnimations().forEach(a => { if (r <= 0) a.pause(); else { a.playbackRate = r; if (a.playState === 'paused') a.play(); } }); };
-        const ramp = (node, from, to, ms) => { const n = Math.max(1, Math.round(ms / 120)); for (let i = 0; i <= n; i++) after(i * ms / n, () => pace(node, from + (to - from) * i / n)); };
-        const field = ground.querySelector('.dtex.main .dtexin') || ground.querySelector('.dtexin');
-        // the cloud layer: while passing through it the window is full of cloud rushing by
-        const fog = el('div', 'dfog'); for (let i = 0; i < 7; i++) { const c = dimg(has('d_cloudbank') ? 'd_cloudbank' : 'd_cloud', ''); c.style.left = (-22 + (i * 37) % 78) + '%'; c.style.animationDelay = (-i * 0.23) + 's'; fog.append(c); } port.append(fog);
-        // above it: a floor of cloud where the land was
-        const landPic = field.style.backgroundImage, landSide = ground.style.background;
-        const sea = el('div', 'dsea'); for (let i = 0; i < 9; i++) { const c = dimg('d_cloud', ''); c.style.left = (i * 12.5 - 6) + '%'; c.style.top = ((i % 3) * 7 - 12) + '%'; c.style.width = (22 + (i % 2) * 8) + '%'; sea.append(c); } ground.after(sea);
-        { const tops = el('div', 'dcloudtop'); tops.style.backgroundImage = 'url("' + U('assets/c_d_cloudtop.png') + '")'; ground.after(tops); }
-        const above = on => {      // swapped while the cloud hides everything
-          D.classList.toggle('above', on);
-          if (has('d_ground_clouds')) { field.style.backgroundImage = on ? 'url("' + U('assets/c_d_ground_clouds.png') + '")' : landPic; ground.style.background = on ? '#e3ecf7' : landSide; pace(field, on ? 0.55 : 1); }
-          else D.classList.toggle('seacss', on);
-        };
-        // through the layer: in (going up or down), swap, out
-        const through = (goingUp, then) => { D.classList.toggle('sinking', !goingUp); D.classList.add('infog'); hiss(3.4, 0.05, 0, 500, 900); after(1700, () => above(goingUp)); after(2800, () => D.classList.remove('infog')); after(3600, then); };
-        const HIGH = 16000;      // how long the flight above the clouds lasts
-        const BIRDS = ['sparrow', 'pigeon', 'crow', 'owl'].filter(n => has(n + '_1_fly1') && has(n + '_1_fly2'));
-        const across = (node, ms, ltr) => { port.append(node); const w = port.offsetWidth, nw = node.offsetWidth || w * 0.5; node.animate([{ transform: 'translateX(' + (ltr ? -nw : w) + 'px)' }, { transform: 'translateX(' + (ltr ? w : -nw) + 'px)' }], { duration: ms, easing: 'linear', fill: 'both' }); after(ms + 100, () => node.remove()); };
-        const flock = () => { if (!BIRDS.length) return; const ltr = Math.random() < 0.5, n = 3 + Math.floor(Math.random() * 3), who = pick(BIRDS), f = el('div', 'dflock' + (ltr ? '' : ' rtl'));
-          for (let i = 0; i < n; i++) { const b = el('span', 'dbird'); b.append(dimg(who + '_1_fly1', 'a'), dimg(who + '_1_fly2', 'b')); const wing = (-Math.random() * 0.3) + 's'; b.firstChild.style.animationDelay = wing; b.lastChild.style.animationDelay = wing; b.style.left = (i * 100 / n + Math.random() * 6) + '%'; b.style.top = (((i * 37) % 60) + Math.random() * 12) + '%'; b.style.animationDelay = (-Math.random() * 0.4) + 's'; f.append(b); }
-          f.style.top = (8 + Math.random() * 14) + '%'; across(f, 5200 + Math.random() * 1400, ltr); sayF('새들이 날아가요!');
-          for (let k = 0; k < 7; k++) after(300 + k * 520 + Math.random() * 200, () => { const p = 2300 + Math.random() * 1100; glide('sine', [[0, p], [0.05, p * 1.25], [0.11, p * 0.9]], 0.05, 0); }); };
-        const balloon = () => { if (!has('d_balloon')) return flock(); const ltr = Math.random() < 0.5, b = dimg('d_balloon', 'dfloat'); b.style.top = (6 + Math.random() * 8) + '%'; across(b, 9000, ltr); sayF('열기구가 지나가요!'); };
-        const sights = () => { after(2600 + Math.random() * 2200, flock); after(9200 + Math.random() * 1800, () => (Math.random() < 0.45 ? balloon : flock)()); };      // while up high: something to see each time
-        {
-          // the runway: a strip on the ground, there only near the airport
-          const strip = el('div', 'dtex strip'), run = el('div', 'dtexin'); run.style.backgroundImage = 'url("' + U('assets/c_d_ground_' + (has('d_ground_runway') ? 'runway' : 'road') + '.png') + '")'; strip.append(run); ground.append(strip);
-          const layS = () => { const main = ground.querySelector('.dtex.main') || ground.querySelector('.dtex'); strip.style.height = main.style.height; const th = strip.offsetWidth * 0.672; run.style.setProperty('--th', th + 'px'); run.style.top = (-th) + 'px'; run.style.height = 'calc(100% + ' + th + 'px)'; };
-          layS(); addEventListener('resize', layS); ctx.cleanup.push(() => removeEventListener('resize', layS));
-          const tower = has('d_tower') ? dimg('d_tower', 'dap a') : el('span', 'dap a', '🗼'), hall = has('d_terminal') ? dimg('d_terminal', 'dap b') : el('span', 'dap b', '🏢');
-          ground.before(tower, hall, dimg('d_hangar', 'dap c'), dimg('d_windsock', 'dap d'));
-          let ready = false, lastPuff = -Infinity, bankTimer = 0, finds = 0;
-          const bank = e => {
-            const r = D.getBoundingClientRect();
-            const side = Math.min(1, Math.max(-1,(e.clientX-r.left)/r.width*2-1));
-            D.style.setProperty('--steer', side*34+'deg');
-            if (!D.classList.contains('aground')) world.style.rotate = (-side*5)+'deg';
-            clearTimeout(bankTimer);
-            bankTimer = setTimeout(() => { world.style.rotate = ''; D.style.removeProperty('--steer'); }, 1050);
-          };
-          ctx.cleanup.push(()=>clearTimeout(bankTimer));
-          for (let i = 0; i < 4; i++) {
-            const cloud = dimg('d_cloud','air-trail');
-            cloud.style.cssText = '--out:'+ (i%2 ? 1 : -1) +';top:'+[28,39,46,32][i]+'%;animation-delay:-'+(i*2.25)+'s';
-            port.append(cloud);
-          }
-          const partClouds = e => {
-            if (performance.now()-lastPuff<470) return;
-            lastPuff = performance.now();
-            const r = D.getBoundingClientRect(), x = Math.max(.2,Math.min(.8,(e.clientX-r.left)/r.width));
-            for(const side of [-1,1]) {
-              const c = dimg('d_cloud','air-puff');
-              c.style.left = x*100+'%';
-              transient(c,[
-                {transform:'translate(-50%,-50%) scale(.42)',opacity:.5},
-                {transform:'translate('+(-50+side*55)+'%,-50%) scale(1)',opacity:1,offset:.48},
-                {transform:'translate('+(-50+side*165)+'%,-38%) scale(1.68)',opacity:0}
-              ],1100);
-            }
-            hiss(.42,.085,0,430,1600);
-            if (D.classList.contains('above') && !D.classList.contains('infog')) {
-              const target = [...port.querySelectorAll('.dflock, .dfloat')].find(obj => {
-                const b = obj.getBoundingClientRect();
-                return e.clientX >= b.left-12 && e.clientX <= b.right+12 && e.clientY >= b.top-12 && e.clientY <= b.bottom+12;
-              });
-              if (target) {
-                target.animate([{scale:1},{scale:1.22,translate:'0 -12px'},{scale:1}],650);
-                burst(D,e.clientX-r.left,e.clientY-r.top,['✨','⭐']);
-                tone(784,.24,'sine',.10);
-                return;
-              }
-              const sight = dimg(['d_balloon','d_plane_far','d_sun'][finds++%3], 'air-find');
-              sight.style.left = x*100+'%';
-              transient(sight,[{opacity:0,scale:.3},{opacity:1,scale:1,offset:.35},{translate:'-50% -120%',opacity:0}],1800);
-              tone(660,.18,'sine',.09); tone(990,.3,'sine',.07,.16);
-            }
-          };
-          flightTap = e => {
-            if (ready) { go(); return; }
-            bank(e);
-            if (!D.classList.contains('aground')) partClouds(e);
-            else if (performance.now()-lastPuff>350) { lastPuff=performance.now(); tone(784,.21,'sine',.09); }
-          };
-          flightDrag = bank;
-          const taxi = () => { ready = true; D.classList.add('aground', 'onstrip', 'atport'); D.classList.remove('passing'); alt(0); pace(field, 0); pace(run, 0.22); after(3600, () => { if (ready) go(); }); };
-          const go = () => { ready = false; D.querySelector('.dname').hidden = true; sayF('이륙해요!'); D.classList.add('passing'); ramp(run, 0.22, 2.6, 5200); hiss(5.6, 0.1, 0, 300, 1600); after(5400, lift); };
-          const lift = () => { D.classList.remove('aground', 'onstrip', 'atport'); alt(17); pace(field, 1); after(3800, climb); };      // nose up: the ground drops away
-          const climb = () => { alt(7); after(3200, () => through(true, fly)); };      // the land below, smaller and smaller, then into the cloud
-          const fly = () => { alt(4); sayF('하늘을 날아요!'); sights(); after(HIGH, down); };
-          const down = () => { sayF('착륙해요!'); alt(1); through(false, under); };
-          const under = () => { alt(3); after(3600, final); };      // below the cloud: the land is back
-          const final = () => { alt(0); D.classList.remove('passing'); D.classList.add('onstrip'); pace(run, 1.8); after(4600, touch); };
-          const touch = () => { D.classList.remove('sinking'); D.classList.add('aground'); pace(field, 0); tone(110, 0.2, 'sine', 0.18); hiss(0.5, 0.12, 0, 700, 300); ramp(run, 1.8, 0, 5200); after(5400, halt); };
-          const halt = () => { D.classList.add('atport'); sayF('도착했어요!'); sfx.yay(); after(3600, taxi); };
-          taxi();
+        const paint = flightView(world,ink,sun);
+        sun.remove();
+        const fog = el('div','dfog');
+        for (let i=0;i<6;i++) {
+          const cloud=dimg('d_cloud','');
+          cloud.style.left = (-15+(i*43)%103)+'%';
+          cloud.style.animationDelay = (-i*.38)+'s';
+          fog.append(cloud);
         }
+        port.append(fog);
+        let ready = true, elapsed = 0, bankAngle = 0, bankTarget = 0;
+        let steerUntil = 0, lastPuff = -Infinity, finds = 0;
+        const bank = e => {
+          const r=D.getBoundingClientRect();
+          const side=Math.max(-1,Math.min(1,2*(e.clientX-r.left)/r.width-1));
+          D.style.setProperty('--steer',side*34+'deg');
+          bankTarget = -side*.075;
+          steerUntil = performance.now()+1050;
+        };
+        const across = (node, duration, ltr) => {
+          port.querySelectorAll('.air-find').forEach(el=>el.remove());
+          port.append(node);
+          const w=port.clientWidth, size=node.offsetWidth;
+          const start=ltr ? -size : w, end=ltr ? w : -size;
+          node.animate([{transform:'translateX('+start+'px)'},{transform:'translateX('+end+'px)'}],
+            {duration, easing:'linear',fill:'both'}).onfinish=()=>node.remove();
+        };
+        const birds = ['sparrow','pigeon','crow','owl'].filter(id=>has(id+'_1_fly1')&&has(id+'_1_fly2'));
+        const flock = () => {
+          if (!birds.length) return;
+          const ltr=Math.random()<.5, who=pick(birds), group=el('div','dflock'+(ltr?'':' rtl'));
+          for (let i=0;i<4;i++) {
+            const bird=el('span','dbird');
+            bird.append(dimg(who+'_1_fly1','a'), dimg(who+'_1_fly2','b'));
+            bird.style.left=(i*24)+'%';
+            bird.style.top=[22,0,35,12][i]+'%';
+            bird.firstChild.style.animationDelay=bird.lastChild.style.animationDelay=(-.08*i)+'s';
+            group.append(bird);
+          }
+          across(group,5500,ltr);
+          sayF('새들이 날아가요!');
+          for(let i=0;i<6;i++) after(250+i*575,()=>{
+            const p=2300+Math.random()*1100;
+            glide('sine',[[0,p],[.05,p*1.25],[.11,p*.9]],.05,0);
+          });
+        };
+        const balloon = () => {
+          if (!has('d_balloon')) return flock();
+          across(dimg('d_balloon','dfloat'),7200,Math.random()<.5);
+          sayF('열기구가 지나가요!');
+        };
+        for (let i = 0; i < 4; i++) {
+          const cloud = dimg('d_cloud','air-trail');
+          cloud.style.cssText = '--out:'+ (i%2 ? 1 : -1) +';top:'+[28,39,46,32][i]+'%;animation-delay:-'+(i*2.25)+'s';
+          port.append(cloud);
+        }
+        const partClouds = e => {
+          if (performance.now()-lastPuff<470) return;
+          lastPuff = performance.now();
+          const r = D.getBoundingClientRect(), x = Math.max(.2,Math.min(.8,(e.clientX-r.left)/r.width));
+          for(const side of [-1,1]) {
+            const c = dimg('d_cloud','air-puff');
+            c.style.left = x*100+'%';
+            transient(c,[
+              {transform:'translate(-50%,-50%) scale(.42)',opacity:.5},
+              {transform:'translate('+(-50+side*55)+'%,-50%) scale(1)',opacity:1,offset:.48},
+              {transform:'translate('+(-50+side*165)+'%,-38%) scale(1.68)',opacity:0}
+            ],1100);
+          }
+          hiss(.42,.085,0,430,1600);
+          if (D.dataset.flight==='cruise' && elapsed<30) {
+            const target = [...port.querySelectorAll('.dflock, .dfloat')].find(obj => {
+              const b = obj.getBoundingClientRect();
+              return e.clientX >= b.left-12 && e.clientX <= b.right+12 && e.clientY >= b.top-12 && e.clientY <= b.bottom+12;
+            });
+            if (target) {
+              target.animate([{scale:1},{scale:1.22,translate:'0 -12px'},{scale:1}],650);
+              burst(D,e.clientX-r.left,e.clientY-r.top,['✨','⭐']);
+              tone(784,.24,'sine',.10);
+              return;
+            }
+            // Keep a single identifiable visitor in view, even on repeated taps.
+            if (port.querySelector('.dflock,.dfloat,.air-find')) return;
+            const sight = dimg(['d_balloon','d_plane_far'][finds++%2], 'air-find');
+            sight.style.left = x*100+'%';
+            transient(sight,[{opacity:0,scale:.3},{opacity:1,scale:1,offset:.35},{translate:'-50% -120%',opacity:0}],1800);
+            tone(660,.18,'sine',.09); tone(990,.3,'sine',.07,.16);
+          }
+        };
+        flightTap = e => {
+          if (ready) { go(); return; }
+          bank(e);
+          if (D.classList.contains('infog') || D.dataset.flight==='cruise') partClouds(e);
+          else if (performance.now()-lastPuff>350) { lastPuff=performance.now(); tone(784,.21,'sine',.09); }
+        };
+        flightDrag = bank;
+        // All flight phases use the same clock as the projected ground. Time spent
+        // in a background tab must not skip the approach or leave an old visitor.
+        const stage = name => { D.dataset.flight=name; };
+        const taxi = () => {
+          ready=true; elapsed=0; stage('taxi');
+          D.classList.add('aground','onstrip','atport');
+        };
+        const go = () => {
+          ready=false; elapsed=0; stage('roll');
+          D.querySelector('.dname').hidden=true;
+          D.classList.add('passing');
+          sayF('이륙해요!'); hiss(5.6,.1,0,300,1600);
+        };
+        const through = down => {
+          stage(down ? 'descending' : 'ascending');
+          D.classList.toggle('sinking',down);
+          D.classList.add('infog');
+          port.querySelectorAll('.dfloat,.dflock,.air-find').forEach(n=>n.remove());
+          hiss(3.4,.05,0,500,900);
+        };
+        const cues = [
+          [5.4,()=>{ stage('lift'); D.classList.remove('aground'); }],
+          [8.6,()=>{ stage('climb'); D.classList.remove('onstrip','atport'); }],
+          [12.4,()=>through(false)],
+          [14.2,()=>D.classList.add('above')],
+          [16,()=>{ stage('cruise'); D.classList.remove('infog'); sayF('하늘을 날아요!'); }],
+          [17.7,flock],
+          [23.9,()=>Math.random()<.55 ? balloon() : flock()],
+          [32,()=>{ through(true); sayF('착륙해요!'); }],
+          [33.8,()=>D.classList.remove('above')],
+          [35.6,()=>{ stage('approach'); D.classList.remove('infog'); D.classList.add('onstrip','atport'); }],
+          [39.2,()=>{ stage('final'); D.classList.remove('passing'); }],
+          [43.8,()=>{
+            stage('rollout');
+            D.classList.remove('sinking'); D.classList.add('aground');
+            tone(110,.2,'sine',.18); hiss(.5,.12,0,700,300);
+          }],
+          [49.2,()=>{ stage('arrived'); sayF('도착했어요!'); sfx.yay(); }],
+          [52.8,taxi]
+        ];
+        let previous=performance.now();
+        const tick = now => {
+          if (!alive || ride!==me) return;
+          const dt=Math.max(0,Math.min(.1,(now-previous)/1000));
+          previous=now;
+          const start=elapsed;
+          elapsed+=dt;
+          if (ready) {
+            if (elapsed>=3.6) go();
+          } else {
+            for (const [time,fn] of cues) if (start<time && elapsed>=time) fn();
+          }
+          const t=ready?0:elapsed;
+          if (steerUntil && now>=steerUntil) {
+            steerUntil=0; bankTarget=0; D.style.removeProperty('--steer');
+          }
+          bankAngle+=(bankTarget-bankAngle)*(1-Math.exp(-dt*6));
+          const strength=Math.max(0,Math.min(1,(t-5.4)/1.1,(43.8-t)/3));
+          const roll=bankAngle*strength;
+          paint(t,roll);
+          if (D.classList.contains('infog')) {
+            const u=Math.min(Math.abs(t-14.2),Math.abs(t-33.8));
+            fog.style.opacity=Math.max(0,Math.min(1,(1.8-u)/1.25));
+          } else fog.style.opacity=0;
+          requestAnimationFrame(tick);
+        };
+        taxi();
+        requestAnimationFrame(tick);
       }
       // ---- to the moon and back ----
       if (kind === 'space') {
@@ -5104,8 +5695,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const space = () => { D.classList.remove('aground', 'launch'); loud(0, 2.5); sayR('우주에 왔어요!', 'r_space'); after(4200 + Math.random() * 2500, shoot); after(11000, toMoon); };
         const toMoon = () => { moon.classList.add('near'); after(6800, () => { sayR('달에 도착했어요!', 'r_moon'); sfx.yay(); after(4200, back); }); };
         const back = () => { moon.classList.remove('near'); sayR('지구로 돌아가요!', 'r_back'); after(4200, () => { earth.classList.add('near'); after(6800, land); }); };
-        const land = () => { D.classList.add('aground', 'atpad'); loud(0.7, 2.5); hiss(3, 0.14, 0, 900, 200); after(2200, () => earth.classList.remove('near')); after(4600, () => { sayR('도착했어요!', 'y_arrive'); sfx.yay(); after(3600, onPad); }); };
-        after(60, onPad);
+        const land = () => { port.querySelectorAll('.vp-star').forEach(s=>s.remove()); D.classList.add('aground', 'atpad'); loud(0.7, 2.5); hiss(3, 0.14, 0, 900, 200); after(2200, () => earth.classList.remove('near')); after(4600, () => { sayR('도착했어요!', 'y_arrive'); sfx.yay(); after(3600, onPad); }); };
+        onPad();
       }
       // ---- each vehicle's own play: one touch changes the scene itself (no words, no new files) ----
       // The boat, the aeroplane and the helicopter have theirs elsewhere.
@@ -5155,7 +5746,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           },
           // the rocket: each touch catches a star; five of them light a planet
           rocket() {
-            const [W, H] = size(), side = Math.min(W, H * 0.6), cx = W / 2, cy = H * 0.36, R = side * 0.315 * 0.74, got = L.querySelectorAll('.vp-star').length;
+            const [W, H] = size(), side = Math.min(W, H * (innerWidth>innerHeight ? .7 : .6)), cx = W / 2, cy = H * 0.36, R = side * 0.315 * 0.74, got = L.querySelectorAll('.vp-star').length;
             if (got >= 5) return true;
             const a = (-150 + got * 30) * Math.PI / 180, s = dimg('d_star', 'vp-star'); s.style.width = (side * 0.085) + 'px';
             fly(s, cx + (Math.random() - 0.5) * R, cy + R * 0.5, cx + Math.cos(a) * R, cy + Math.sin(a) * R, 650, 1); s.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 300 });
@@ -5192,7 +5783,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             tone(880, 0.18, 'sine', 0.12); tone(660, 0.26, 'sine', 0.12, 0.2);
             if (riders.length < 3) {
               hold(1700); open(1500); const f = friend('vp-rider'), [W, H] = size(); f.style.visibility = 'hidden'; seats.append(f);
-              later(350, () => { const [x, y] = mid(f), g = f.cloneNode(true); g.style.visibility = ''; g.style.width = f.offsetWidth + 'px'; fly(g, W * 0.93, H * 0.5, x, y, 850, 1); later(870, () => { g.remove(); f.style.visibility = ''; tone(1040, 0.1, 'sine', 0.1); }); });
+              if (!riders.length) seats.style.opacity = '0';
+              later(350, () => { const [x, y] = mid(f), g = f.cloneNode(true); g.style.visibility = ''; g.style.width = f.offsetWidth + 'px'; fly(g, W * 0.93, H * 0.5, x, y, 850, 1); later(870, () => { g.remove(); f.style.visibility = ''; seats.style.opacity = ''; tone(1040, 0.1, 'sine', 0.1); }); });
             } else {
               hold(2700); open(2500); const [W, H] = size();
               riders.forEach((f, i) => later(350 + i * 550, () => { const [x, y] = mid(f), g = f.cloneNode(true); g.style.width = f.offsetWidth + 'px'; f.remove(); fly(g, x, y, W * 0.93, H * 0.5, 800, 0.7); tone(784 + i * 131, 0.1, 'sine', 0.1); later(820, () => g.remove()); }));
@@ -5207,7 +5799,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             tone(1175, 0.1, 'sine', 0.11); tone(1568, 0.14, 'sine', 0.09, 0.1); hold(2600);
             // Missions clear the right shoulder when they start. Keep discoveries on the left.
             const it = stand('vp-place', -0.37, /^d_(tree|pine)$/.test(name) ? 0.24 : 0.36, 0, dimg(name, '')); if (!it) return; const turn = n;
-            whenNear(it, () => { it.b.classList.add('vp-hop'); const [x, y] = mid(it.e); burst(D, x, y - it.e.getBoundingClientRect().height * .7, ['💖', '✨']); tone(1047, 0.12, 'sine', 0.11); tone(1568, 0.2, 'sine', 0.09, 0.12); if (turn === n) { nav.classList.add('there'); later(1600, () => { if (turn === n) nav.classList.remove('on', 'there'); }); } });
+            it.e.classList.add('at-' + name);
+            whenNear(it, () => { const [x, y] = mid(it.e); burst(D, x, y - it.e.getBoundingClientRect().height * .7, ['💖', '✨']); tone(1047, 0.12, 'sine', 0.11); tone(1568, 0.2, 'sine', 0.09, 0.12); if (turn === n) { nav.classList.add('there'); later(1600, () => { if (turn === n) nav.classList.remove('on', 'there'); }); } });
             later(12000, () => { if (turn === n) nav.classList.remove('on', 'there'); });
           },
           // the lorry: every box makes it heavier and lower; the fourth touch tips the whole load out
@@ -5277,7 +5870,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       })();
       // true: the touch has done its own thing (the plain horn is left out); false: nothing of ours, sound the horn as before
       const playVehicleTap = e => {
-        if (!vplay || hornB.contains(e.target)) return false;
+        if (!vplay || hornB.contains(e.target) || (kind==='space' && D.classList.contains('aground'))) return false;
         if (waitTap || D.classList.contains('stopped')) return false;      // at a red light or at work: nothing may cover it
         const r = D.getBoundingClientRect();
         return vplay.play((e.clientX - r.left) / (r.width || 1), (e.clientY - r.top) / (r.height || 1));
@@ -5326,7 +5919,15 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const pan = el('div', 'dpan'), panIn = el('div', 'dpanin'), panLand = el('div', 'dpanland');
       { const tile = kind === 'sea' ? 'assets/c_d_ground_sea.png' : 'assets/c_d_side_' + groundName + '.png'; panLand.style.backgroundColor = SIDE[groundName] || '#8ccf7e'; if (ASSETS.includes(tile)) panLand.style.backgroundImage = 'url("' + U(tile) + '")';
         const far = kind === 'sea' ? [['d_island', 11], ['d_sailboat', 5], ['d_lighthouse', 6], ['d_island', 8], ['d_buoy', 2.2]].filter(r => ASSETS.includes('assets/c_' + r[0] + '.png')) : [['d_mountain', 15], ['d_pine', 4.2], ['d_tree', 4.8], ['d_mountain', 11], ['d_house', 6], ['d_pine', 3.6], ['d_tree', 5.2]];
-        panIn.append(el('div', 'dsky'), panLand); for (let i = 0; i < 16; i++) { const r = far[i % far.length], e = dimg(r[0], 'dpanit'); e.style.left = (3 + i * 6.2 + (i % 3) * 0.9) + '%'; e.style.width = r[1] + '%'; if (r[0] === 'd_mountain') e.style.zIndex = 0; else e.style.zIndex = 1; panIn.append(e); } pan.append(panIn); world.after(pan); }
+        panIn.append(el('div', 'dsky'), panLand); for (let i = 0; i < 16; i++) { const r = far[i % far.length], e = dimg(r[0], 'dpanit'); e.style.left = (3 + i * 6.2 + (i % 3) * 0.9) + '%'; e.style.width = r[1] + '%'; if (r[0] === 'd_mountain') e.style.zIndex = 0; else e.style.zIndex = 1; panIn.append(e); } pan.append(panIn); world.after(pan);
+        if (kind === 'road' || kind === 'rail') {
+          // A nearby tree passes across the join between the two landscapes.
+          const cover = el('div', 'turn-tree'), tree = dimg('d_tree', '');
+          cover.style.cssText = 'position:absolute;inset:0;opacity:0;pointer-events:none';
+          tree.style.cssText = 'position:absolute;left:50%;top:44%;height:60%;width:auto;max-width:100%;translate:-50% -50%';
+          cover.append(tree);
+          pan.after(cover);
+        } }
       // the taxi's meter: red lamp while empty, green and counting with a friend aboard
       const meter = v.id === 'taxi' && !dash.hidden ? el('div', 'dmeter') : null; let fare = 0, fareT = 0;
       const fareShow = () => { meter.lastChild.textContent = '₩ ' + fare.toLocaleString('en-US'); };
@@ -5346,7 +5947,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             pass.style.setProperty('--m',size * .9 + 'px');
             return;
           }
-          if (!fr || !fr.offsetHeight) return; pass.style.left = (fr.offsetLeft + fr.offsetWidth * 0.5) + 'px'; const k = fr.naturalWidth ? Math.max(fr.offsetWidth / fr.naturalWidth, fr.offsetHeight / fr.naturalHeight) * fr.naturalHeight : fr.offsetHeight; pass.style.top = (fr.offsetTop + k * MIRY) + 'px'; pass.style.setProperty('--m', (k * 0.088) + 'px'); };
+          if (!fr || !fr.offsetHeight) return; pass.style.left = (fr.offsetLeft + fr.offsetWidth * 0.5) + 'px'; const k = fr.naturalWidth && getComputedStyle(fr).objectFit !== 'fill' ? Math.max(fr.offsetWidth / fr.naturalWidth, fr.offsetHeight / fr.naturalHeight) * fr.naturalHeight : fr.offsetHeight; pass.style.top = (fr.offsetTop + k * MIRY) + 'px'; pass.style.setProperty('--m', (k * 0.088) + 'px'); };
         pass.classList.add('mirror'); layM(); if (fr) fr.addEventListener('load', layM); addEventListener('resize', layM); ctx.cleanup.push(() => removeEventListener('resize', layM)); mt.push(setTimeout(layM, 400));
       }
       // the poorly friend: one of the animals, eyes shut, a plaster on the head and a thermometer in the mouth; well again without them
@@ -5420,13 +6021,67 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         const r = S.getBoundingClientRect(), dest = el('div', 'ddest'), pic = thing(st.pic); dest.append(pic);
         let extra = null; if (st.extra) { extra = thing(st.extra); extra.classList.add('dextra'); dest.append(extra); }
         if (st.label) dest.append(el('span', 'dlabel', st.label));
-        if (st.withPic) dest.append(dimg(st.withPic, st.withBig ? 'dwith big' : 'dwith'));
+        if (st.withPic) {
+          const companion = dimg(st.withPic, st.withBig ? 'dwith big' : 'dwith');
+          dest.append(companion);
+          if (v.id === 'train' && st.withPic === 'd_station') {
+            dest.trainStation = companion;
+            standOn(companion,companion);
+          }
+        }
+        if (v.id === 'boat' && st.withPic === 'd_pier' && st.pic === 'q_rider' && st.act === 'board') {
+          dest.classList.add('boarding-pier');
+          // Only the waiting passenger faces the boat, which approaches from the left.
+          const src = patient, name = printFor(src), frame = pic.querySelector('.pic');
+          const base = frame.querySelector('img.f0');
+          if (base) standOn(base,frame);
+          // Originals that already look toward the boat or face straight ahead.
+          const keep = ink ? ['goat','duck'] : ['sheep','horse','duck','bear','frog'];
+          if (base && !keep.includes(name)) {
+            const orient = () => {
+              frame.style.scale = base.getAttribute('src') === U(src) ? '' : '-1 1';
+            };
+            orient();
+            base.addEventListener('load', orient);
+          }
+        }
         dest.classList.add('glued', 'at-' + st.pic); const small = !st.big && !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
-        const end = !!st.end;      // a station or the hospital: where the road goes to
-        if (!end) G.clear(); const atSea = kind === 'sea', spot = G.put(dest, end ? 0 : atSea ? (small ? 0.085 : 0.12) : small ? 0.21 : 0.33, end ? 0.5 : atSea ? (small ? 0.055 : 0.13) : small ? 0.2 : 0.36, 0); spot.k = end ? 0.7 : small ? 0.9 : 0.74; spot.end = end; spot.arrive = () => {      // there: everything stands still
+        const end = !!st.end; if (end) dest.classList.add('terminus');
+        if (end && ['q_policestation','q_firestation','q_hospital'].includes(st.pic)) dest.classList.add('station-yard');      // a station or the hospital: where the road goes to
+        if (!end) G.clear(); const atSea = kind === 'sea', spot = G.put(dest, end ? 0 : atSea ? (small ? 0.085 : 0.12) : small ? 0.21 : 0.33, end ? 0.5 : atSea ? (small ? 0.055 : 0.13) : small ? 0.2 : 0.36, 0);
+        spot.k = end ? (innerWidth > innerHeight ? .82 : .7) : small ? .9 : .74;
+        spot.end = end;
+        spot.yard = dest.classList.contains('station-yard');
+        if (st.pic==='d_station') {
+          spot.station=true;
+          standOn(pic,pic);
+        }
+        spot.arrive = () => {      // there: everything stands still
           D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); tellD(st.line); here = dest;
           const mid = () => { const a = D.getBoundingClientRect(), b = dest.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, a]; };
-          const intoCar = (node, then) => { node.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(-120%, 60%) scale(.3)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); after(900, then); };
+          const intoCar = (node, then) => {
+            if (spot.pier) {
+              // Follow the same friend from the planks to the passenger seat.
+              const b = node.getBoundingClientRect();
+              const seat = el('div','dpic danimal');
+              seat.style.visibility = 'hidden';
+              pass.append(seat);
+              const a = seat.getBoundingClientRect();
+              const dx = b.left-a.left+(b.width-a.width)/2, dy = b.top-a.top+(b.height-a.height)/2;
+              const rider = node.querySelector('.pic');
+              node.style.visibility = 'hidden';
+              seat.replaceChildren(rider);
+              seat.style.visibility = '';
+              const ratio = b.width/a.width;
+              const journey = seat.animate([
+                { transform:'translate('+dx+'px,'+dy+'px) scale('+ratio+')' },
+                { transform:'translate('+dx*.53+'px,'+(dy*.73-Math.min(14,b.height*.22))+'px) scale('+(1+(ratio-1)*.57)+')', offset:.43 },
+                { transform:'none' }
+              ],{duration:900,easing:'ease-in-out'});
+              after(900,()=>{ journey.cancel(); rider.style.scale=''; rider.style.translate=''; then(); });
+              return;
+            }
+            node.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(-120%, 60%) scale(.3)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); after(900, then); };
           const outOfCar = then => { const [x, y, a] = mid(), p = pass.getBoundingClientRect(), fly = thing(pass._ch); fly.classList.add('dfly'); fly.style.left = (p.left - a.left + p.width / 2) + 'px'; fly.style.top = (p.top - a.top + p.height / 2) + 'px'; D.append(fly); pass.textContent = ''; pass._ch = null;
             fly.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, { transform: 'translate(calc(-50% + ' + (x - (p.left - a.left + p.width / 2)) + 'px), calc(-50% + ' + (y - (p.top - a.top + p.height / 2)) + 'px)) scale(.5)', opacity: 0 }], { duration: 1000, easing: 'ease-in-out', fill: 'forwards' }); after(1000, () => { fly.remove(); then(); }); };
           const cheer = chars => { const [x, y] = mid(); burst(D, x, y, chars); sfx.yay(); };
@@ -5460,7 +6115,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             after(700, () => { if (extra) extra.classList.add('out'); });
             after(2700, () => { if (extra) extra.remove(); cheer(['💧', '✨', '💧']); tellD(st.done); score(dimg('q_flame', ''), EACH); }); stay = 4600;
           } else if (st.act === 'board') {
-            after(lead, () => intoCar(pic, () => { pass._ch = st.pic; pass.append(thing(st.pic)); tone(660, 0.12, 'sine', 0.14); score(thing(st.pic === 'q_sick' ? 'q_rider' : st.pic), EACH); meterOn(); }));
+            after(lead, () => intoCar(pic, () => { pass._ch = st.pic; if (!spot.pier) pass.append(thing(st.pic)); tone(660, 0.12, 'sine', 0.14); score(thing(st.pic === 'q_sick' ? 'q_rider' : st.pic), EACH); meterOn(); }));
           } else if (st.act === 'catch') {
             pic.classList.add('run');
             after(1500, () => { pic.classList.remove('run'); cheer(['⭐', '✨', '⭐']); tellD(st.done); score(dimg(st.pic, '')); });
@@ -5488,13 +6143,32 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             after(700, () => { pic.classList.add('down'); glide('sine', [[0, 900], [1.2, 380]], 0.09, 0); });
             after(2300, () => { cheer(['🐱', '💖', '✨']); tellD(st.done); score(dimg(ASSETS.includes('assets/c_q_kitty.png') ? 'q_kitty' : 'cat_1', ''), EACH); }); stay = 5000;
           }
-          if (st.drop && pass._ch) after(lead, () => outOfCar(() => { meterOff(); if (st.well) { const ok = thing(st.well); ok.classList.add('dwell'); dest.append(ok); } cheer(st.drop); }));
+          if (st.drop && pass._ch) after(lead, () => outOfCar(() => { meterOff(); if (st.well) { const ok = thing(st.well); ok.classList.add('dwell'); dest.append(ok);
+              if (st.pic==='d_station') {
+                const image = ok.querySelector('img.f0');
+                if (image) standOn(image,ok.querySelector('.pic'));
+              } } cheer(st.drop); }));
           after(stay, () => {
             cap.textContent = '';
             if (!end) { D.classList.remove('stopped'); G.hold = false; return go(4200); }
             // off on the next errand: turn round
             D.style.setProperty('--steer', '-200deg'); hiss(1.5, 0.07, 0, 500, 900);
-            pan.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], { duration: 1700, easing: 'linear', fill: 'none' });
+            // Sweep the opaque panorama in the direction of travel. Crossfading
+            // the grass over the road makes the pavement appear translucent.
+            if (kind === 'road' || kind === 'rail') {
+              const timing = { duration: 1700, easing: 'linear', fill: 'none' };
+              const slide = (x, offset) => ({ opacity: 1, transform: 'translateX(' + x + '%)', offset });
+              pan.animate([slide(-150, 0), slide(0, .24), slide(0, .76), slide(150, 1)], timing);
+              const cover = D.querySelector('.turn-tree');
+              cover.animate([slide(-100, 0), slide(100, .32), slide(100, .5),
+                slide(-100, .5), slide(-100, .68), slide(100, 1)], timing);
+              // The world is 128% of the viewport. Reset it only when fully covered.
+              const span = 100 / 1.28;
+              world.animate([slide(0, 0), slide(0, .08), slide(span, .24), slide(span, .5),
+                slide(-span, .5), slide(-span, .76), slide(0, .92), slide(0, 1)], timing);
+            } else {
+              pan.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], { duration: 1700, easing: 'linear', fill: 'none' });
+            }
             panIn.animate([{ translate: '-31% 0' }, { translate: '31% 0' }], { duration: 1700, easing: 'ease-in-out', fill: 'none' });
             after(850, () => {
               G.drop(spot); G.flip();      // what was on the left is now on the right
@@ -5505,7 +6179,20 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           };
           if (!needTap) return doIt();
           // waits for a touch
-          const hint = ASSETS.includes('assets/c_d_tap.png') ? dimg('d_tap', 'dtap') : el('div', 'dtap', '👆'), [hx, hy] = mid(); hint.style.left = hx + 'px'; hint.style.top = hy + 'px'; D.append(hint);
+          const hint = ASSETS.includes('assets/c_d_tap.png') ? dimg('d_tap', 'dtap') : el('div', 'dtap', '👆');
+          if (spot.pier) dest.append(hint);
+          else {
+            const placeHint = () => {
+              const [hx,hy] = mid(), roadside = kind==='road' || kind==='rail';
+              const offset = roadside ? dest.getBoundingClientRect().width*.53 + (end ? Math.min(D.clientWidth,D.clientHeight)*.026 : 0) : 0;
+              hint.style.left = Math.max(D.clientWidth*.12,hx-offset) + 'px';
+              hint.style.top = (roadside ? Math.min(hy,D.clientHeight*.47) : hy) + 'px';
+            };
+            D.append(hint);
+            placeHint();
+            const anchor=new ResizeObserver(()=>{ if (hint.isConnected) placeHint(); else anchor.disconnect(); });
+            anchor.observe(D); anchor.observe(hint);
+          }
           const mine = waitTap = () => { hint.remove(); tone(880, 0.1, 'sine', 0.14); doIt(); };
           after(4800 + twice(), () => { if (waitTap === mine) finishTask(); });
         };
@@ -5514,6 +6201,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     }
     const fill = b => {
       const v = pickW(VEHICLES.filter(x => !cards.some(c => c._v === x)), x => favW('v:' + x.id)); b._v = v; b._art = 'assets/c_v_' + v.id + '.png'; b._skip = 0;
+      if (v.id==='airplane') prepareAirport();
       b.innerHTML = ''; b.style.background = 'var(' + TINTS[k++ % TINTS.length] + ')';
       b.append(storyPic(v.id, b._art), el('span', 'nm', v.n)); b.setAttribute('aria-label', T(v.n));
       b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce');
