@@ -19,6 +19,16 @@ for (const key of keys) for (const lang of ['ko', 'en']) {
   const path = 'assets/tts/' + lang + '/' + key + '.mp3';
   assert.ok(files[path], path);
 }
+// A translated caption alone won't play a voice in the cockpit.
+const flightLines = html.match(/const FLINES = (\{[\s\S]*?\});/)[1];
+for (const [, text, key] of flightLines.matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)) {
+  assert.ok(translations[text], text);
+  assert.ok(keys.includes(key), key);
+}
+for (const key of ['y_light', 'y_wildfire', 'y_rescue']) {
+  assert.ok(flightLines.includes("'" + key + "'"), key);
+  for (const lang of ['ko', 'en']) assert.ok(read('assets/tts/' + lang + '/' + key + '.mp3').length > 6000, key);
+}
 for (const [, , key] of html.matchAll(/data-t=(["'])(.*?)\1/g)) assert.ok(translations[key], key);
 for (const [, id, name] of html.split('const GAMES = [')[1].split('];')[0].matchAll(/id: '(\w+)', n: '([^']+)'/g)) {
   assert.ok(translations[name], name);
@@ -59,6 +69,7 @@ for (const pic of puzzles) {
 }
 console.log(puzzles.length, 'puzzles with bilingual captions and voice keys');
 const expectedArt = [
+  'air_patient', 'air_well',
   ...art.ANIMALS.map(a => a.id), ...art.VEHICLES.map(v => v.id),
   ...Object.values(art.petPrints).flat(), ...puzzles.map(p => art.prizeFor(p.k)),
   ...data('SONG_DATA').map(([id]) => art.songArt[id])

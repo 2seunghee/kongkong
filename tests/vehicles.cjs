@@ -5,6 +5,7 @@
 //   FLIGHT_REVIEW=1 node tests/vehicles.cjs --vehicles airplane --style both --orient both
 //   STATION_REVIEW=1 node tests/vehicles.cjs --vehicles police --viewport 412x930 --lang both
 //   STATION_REVIEW=1 node tests/vehicles.cjs --vehicles ambulance --style both --orient both
+//   HELI_REVIEW=1 node tests/vehicles.cjs --vehicles helicopter --style both --lang both
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -605,7 +606,7 @@ function resolveOutDir(rawOut) {
           alt: parseFloat(altRaw) || 0,
           tilt: d.style.getPropertyValue('--h-tilt').trim(),
           basketCount: d.querySelectorAll('.h-basket').length,
-          friendVisible: !!friend && getComputedStyle(friend).visibility === 'visible',
+          friendVisible: !!friend && !friend.hidden && getComputedStyle(friend).visibility === 'visible',
           friendRect: fRect,
           friendCenterX: fRect ? +(fRect.left + fRect.width / 2).toFixed(2) : null,
           homeVisible: !!home && getComputedStyle(home).visibility === 'visible' && getComputedStyle(home).display !== 'none',
@@ -620,8 +621,12 @@ function resolveOutDir(rawOut) {
       assert.equal(initial.basketCount, 0, 'helicopter: .h-basket should not exist');
       assert.ok(initial.altRaw !== '', 'helicopter: --alt should be set on pad');
 
-      // First tap -> data-heli="lift"
-      await page.touchscreen.tap(box.x + box.width * 0.50, box.y + box.height * 0.45);
+      const heli = page.locator('.drive.v-helicopter');
+      assert.deepEqual(await heli.locator('[data-job]').evaluateAll(nodes => nodes.map(n => n.dataset.job)),
+        ['light', 'rescue', 'fire']);
+      // Launch from the helipad itself, away from the mission buttons.
+      await page.touchscreen.tap(box.x + box.width * 0.50, box.y + box.height * 0.59);
+      assert.equal(await heli.getAttribute('data-mission'), 'light');
       await page.waitForFunction(() => {
         const d = document.querySelector('#stage .drive.v-helicopter');
         return d && d.dataset.heli === 'lift';
@@ -745,6 +750,57 @@ function resolveOutDir(rawOut) {
       assert.equal(landing.basketCount, 0, 'helicopter: .h-basket should not exist in land');
       assert.ok(landing.altRaw !== '', 'helicopter: --alt should be maintained in land');
 
+      if (process.env.HELI_REVIEW === '1') {
+        const stage = (job, phase, timeout = 6500) =>
+          page.locator(`.v-helicopter[data-mission="${job}"][data-heli="${phase}"]`).waitFor({ timeout });
+        const shot = async name => {
+          if (runDir) await page.screenshot({path:path.join(runDir, 'helicopter-' + name + '.png')});
+        };
+        // Override the suggested route, then let the fire run finish without input.
+        await stage('rescue','pad');
+        assert.equal(await heli.locator('.h-patient:visible').count(), 0, 'patient visible at the home pad');
+        await heli.locator('[data-job=fire]').tap();
+        await stage('fire','hover',12000);
+        assert.equal(await heli.locator('.h-friend:visible,.h-patient:visible,.h-home:visible').count(),0);
+        await stage('fire','water',7500);
+        await page.waitForTimeout(1300);
+        await shot('water');
+        await stage('fire','clear');
+        await shot('clear');
+        await stage('light','pad',12500);
+        await heli.locator('[data-job=rescue]').tap();
+        await stage('rescue','hover',12000);
+        const bed = heli.locator('.h-patient .h-bed');
+        assert.ok(await bed.evaluate(im => im.complete && im.naturalWidth && im._picture === 'air_patient'));
+        // Let the camera settle and wait past the time the stretcher would take to board.
+        await page.waitForTimeout(800);
+        const initial = await bed.boundingBox();
+        await page.waitForTimeout(2550);
+        await shot('patient');
+        const waiting = await bed.boundingBox();
+        // Hover bobs the entire landscape by ±0.006 * 0.48 * window height.
+        assert.ok(initial && waiting && Math.abs(initial.x-waiting.x) < 2 &&
+          Math.abs(initial.width-waiting.width) < 2 && Math.abs(initial.y-waiting.y) < box.height*.006+1,
+          `helicopter: the stretcher moved before boarding ${JSON.stringify({initial,waiting})}`);
+        assert.equal(await heli.locator('.h-patient').evaluate(n=>getComputedStyle(n).opacity),'1');
+        await page.touchscreen.tap(waiting.x + waiting.width/2, waiting.y + waiting.height/2);
+        await stage('rescue','board');
+        await page.waitForTimeout(2240);
+        const stretcher = await bed.boundingBox();
+        assert.ok(stretcher && stretcher.x >= box.x && stretcher.x + stretcher.width <= box.x + box.width);
+        await stage('rescue','return');
+        const passenger = heli.locator('.h-seat.aboard img');
+        assert.equal(await passenger.getAttribute('src'),await bed.getAttribute('src'));
+        await shot('aboard');
+        await stage('rescue','land');
+        await stage('rescue','unload');
+        await heli.locator('.h-patient.well').waitFor();
+        await page.waitForTimeout(400);
+        await shot('recovered');
+        assert.ok(await heli.locator('.h-wave').evaluate(im=>im.naturalWidth && getComputedStyle(im).opacity==='1'));
+        assert.equal(await heli.locator('.h-seat.aboard').count(),0);
+        await stage('fire','pad');
+      }
       return { mode: 'helicopter', lifted, atHigh, atLow, hovering, guiding, atHome, returning, landing };
     };
 
