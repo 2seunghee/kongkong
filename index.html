@@ -462,6 +462,7 @@ select.kinpick { font: inherit; font-size: .88rem; max-width: 9.5em; }
 .favchip[aria-pressed="true"]::after { content: "⭐"; position: absolute; top: 2px; right: 5px; font-size: .9rem; }
 /* driver's seat */
 .drive { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #bfe6ff; --hz: 46%; touch-action: none; animation: bounce .5s; }
+.drive.k-road { animation:none; } /* Keep the road at a steady scale from the first frame. */
 .dworld { position: absolute; inset: -14%; translate: var(--lane, 0%) var(--alt, 0%); transition: translate .7s ease-out; }
 .dmove { position: absolute; inset: 0; animation: dbump .5s ease-in-out infinite; }
 .dsky { position: absolute; left: 0; right: 0; top: 0; height: var(--hz); background: linear-gradient(#7cc6ff, #e4f5ff); }
@@ -908,8 +909,40 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 /* 7 animal care */
 #stage.g-care { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; }
 .petbox { position: relative; flex: 1; min-height: 0; z-index: 2; }
-.pet { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none; }
-.pet .pic { height: min(100%, 78vw); aspect-ratio: 1 / 1; width: auto; max-width: 100%; }
+.pet { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none; container-type:size; }
+.pet .pic { height:min(100%,78vw); aspect-ratio:1; width:auto; max-width:100%; }
+@supports (width:1cqw) {
+  .pet .pic { height:min(100cqh, 100cqw - 82px, 78vw); }
+}
+@media (max-aspect-ratio:3/4) {
+  /* Put navigation beside the dots, leaving the full width for the portrait. */
+  .g-care .pet { bottom:32px; }
+  .g-care .petnav { top:auto; bottom:-12px; height:46px; }
+  .g-care .pet .pic { height:min(100%,78vw); }
+}
+.petbox:has(.still) { z-index:5; }
+.pet .brushing { aspect-ratio:1; transform:none; }
+.pet .brushing img.em { display:block; width:100%; height:100%; }
+.pet .glint {
+  position:absolute; width:6%; aspect-ratio:1; pointer-events:none;
+  clip-path:polygon(50% 0,62% 35%,100% 50%,62% 64%,50% 100%,37% 64%,0 50%,37% 35%);
+  translate:-50% -50%; background:radial-gradient(white 5%,#ffdb55 47%,#e5a022);
+  animation:cleanShine .54s ease-in-out both;
+}
+@keyframes cleanShine {
+  0%,100% { opacity:0; scale:.15; }
+  35% { opacity:1; scale:1.16; }
+}
+.pet .suds {
+  position:absolute; aspect-ratio:1; border-radius:50%; z-index:6; pointer-events:none;
+  background:radial-gradient(circle at 30% 30%,white 14%,#afe6ffbf 24%,#effbff 65%);
+  box-shadow:0 0 0 1px #6195ae66; animation:brushBubble .52s ease-out both;
+}
+@keyframes brushBubble {
+  from { opacity:0; translate:-50% -50%; scale:.45; }
+  35% { opacity:1; }
+  to { opacity:0; translate:var(--drift) -230%; scale:1.1; }
+}
 .pet .pic.slideR { animation: petInR .35s ease-out; }
 .pet .pic.slideL { animation: petInL .35s ease-out; }
 .pet .pic.still, .pet .pic.still .fbody { animation: none !important; }
@@ -942,6 +975,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .g-care .acts3 { position: static; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .g-care .act { padding: 10px 2px; font-size: 1rem; border-radius: 20px; }
 .g-care .act .em { font-size: clamp(1.8rem, 9vw, 3.2rem); }
+.g-care .act span { word-break:keep-all; }
+@media (max-width:370px) {
+  .g-care .act { font-size:clamp(.77rem,3.9vw,.9rem); }
+  .g-care .acts3 { gap:5px; }
+}
+.g-care.asleep .say { color:#f5f5ff; text-shadow:0 1px 2px #142340; }
 .act.nudge { animation: bounce .5s 3; box-shadow: 0 0 0 4px var(--fg); }
 .mudlayer { position: absolute; inset: 0; pointer-events: none; z-index: 2; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
 .mud { position: absolute; height: auto; opacity: .78; translate: -50% -50%; pointer-events: none; }
@@ -1121,7 +1160,16 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 .cake .candle { bottom:49%; }
 .cake .candle.front { bottom:43.5%; }
 .illustrated .smile, .illustrated .sleep-mask { display:none; position:absolute; pointer-events:none; left:var(--mx); top:var(--my); translate:-50% -50%; }
-.illustrated.teeth .smile { display:block; width:17%; aspect-ratio:2.1; background:linear-gradient(transparent 45%,#ead1b1 46% 54%,transparent 55%),repeating-linear-gradient(90deg,#fffcf5 0 23%,#efdbc7 24% 25%); border:2px solid #87462e; border-radius:32% 32% 70% 70%; }
+.pet .illustrated.teeth .smile { display:block; left:0; top:0; translate:none; width:100%; height:100%; }
+.pet .illustrated.teeth .smile svg { display:block; width:100%; height:100%; }
+@media (prefers-reduced-motion:no-preference) {
+  .pet .illustrated.teeth .smile g > g { transform-box:fill-box; transform-origin:center top; animation:brushGrin 1.9s ease-in-out both; }
+  @keyframes brushGrin {
+    0%,100% { opacity:0; scale:1 .87; }
+    5%,40%,76%,93% { opacity:1; scale:1 1; }
+    23%,58% { opacity:1; scale:1 .95; }
+  }
+}
 .illustrated.sing .smile, .guide .illustrated.talk .smile { display:block; width:10%; aspect-ratio:1.06; background:radial-gradient(ellipse at 50% 105%,#ff948e 40%,#89322a 45%); border-radius:35% 35% 60% 60%; }
 /* The top of the jaw stays on the drawn smile. Watercolours already have open mouths. */
 .illustrated .jaw {
@@ -1147,20 +1195,19 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   .illustrated .jaw { transition:none; }
   .pet .pic.chewing .fbody, .pet .illustrated.chewing .jaw, .hwrap .illustrated.biting { animation:none; }
 }
-.asleep .illustrated .sleep-mask {
-  display:block; left:calc(var(--mx) - 4%); top:calc(var(--my) - 12%); width:44%; height:19%;
-  background:radial-gradient(ellipse 15% 45% at 26% 25%,#7865af 55%,#fff 60% 69%,transparent 75%),
-    radial-gradient(ellipse 15% 45% at 74% 25%,#7865af 55%,#fff 60% 69%,transparent 75%),#7865af;
-  border:2px solid #564886; border-radius:38%; rotate:-8deg;
-}
+.asleep .illustrated .sleep-mask:not(:empty), .sleep-mask svg { display:block; }
+.asleep .illustrated.eyes-shut:not(.still) .f0 { scale:1; }
 .illustrated.eyes-shut:not(.still) .f0 { transform-origin:50% 95%; scale:1.01 .98; }
 .illustrated .f0 { transition:scale .18s; }
 @media (max-height:440px) and (orientation:landscape) {
   .g-family .card { flex-direction:row; }
   .g-family .card img.em { width:46%; height:96%; }
-  .g-family .grid { padding-top:53px; gap:5px; }
+  .g-family .grid { padding-top:64px; gap:5px; }
   .g-family .card .nm { font-size:.91rem; }
-  .g-bday .say { margin:5px 76px 0; font-size:1rem; }
+  .g-bday .say { margin:5px 148px 0; font-size:clamp(.85rem,2.5vw,1rem); }
+  .g-xmas .grid { padding:6px; gap:6px; grid-template-rows:repeat(2,minmax(94px,1fr)); }
+  .g-xmas .card .nm { font-size:clamp(.81rem,min(2.5vw,4vh),1.1rem); }
+  .g-xmas .card .pic { min-height:0; }
 }
 
 .g-shapes .piece svg, .g-shapes .hole.filled svg { filter:drop-shadow(0 3px 1px #69331430); stroke:#72452c; stroke-width:2.2; }
@@ -1207,7 +1254,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
 :root[data-art="ink"] .cake .candle .wax { width:auto; max-width:none; left:50%; translate:-50% 0; pointer-events:none; }
 :root[data-art="ink"] .cake .candle .flame { bottom:88%; }
 :root[data-art="ink"] .asleep .illustrated .sleep-mask { display:none; }
-:root[data-art="ink"] .illustrated.teeth .smile { width:13%; }
+
 :root[data-art="ink"] .drive { --cab:#64baf6; }
 :root[data-art="ink"] .drive:is(.v-fire,.v-train,.v-car) { --cab:#ff4339; }
 :root[data-art="ink"] .drive:is(.v-bus,.v-taxi,.v-helicopter) { --cab:#ffd551; }
@@ -1822,7 +1869,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
   };
   applyTheme();
   // what the newest version brings, briefly: shown on the update button of a device that still runs the version before it
-  const NEWS = {"version":"kongkong-05bbf5202f","ko":["비행기가 활주로에서 서서히 떠올라요. 경찰서와 소방서 앞까지 길이 이어지고, 기차는 언덕 아래 터널을 지나가요.","헬기를 높이 띄워 친구의 집을 찾아보세요. 배를 타는 친구가 부두에서 배를 바라보고, 경찰서가 길 끝에서 천천히 가까워져요.","교차로에서 차가 앞을 보고 달려요. 중앙선과 횡단보도가 제자리를 지키고, 돌고래는 뛰어오른 뒤 물속으로 쏙 들어가요.","탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 집에 가는 길을 비춰 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요.","모양 맞추기 그림 12개가 늘었어요. 조각의 색과 자리가 그대로 유지돼요. 거위는 목이 길어졌어요."],"en":["Take off gently, drive up to the station or ride a train through a hill.","Fly over the hills, meet friends on the pier and drive to the police station.","Cars face the way they travel at crossings. Road markings stay in place, and dolphins dive back into the waves after each jump.","Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or light the way home by helicopter.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle.","12 new shape puzzles! Pieces keep their colors and positions. Meet the long-necked goose."]};
+  const NEWS = {"version":"kongkong-ec3876d3b9","ko":["자동차를 타고 달리면 멀리 있는 집과 나무가 조금씩 커져요. 양치할 때는 칫솔이 친구마다 다른 입 모양을 따라 움직여요.","비행기가 활주로에서 서서히 떠올라요. 경찰서와 소방서 앞까지 길이 이어지고, 기차는 언덕 아래 터널을 지나가요.","헬기를 높이 띄워 친구의 집을 찾아보세요. 배를 타는 친구가 부두에서 배를 바라보고, 경찰서가 길 끝에서 천천히 가까워져요.","교차로에서 차가 앞을 보고 달려요. 중앙선과 횡단보도가 제자리를 지키고, 돌고래는 뛰어오른 뒤 물속으로 쏙 들어가요.","탈것 15종마다 새로운 놀이가 생겼어요. 바다를 톡 눌러 돌고래를 만나고, 비행기로 구름을 가르고, 헬기로 집에 가는 길을 비춰 보세요.","메뉴와 놀이 속 동물, 탈것, 배경을 손으로 그린 만화풍으로 새롭게 꾸몄어요. 설정에서 수채화풍을 고를 수도 있어요.","오른쪽 위 모래시계로 남은 시간을 볼 수 있어요. 토끼가 손을 흔들며 인사한 뒤에는 보호자가 확인해야 다시 놀 수 있어요.","놀이 속 그림을 만화풍으로 바꿨어요. 보호자 설정에서 수채화풍도 고를 수 있어요. 경찰차 안내와 여러 녹음을 다듬었어요.","그림책처럼 새로 그린 놀이 표지와 동물·탈것을 만나 보세요. 고양이 야옹 소리와 동물 친구들의 소리도 한결 부드러워졌어요.","놀이 목록으로 돌아가려면 왼쪽 위 홈 버튼을 꾹 눌러 주세요. 모양 맞추기에 기차와 동물 등 그림별 소리가 생겼어요."],"en":["Watch distant houses and trees grow bigger as you drive. The toothbrush now follows each animal’s smile.","Take off gently, drive up to the station or ride a train through a hill.","Fly over the hills, meet friends on the pier and drive to the police station.","Cars face the way they travel at crossings. Road markings stay in place, and dolphins dive back into the waves after each jump.","Explore 15 vehicle activities. Tap the waves to meet a dolphin, fly through clouds, or light the way home by helicopter.","Explore new pen-and-ink characters, vehicles and scenery throughout the games. You can switch to watercolors in Settings.","An hourglass shows the time left. When Bunny waves goodbye, a grown-up can unlock the next play session.","New comic illustrations throughout the games. Choose Watercolor in the grown-up settings. We also refreshed the police car audio and other recordings.","New storybook pictures for games, animals and vehicles. Listen for softer meows and gentler animal sounds!","Press and hold the Home button at the top left to return to the games. Hear trains, animals and more as you finish each puzzle."]};
   let lang = 'ko';
   try { const saved = localStorage.getItem('kk-lang'); if (saved === 'en' || saved === 'both') lang = saved; } catch (e) {}
   // 'both' shows Korean with English underneath and speaks Korean, then English
@@ -2670,11 +2717,68 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       const eat = () => {
         if (ate || !alive || !f) return; ate = true; eatNow = null; f.style.pointerEvents = 'none'; if (!said2) { said2 = true; tell('나는 ' + food + josa(food) + ' 좋아요. 냠냠!', 'e_' + fk, 2600, () => {}); }
         mouth.then(([mx, my]) => {
-          if (!alive) return; f.style.left = (mx * 100) + '%'; f.style.top = (my * 100 + 5) + '%';
+          if (!alive) return;
+          // A bite leaves the bowl or jar at the side of the scene.
+          const ink = artStyle === 'ink';
+          const honey = fk === 'honey';
+          if (honey || (fk === 'seeds' && (!ink || f.getAttribute('src') === U('assets/c_e_seeds.png')))) {
+            const dish = f;
+            f = el('span','hfood');
+            f.style.cssText = 'animation:none;transition:none;scale:.36;aspect-ratio:1';
+            f.style.left = dish.style.left;
+            const bite = honey
+              ? '<path d="M50 7C44 24 17 43 17 64A33 31 0 0 0 83 64C83 43 56 24 50 7Z" fill="#ffba19" stroke="#985018" stroke-width="6" stroke-linejoin="round"/><path d="M42 42Q31 55 33 66" fill="none" stroke="#fff7bc" stroke-linecap="round" stroke-width="9"/>'
+              : '<g fill="#ffd878" stroke="#844621" stroke-width="5"><ellipse cx="51" cy="28" rx="23" ry="12" transform="rotate(-20 51 28)"/><ellipse cx="28" cy="60" rx="22" ry="12" transform="rotate(31 28 60)"/><ellipse cx="73" cy="68" rx="21" ry="12" transform="rotate(-38 73 68)"/></g>';
+            f.innerHTML = '<svg viewBox="0 0 100 100" style="display:block" aria-hidden="true">'+bite+'</svg>';
+            wrap.append(f);
+            void f.offsetWidth;
+            dish.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'});
+            ctx.later(() => dish.remove(),350);
+          }
+          // The animal has stopped moving. Use the landmarks of its original still.
+          // Mouth or bill, in percent of the still. Other faces keep mouthOf.
+          const tips = ink ? {
+            bear:[47,30], panda:[53,33], donkey:[67,47], duck:[29,44],
+            rooster:[72,26], hen:[36,25], owl:[62,42], crow:[80,54],
+            goose:[66,15], chick:[77,31], sparrow:[82,31], pigeon:[62,16],
+            peacock:[22,21], dog:[63,31], puppy:[63,31], cat:[77,36], kitten:[77,36],
+            elephant:[64,44], wolf:[73,23], crocodile:[32,29], polarbear:[77,26]
+          } : {
+            bear:[52,46], donkey:[82,55], duck:[22,39], panda:[59,51],
+            owl:[51,40], hen:[22,36], rooster:[22,36], goose:[68,18],
+            peacock:[61,36], sparrow:[77,40], crow:[30,38], pigeon:[74,26],
+            chick:[62,44], horse:[23,48], rabbit:[67,55]
+          };
+          const still = p.querySelector('img.f0');
+          const point = still && still.getAttribute('src') !== U(art) && tips[still._picture];
+          const [x,y] = point || [mx*100,my*100];
+          // [first width as % of animal, contact x/y as % of the food square].
+          // Use the painted edge, including the transparent padding round the art.
+          const contacts = ink ? {
+            meat:[21,56,25], fish:[22,57,21], bamboo:[18,45,16], honey:[14,50,12],
+            carrot:[18,39,16], grass:[18,51,22], seeds:[16,49,31], banana:[20,61,18],
+            bug:[17,63,29], berry:[16,49,24], shrimp:[20,54,25], apple:[19,51,23]
+          } : {
+            meat:[20,50,33], fish:[21,51,30], bamboo:[18,46,15], honey:[14,50,12],
+            carrot:[18,62,17], grass:[17,48,20], seeds:[14,50,18], banana:[20,73,20],
+            bug:[17,51,30], berry:[16,45,21], shrimp:[20,50,15], apple:[18,60,21]
+          };
+          const [size,u,v] = contacts[fk] || [18,50,24];
+          const width = a.id === 'peacock' ? 12 : a.id === 'goose' ? 14 : size;
+          const placeBite = fraction => {
+            const extent = width*fraction;
+            f.style.left = (x + extent*(.5-u/100)) + '%';
+            f.style.top = (y + extent*(.5-v/100)) + '%';
+            f.style.scale = extent/44;
+          };
+          // Shrink while still outside the face. Once at the lip, move the
+          // center and scale together so the contact stays fixed through bites.
+          f.style.transition = 'left .5s ease-in, top .5s ease-in, scale .24s ease-out';
+          placeBite(1);
           [0.66, 0.33, 0].forEach((sz, i) => ctx.later(() => {
             if (!alive) return;
-            f.style.scale = sz;
-            f.style.top = (my * 100 + 5 * sz) + '%';
+            if (!i) f.style.transition = 'left .22s, top .22s, scale .22s';
+            placeBite(sz);
             if (p.classList.contains('illustrated')) {
               if (i === 0) p.classList.add('biting');
             } else pulse(p, 240);
@@ -3327,6 +3431,110 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
     };
     if (im.complete && im.naturalWidth) go(); else { im.addEventListener('load', go); im.addEventListener('error', () => done(fall)); }
   });
+  // Measured in thousandths of the untransformed square. Ink: corners
+  // and depth of the drawn smile. Water: inside edges and upper lip peak.
+  const brushInk = {
+    bear_turn:[440,379,559,371,32], rabbit_turn:[553,344,680,356,41],
+    dog_turn:[546,338,684,352,45], poodle_turn:[586,375,686,380,22],
+    brownpoodle_turn:[566,359,681,355,32], beagle_turn:[594,337,728,336,38],
+    corgi_turn:[615,368,745,364,38], shiba_turn:[566,368,701,361,37],
+    dalmatian_turn:[566,302,700,299,44], lab_turn:[513,350,694,372,45],
+    pug_turn:[463,305,622,258,-2], schnauzer_turn:[589,348,707,324,38],
+    cat_turn:[592,429,724,433,38], tabby_turn:[626,413,735,397,32],
+    blackcat_turn:[687,410,786,406,29], whitecat_turn:[590,660,707,648,33],
+    calico_turn:[522,402,642,381,37], tuxedo_turn:[556,540,665,534,25],
+    siamese_turn:[616,359,738,326,38], fluffy_turn:[535,366,674,327,41],
+    browncat_turn:[517,353,642,342,34], graycat_turn:[550,365,679,348,36],
+    cow_turn:[607,361,736,370,32]
+  };
+  const brushWater = {
+    bear:[473,452,563,437,532,430], rabbit:[638,539,711,524,682,520],
+    dog:[614,478,734,453,690,445], poodle:[565,440,664,420,627,416],
+    brownpoodle:[558,511,637,493,606,486], beagle:[550,492,631,472,595,465],
+    corgi:[555,516,638,499,606,491], shiba:[564,506,654,487,619,483],
+    dalmatian:[559,473,647,453,610,445], lab:[520,483,619,463,581,451],
+    pug:[542,481,636,460,583,441], schnauzer:[555,516,642,496,604,484],
+    puppy:[521,421,639,392,591,383], cat:[610,476,692,465,660,458],
+    tabby:[604,513,668,498,640,489], blackcat:[603,519,661,502,634,495],
+    whitecat:[600,518,662,503,632,494], calico:[602,523,668,511,637,502],
+    tuxedo:[573,425,657,414,620,405], siamese:[605,531,660,517,635,510],
+    fluffy:[565,502,630,487,598,481], browncat:[584,527,650,511,620,502],
+    graycat:[598,529,661,509,630,502], kitten:[544,445,637,436,596,427],
+    cow:[683,424,817,397,760,398]
+  };
+  // Centre, width (percent of the portrait) and tilt along the watercolour eyes.
+  const sleepFit = {
+    bear:[49,35,41,-14], rabbit:[64,46,37,-13], cow:[67,27,39,-19], dog:[64,33,39,-12],
+    poodle:[58,35,38,-16], brownpoodle:[56,38,37,-15], beagle:[55,35,40,-14], corgi:[57,40,37,-11],
+    shiba:[58,39,39,-14], dalmatian:[56,34,40,-12], lab:[54,33,42,-13], pug:[55,35,49,-14],
+    schnauzer:[55,35,42,-13], puppy:[54,29,39,-19], cat:[62,38,38,-9], tabby:[61,41,37,-14],
+    blackcat:[60,41,40,-14], whitecat:[60,41,41,-13], calico:[60,42,39,-14], tuxedo:[59,34,37,-13],
+    siamese:[60,43,40,-14], fluffy:[57,40,39,-12], browncat:[58,42,39,-13], graycat:[59,42,40,-14],
+    kitten:[57,37,43,-12]
+  };
+  function fitSleepMask(mask, [x,y,w,tilt]) {
+    Object.assign(mask.style, {left:x+'%', top:y+'%', width:w+'%', rotate:tilt+'deg'});
+    const edge = 'M3 20 C6 1 27 1 43 5 Q50 7 57 5 C73 1 94 1 97 20 C100 37 82 48 69 39 Q62 35 57 26 Q50 15 43 26 C28 53 0 40 3 20Z';
+    mask.innerHTML = '<svg viewBox="0 0 100 46" aria-hidden="true">'+
+      '<path d="'+edge+'" fill="#a698e4" stroke="#554381" stroke-width="2"/>'+
+      '<path d="'+edge+'" transform="translate(4 2.6) scale(.92 .85)" fill="none" stroke="#ffefdc" stroke-dasharray="3 2" stroke-width="1.3"/>'+
+      '<path d="M13 22Q22 34 32 22 M68 22Q78 34 87 22" fill="none" stroke="#39295f" stroke-width="3.5" stroke-linecap="round"/></svg>';
+  }
+  function prepareBrush(pic, src) {
+    const im = pic.querySelector('img.f0'), smile = pic.querySelector('.smile');
+    if (!im || !smile) return;
+    const ink = artStyle === 'ink', name = im._picture;
+    const points = (ink ? brushInk : brushWater)[name];
+    // A failed atlas extraction loads the original PNG under the same name.
+    // Pair it with its own transparent tooth frame, never atlas landmarks.
+    const ready = () => {
+      if (im.getAttribute('src') === U(src)) {
+        const fe = new Image();
+        fe.alt = ''; fe.className = 'fr fe'; fe.draggable = false;
+        fe.onload = () => smile.append(fe);
+        fe.src = U(src.replace('.png','_e.png'));
+        return;
+      }
+      if (!ink && sleepFit[name]) fitSleepMask(pic.querySelector('.sleep-mask'),sleepFit[name]);
+      if (!points) return;
+      const [x,y,r,b,h,k] = points;
+      const w = Math.hypot(r-x,b-y), angle = Math.atan2(b-y,r-x)*180/Math.PI;
+      const pug = name === 'pug_turn', bunny = name === 'rabbit_turn' || name === 'rabbit';
+      const d = ink ? 100*h/w : 100*((k-y)*(r-x)-(h-x)*(b-y))/(w*w);
+      const peak = ink ? 50 : 100*((h-x)*(r-x)+(k-y)*(b-y))/(w*w);
+      const depth = bunny ? 28 : ink ? 18 : 24;
+      const top = name === 'cow' ? 'M0 0 C43 0 54 -13 100 0' :
+        name === 'pug' ? 'M0 0 Q28 -4 52 -30 Q77 -6 100 0' :
+        pug ? 'M0 0 Q26 25 56 -1 Q80 26 100 0' :
+        ink ? 'M0 0 Q49 '+(2*d-9)+' 100 0' :
+        'M0 0 Q'+(peak*.53)+' 4 '+peak+' '+d+' Q'+(peak+(100-peak)*.46)+' 4 100 0';
+      const mid = pug ? 9 : ink ? d-4.5 : d*.44;
+      const bottom = mid+depth;
+      const rim = ink ? '#241819' : '#804132';
+      const outline = ink ? 6.4 : 3;
+      const path = top+' C89 '+(bottom*1.34)+' 18 '+(bottom*1.34)+' 0 0Z';
+      const enamel = top+' C91 '+(bottom*1.17)+' 15 '+(bottom*1.17)+' 0 0Z';
+      const detail = bunny ? [50] : [28,52,76];
+      const seams = detail.map(u => 'M'+u+' '+(bottom*(u===52 || bunny ? .88 : .69))+' l-1 '+(-depth*.36)).join(' ');
+      smile.innerHTML = '<svg aria-hidden="true" viewBox="0 0 1000 1000"><g transform="translate('+x+' '+y+') rotate('+angle+') scale('+w/100+')"><g>'+
+        '<path d="'+path+'" fill="#713338"/><path d="'+enamel+'" fill="'+(ink?'#fffdf6':'#fff8e7')+'"/>'+
+        '<path d="'+seams+'" fill="none" stroke="#dfc8af" stroke-width="2.2" stroke-linecap="round"/>'+
+        '<path d="'+path+'" fill="none" stroke="'+rim+'" stroke-width="'+outline+'" stroke-linejoin="round"/></g></g></svg>';
+      const v = (mid+depth*.4)/100;
+      smile._teeth = { cx:((x+r)/2-(b-y)*v)/1000, cy:((y+b)/2+(r-x)*v)/1000, half:w*.42/1000, angle };
+    };
+    if (im.complete && im.naturalWidth) ready();
+    else im.addEventListener('load', ready, {once:true});
+  }
+  // Normalized picture-local coordinates. Use the displayed pic rect once.
+  function brushTeeth(me) {
+    const target = me.querySelector('.smile')?._teeth;
+    if (target) return target;
+    const fe = me.querySelector('img.fe');
+    if (!fe || fe.naturalWidth !== fe.naturalHeight) return null;
+    const legacy = teethOf(fe);
+    return legacy && { ...legacy, angle:0 };
+  }
   function routine(ctx) {
     const S = ctx.stage; S.classList.add('g-care');
     // dogs and cats: one of the many pictures, chosen anew every time the game opens
@@ -3355,13 +3563,14 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
       wrap.textContent = '';
       const portrait = portraitOf(printFor(p.src));
       pic = prints.has(portrait) ? bookCharacter(p.src, portrait) : picEl(p.src);
+      if (pic._mouth) prepareBrush(pic, p.src);
       wrap.append(pic); pic.classList.add(dir < 0 ? 'slideL' : 'slideR');
       if (!pic._mouth) {
       const base = p.src.replace('.png', ''), teeth = new Image(); teeth.className = 'fr fe'; teeth.alt = ''; teeth.draggable = false;
       const shown = pic; teeth.onload = () => { shown.querySelector('.fbody').append(teeth); shown.classList.add('hasteeth'); }; teeth.src = U(base + '_e.png');
       }
       mouth = [0.5, 0.62]; const mine = pic;
-      mouthOf(pic).then(m => { if (pic !== mine) return; mouth = m; mine.style.translate = (Math.max(-0.12, Math.min(0.12, 0.5 - m[0])) * 100).toFixed(1) + '%'; });      // the face goes to the middle of the screen
+      mouthOf(pic).then(m => { if (pic === mine) mouth = m; });
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k === at));
       tray.textContent = ''; p.foods.forEach(([ch]) => tray.append(foodBtn(ch)));
       muddy(pic, p);
@@ -3603,22 +3812,82 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         closeTray(); const me = pic;
         ['hop', 'nope', 'tickle', 'spin', 'peek', 'jump', 'snuggle', 'slideL', 'slideR', 'idle-hop', 'idle-tilt'].forEach(c => me.classList.remove(c)); me.classList.add('still');      // the animal holds still for the brush
         tell('치카치카!');      // the words first: a line more or less of text moves the animal, and the brush is placed after that
-        const from = center(S, btn), p = morsel('🪥', from); p.classList.add('brushing');
-        const a = S.getBoundingClientRect(), r = me.getBoundingClientRect(), th = teethOf(me.querySelector('img.fe'));
-        const to = th ? [r.left - a.left + r.width * th.cx, r.top - a.top + r.height * th.cy] : mouthXY(), w = th ? r.width * th.half * 0.85 : r.width * 0.07;
-        // the bristles, not the middle of the picture, go onto the teeth
-        const ib = (p.querySelector('img') || p).getBoundingClientRect(), pb = p.getBoundingClientRect();
-        const bx = ib.left - pb.left + ib.width * 0.75 - pb.width / 2, by = ib.top - pb.top + ib.height * 0.27 - pb.height / 2;
-        p.style.transformOrigin = (50 + bx / pb.width * 100) + '% ' + (50 + by / pb.height * 100) + '%';
-        const dx = to[0] - from[0] - bx, dy = to[1] - from[1] - by;
-        const at = (ox, rr) => 'translate(calc(-50% + ' + (dx + ox) + 'px), calc(-50% + ' + dy + 'px)) rotate(' + (rr * 0.5) + 'deg)';
-        p.animate([{ transform: 'translate(-50%, -50%)', offset: 0 }, { transform: at(-w, -8), offset: .25 }, { transform: at(w, 8), offset: .4 }, { transform: at(-w, -8), offset: .55 }, { transform: at(w, 8), offset: .7 },
-          { transform: at(-w, -8), offset: .85 }, { transform: at(0, 0), opacity: 1, offset: .94 }, { transform: at(0, 0), opacity: 0, offset: 1 }], { duration: 2300, fill: 'forwards' });
-        ctx.later(() => p.remove(), 2350);
-        // teeth showing when the picture has such a frame, an open mouth otherwise
-        ctx.later(() => { if (pic === me) me.classList.add(me.classList.contains('hasteeth') ? 'teeth' : 'aah'); }, 480);
-        [.55, .85, 1.15, 1.45, 1.75].forEach(t => tone(900, 0.08, 'triangle', 0.08, t));
-        ctx.later(() => { me.classList.remove('aah', 'teeth', 'still'); pet.brushed = true; if (pic !== me) return; burst(S, ...mouthXY(), ['✨', '🫧', '🦷']); sfx.sparkle(); tell('이가 반짝반짝!'); busy = false; }, 2400 + twice());
+        // Keep the brush in portrait coordinates. The image is sliced asynchronously,
+        // so neither the stroke nor the pivot depends on the image loading in this frame.
+        touchN++;
+        if (crying) { crying.stop(); crying = null; }
+        me.classList.remove('aah','eyes-shut','hungry','chewing');
+        const from = center(S, btn), brush = el('div','morsel brushing');
+        const im = el('span','em','🪥');
+        brush.append(im);
+        // The painted tips of the bristles in each of the two square illustrations.
+        const ink = artStyle === 'ink';
+        const tip = ink ? [63,25] : [70,24];
+        const pivot = -tip[0]+'% '+(-tip[1])+'%';
+        brush.style.translate = pivot;
+        brush.style.transformOrigin = tip[0]+'% '+tip[1]+'%';
+        const begin = () => {
+          if (pic !== me || !me.isConnected) return;
+          const th = brushTeeth(me) || {cx:mouth[0], cy:mouth[1], half:.043, angle:0};
+          const size = Math.min(.26,Math.max(.195,th.half*4.3));
+          brush.style.width = (size*100)+'%';
+          brush.style.left = (th.cx*100)+'%';
+          brush.style.top = (th.cy*100)+'%';
+          me.append(brush);
+          const target = center(S,me), r = me.getBoundingClientRect();
+          const dx = from[0]-target[0]-(th.cx-.5)*r.width;
+          const dy = from[1]-target[1]-(th.cy-.5)*r.height;
+          const rad = th.angle * Math.PI/180, reach = th.half*.67/size*100;
+          const stroke = (u,offset) => ({
+            transform:'translate('+(u*reach*Math.cos(rad))+'%, '+(u*reach*Math.sin(rad))+'%) rotate('+(th.angle*.65 + u*4)+'deg)',
+            offset, easing:'ease-in-out'
+          });
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          brush.animate([
+            reduced ? {...stroke(0,0),opacity:0} : {transform:'translate('+dx+'px, '+dy+'px) scale(.8)',easing:'ease-in-out'},
+            {...stroke(-1,.24),opacity:1},stroke(1,.39),stroke(-1,.54),stroke(1,.69),stroke(-1,.84),
+            {...stroke(0,.92),opacity:1},{...stroke(0,1),opacity:0}
+          ],{duration:2300,fill:'forwards'});
+          ctx.later(() => me.classList.add('teeth'),400);
+          // A few small bubbles at the contact point, kept away from the nose and eyes.
+          if (!reduced) for(let i=0;i<6;i++) {
+            const side = i%2 ? 1 : -1, bubble = el('i','suds');
+            bubble.style.left = (th.cx+side*th.half*(.76+i%3*.21))*100+'%';
+            bubble.style.top = (th.cy+side*th.half*Math.sin(rad)+.008)*100+'%';
+            bubble.style.width = (1.4+i%3*.65)+'%';
+            bubble.style.setProperty('--drift',side*130+'%');
+            bubble.style.animationDelay = (540+i*235)+'ms';
+            me.append(bubble);
+          }
+          [.55, .85, 1.15, 1.45, 1.75].forEach(t => tone(900, 0.08, 'triangle', 0.08, t));
+          ctx.later(() => {
+            brush.remove(); me.querySelectorAll('.suds').forEach(b=>b.remove());
+            me.classList.remove('teeth','still');
+          },2300);
+          ctx.later(() => {
+            if (pic !== me) return;
+            sfx.sparkle();
+            if (!reduced) [-1,1].forEach((side,i) => {
+              const gleam = el('i','glint');
+              gleam.style.left = (th.cx+side*(th.half+.035))*100+'%';
+              gleam.style.top = (th.cy+side*th.half*Math.sin(rad)+.018)*100+'%';
+              gleam.style.animationDelay = i*130+'ms';
+              me.append(gleam);
+              ctx.later(() => gleam.remove(),700);
+            });
+          },2340);
+          ctx.later(() => {
+            if (pic !== me) return;
+            pet.brushed = true; tell('이가 반짝반짝!');
+            busy = false; rest();
+          },2400 + twice());
+        };
+        const face = me.querySelector('img.f0');
+        if (face?.naturalWidth) begin();
+        else if (face && !(face.src && face.complete)) {
+          face.addEventListener('load',begin,{once:true});
+          face.addEventListener('error',begin,{once:true});
+        } else begin();
       } },
       { id: 'eat', e: '🍚', n: '밥 먹기', c: '--t2', run() {
         busy = false; tray.hidden = !tray.hidden;
@@ -4868,15 +5137,29 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         let tilePhase = 0;
         let spd = 0;      // 0 standing, 1 full speed
         const measure = () => {
-          const prevStop = geo?.stopY;
+          const previous = geo, prevStop = geo?.stopY;
           const p = parseFloat(ground.style.perspective) || 300, W = tex.offsetWidth, far = p * 0.97 / SIN;
           tex.style.marginLeft = (-lane * W) + 'px';
           geo = { screenW:D.offsetWidth, screenH:D.offsetHeight, p, W, far, mid: objs.offsetWidth / 2, cx: objs.offsetWidth / 2 - lane * W, v: W * 0.672 / (parseFloat(getComputedStyle(tin).animationDuration) || 1), gap: far / (kind === 'sea' ? 4.5 : 6), view: D.offsetHeight * 0.2 };
           // how far along the ground the place is where the vehicle waits (a little before the dashboard)
           let lo = 0, hi = far; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; (m * COS * p / (p - m * SIN) < geo.view * 0.62 ? lo = m : hi = m); } geo.stopY = lo;
-          if (prevStop) for (const item of items) if (item.end) item.y *= lo/prevStop;
+          if (prevStop) {
+            // Keep the same stretch of road in view when the screen turns.
+            if (kind === 'road') sinceRow *= geo.gap / previous.gap;
+            for (const item of items) {
+              if (item.end) item.y *= lo / prevStop;
+              else if (kind === 'road') {
+                item.y *= far / previous.far;
+                if (item.len) item.len *= far / previous.far;
+              }
+            }
+          }
         };
         const at = y => { const sc = geo.p / (geo.p - Math.min(y, geo.far) * SIN); return [sc, Math.min(y, geo.far) * COS * sc]; };
+        // Transparent margin below the last painted row of each roadside drawing.
+        const vergeFeet = ink
+          ? { d_house:11/320, d_tree:14/320, d_pine:10/320, d_stop:11/320, d_cow:31/384 }
+          : { d_house:22/288, d_tree:22/288, d_pine:22/288, d_stop:29/512, d_cow:24/288 };
         const put = (name, x, w, y, flip) => {
           const e = name instanceof Element ? name : dimg(name, 'dthing');
           e.classList.add('dthing'); objs.append(e);
@@ -4886,6 +5169,19 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           // Anchor the painted pole, excluding the transparent margin below it.
           const post = e.classList.contains('dlamp') || ['d_stop','d_sign','d_light'].includes(name);
           const it = { e, x, w, y, flip: !!flip, foot: post ? (ink ? 11 / 320 : 29 / 512) : 0 };
+          if (kind === 'road') {
+            const key = typeof name === 'string' ? name : e.classList.contains('at-q_treecat') ? 'd_tree'
+              : e.querySelector(':scope > img.dpic, :scope > img.vp-place')?._picture;
+            const margin = vergeFeet[key] || it.foot;
+            it.scenery = !!margin || e.classList.contains('ddest');
+            if (margin) {
+              const base = (1 - margin) * 100 + '%';
+              it.base = base;
+              it.foot = 0;
+              e.style.transformOrigin = '50% ' + base;
+              e.style.aspectRatio = '1';
+            }
+          }
           if (ocean) {
             it.bob = name === 'd_buoy' || name === 'd_sailboat';
             it.pier = e.classList.contains('boarding-pier');
@@ -4905,9 +5201,16 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         };
         const draw = () => items.forEach(it => {
           if (it.len) {
-            const a = at(it.y), b = at(it.y + it.len), st = it.e.style; st.top = a[1] + 'px'; st.height = Math.max(1, b[1] - a[1]) + 'px';
+            const a = at(Math.max(0,it.y)), b = at(it.y + it.len), st = it.e.style;
+            // Project just the visible part of the cross street. No strip at the horizon or behind the car.
+            st.top = a[1] + 'px'; st.height = Math.max(0, b[1] - a[1]) + 'px';
             // where the road itself passes through, as wide as it is at the far and the near edge of the crossing
-            st.setProperty('--c1', (geo.mid - lane * geo.W * a[0]) + 'px'); st.setProperty('--c2', (geo.mid - lane * geo.W * b[0]) + 'px'); st.setProperty('--g1', (geo.W * 0.152 * a[0]) + 'px'); st.setProperty('--g2', (geo.W * 0.152 * b[0]) + 'px'); st.setProperty('--t', Math.max(1, (b[1] - a[1]) * 0.07) + 'px'); return;
+            st.setProperty('--c1', (geo.mid - lane * geo.W * a[0]) + 'px'); st.setProperty('--c2', (geo.mid - lane * geo.W * b[0]) + 'px'); st.setProperty('--g1', (geo.W * 0.152 * a[0]) + 'px'); st.setProperty('--g2', (geo.W * 0.152 * b[0]) + 'px');
+            // The near edge can be far below the dashboard. Its magnification
+            // must not inflate the white line on the far side of the street.
+            const stripe = at(it.y + it.len * .07)[1] - a[1];
+            st.setProperty('--t', Math.max(1, Math.min(geo.view * .05, stripe)) + 'px');
+            return;
           }
           if (it.pier) {
             // One anchor for the plank, passenger and hint. Keep it stable on rotation.
@@ -4929,8 +5232,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           it.e.style.width = (it.w * width) + 'px';
           it.e.style.zIndex = it.fadeFrom != null ? 1 : (it.landmark ? 10000 : 10) + Math.round(it.y);
           // far away: faint; a building at the end of the road is also still small there, and grows as it is driven up to
-          const near = it.y / geo.far, anchored = it.own || it.end || it.landmark || it.station;
-          const sc = it.end ? s0 * (.3 + .7 * Math.min(1, it.y / (geo.stopY * .7))) : s0;
+          const near = Math.max(0,it.y / geo.far), anchored = kind === 'road' || it.own || it.end || it.landmark || it.station;
+          // The finite ground strip begins at scale 1. Ease distant scenery into
+          // that projection around its foot, leaving the road contact unchanged.
+          const scenic = kind === 'road' && !it.end && (it.scenery || it.landmark);
+          const extent = scenic ? 1 - .84 * Math.max(0, 1 - near / .58) ** 2 : 1;
+          const sc = it.end ? s0 * (.3 + .7 * Math.min(1, it.y / (geo.stopY * .7))) : s0 * extent;
           if (it.yard) {
             // Cut in the road's unprojected coordinates. The paving shares the sprite's transform.
             tex.style.clipPath = 'inset(' + it.y + 'px 0 0)';
@@ -4950,7 +5257,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
           // out of the scenery would move its wheels backwards during the reveal.
           const rise = anchored ? 0 : Math.max(0, 1 - near / 0.13);
           const visibility = it.fadeFrom == null ? 1 : Math.max(0, 1 - (last - it.fadeFrom) / 350);
-          it.e.style.opacity = visibility * Math.min(1, anchored ? near / .18 : .6 + near / .25);
+          const haze = Math.min(1, near / .24);
+          it.e.style.opacity = visibility * (scenic ? haze*haze*(3-2*haze) : Math.min(1, anchored ? near / .18 : .6 + near / .25));
           if (!visibility) it.e.hidden = true;
           const cut = rise + (ocean ? it.foot : 0);
           it.e.style.clipPath = cut > 0 ? 'inset(-300% -300% ' + (cut * 100).toFixed(1) + '% -300%)' : '';
@@ -4964,7 +5272,7 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             station.width = Math.max(0, Math.min(1.52 * rider, room, .35 * geo.screenH / sc)) + 'px';
             station.bottom = (sy * (wide ? .12 : .81) / sc) + 'px';
           }
-          it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -100%) scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')' + ((rise + it.foot) > 0 ? ' translateY(' + ((rise + it.foot) * 100).toFixed(1) + '%)' : '');
+          it.e.style.transform = 'translate(' + (geo.mid + (xe - lane) * geo.W * s0) + 'px, ' + sy + 'px) translate(-50%, -' + (it.base || '100%') + ') scale(' + (it.flip ? -sc : sc) + ', ' + sc + ')' + ((rise + it.foot) > 0 ? ' translateY(' + ((rise + it.foot) * 100).toFixed(1) + '%)' : '');
           if (it.bob) it.e.style.transform += ' rotate(' + (4*Math.sin(last*.002 + it.x*23)).toFixed(2) + 'deg)';
         });
         measure(); addEventListener('resize', measure); ctx.cleanup.push(() => removeEventListener('resize', measure));
@@ -4976,7 +5284,18 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             else if (!it.len) { it.x = -it.x; it.flip = !it.flip; }
           }
           nextOn = Math.max(nextOn,2);
-        }, drop(it) { if (it.yard) tex.style.clipPath = ''; const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.e.remove(); }, clear() { keepClear = 4; for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.x > 0.1 && !it.len && it.y < geo.gap * 1.6) { it.e.remove(); items.splice(i, 1); } } } };
+        }, drop(it) { if (it.yard) tex.style.clipPath = ''; const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.e.remove(); }, reserveStop() {
+          // Start a stop behind any scenery that is already on the approaching verge.
+          // A negative depth stays out of sight until the car covers the gap.
+          keepClear = 4;
+          let start = 0;
+          for (const it of items.slice()) {
+            if (it.x <= .1 || it.len || it.y >= geo.gap * 1.6) continue;
+            if (kind === 'road') start = Math.min(start, it.y - geo.gap * 1.6);
+            else G.drop(it);
+          }
+          return start;
+        } };
         // the way is already lined when the ride begins
         for (let y = geo.far - geo.gap; y > 0; y -= geo.gap) { const r = ROWS[k++ % ROWS.length]; put(r[0], r[1], r[2], y, r[3]); }
         // crossroads with a light: only for the ordinary road vehicles (the ones with sirens do not wait)
@@ -5041,11 +5360,12 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
             }
             const brake = geo.v * spd / 4.2;      // how far it still rolls while braking
             items.forEach(it => { if (!it.pier && it.arrive && it.y + brake >= geo.stopY * (it.k || 1)) { const fn = it.arrive; it.arrive = null; fn(); } });      // the place the vehicle was driving to
-            if (sinceRow >= geo.gap) { sinceRow -= geo.gap; if (!(cross && cross.band.y < geo.gap * 1.5)) { const r = ROWS[k++ % ROWS.length]; if (keepClear > 0 && r[1] > 0) keepClear--; else put(r[0], r[1], r[2], 0, r[3]); } }
+            if (sinceRow >= geo.gap) { sinceRow -= geo.gap; if (!(cross && cross.band.y < geo.gap * .75)) { const r = ROWS[k++ % ROWS.length]; if (keepClear > 0 && r[1] > 0) keepClear--; else put(r[0], r[1], r[2], kind === 'road' ? sinceRow : 0, r[3]); } }
             if (lights && !cross && !G.hold && !halted && driven > nextCross) {
-              // the crossing road, flat on the ground, and the light at its near right corner
-              for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (!it.own && !it.len && !it.arrive && it.y < geo.W * 0.5 + geo.gap * 1.1) { it.e.remove(); items.splice(i, 1); } }      // nothing stands where the other road runs
-              const band = put(el('div', 'dcross'), 0, 0, 0); band.len = geo.W * 0.34;
+              // Bring the sign, post and crossing in from beyond the horizon, in that
+              // order. A gap ahead of the sign keeps the last trees on solid ground.
+              const len = geo.W * .34, start = -len * 1.42 - geo.gap * .85;
+              const band = put(el('div', 'dcross'), 0, 0, start); band.len = len;
               const zebra = el('div', 'dzebra');
               // Each stripe has a fixed lateral offset from the road centre at both ends.
               for (let i = -4; i <= 4; i++) {
@@ -5053,11 +5373,11 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
                 stripe.style.setProperty('--x', i * .2);
                 zebra.append(stripe);
               }
-              put(zebra, 0, 0, band.len * 1.05).len = band.len * 0.23;
-              put(el('div', 'dstopline'), 0, 0, band.len * 1.3).len = band.len * 0.035;
+              put(zebra, 0, 0, start + len * 1.05).len = band.len * 0.23;
+              put(el('div', 'dstopline'), 0, 0, start + len * 1.3).len = band.len * 0.035;
               const post = el('div', 'dlamp red'); post.append(dimg('d_light', ''), el('i', 'l1'), el('i', 'l2'), el('i', 'l3'));
-              cross = { band, lamp: put(post, 0.25, 0.2, band.len * 1.42), state: 'red' };
-              put('d_sign', 0.32, 0.1, band.len * 1.42 + geo.gap * 0.24);      // the turning sign, a little before the crossing
+              cross = { band, lamp: put(post, 0.25, 0.2, start + len * 1.42), state: 'red' };
+              put('d_sign', 0.32, 0.1, start + len * 1.42 + geo.gap * 0.24);      // the turning sign, a little before the crossing
             }
             if (cross && cross.state === 'red' && cross.lamp.y + brake >= geo.stopY * 0.93) {
               cross.state = 'wait'; D.classList.add('stopped'); tone(300, 0.12, 'sine', 0.12); sayL('빨간불! 멈춰요');
@@ -6048,7 +6368,8 @@ span.dorb { width: auto; font-size: min(40vw, 22vh); }
         dest.classList.add('glued', 'at-' + st.pic); const small = !st.big && !st.label && !st.extra;      // a person stands at the kerb, a building a little further from the road
         const end = !!st.end; if (end) dest.classList.add('terminus');
         if (end && ['q_policestation','q_firestation','q_hospital'].includes(st.pic)) dest.classList.add('station-yard');      // a station or the hospital: where the road goes to
-        if (!end) G.clear(); const atSea = kind === 'sea', spot = G.put(dest, end ? 0 : atSea ? (small ? 0.085 : 0.12) : small ? 0.21 : 0.33, end ? 0.5 : atSea ? (small ? 0.055 : 0.13) : small ? 0.2 : 0.36, 0);
+        const start = end ? 0 : G.reserveStop();
+        const atSea = kind === 'sea', spot = G.put(dest, end ? 0 : atSea ? (small ? 0.085 : 0.12) : small ? 0.21 : 0.33, end ? 0.5 : atSea ? (small ? 0.055 : 0.13) : small ? 0.2 : 0.36, start);
         spot.k = end ? (innerWidth > innerHeight ? .82 : .7) : small ? .9 : .74;
         spot.end = end;
         spot.yard = dest.classList.contains('station-yard');

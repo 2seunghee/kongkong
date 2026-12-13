@@ -220,23 +220,36 @@ function parseTranslateY(tr) {
 
       // Sample every rendered frame, including the first reveal. Measure from
       // the horizon so the shared camera bob cannot masquerade as reversing.
-      await page.locator('.drive .dobjs').evaluate(world => {
+      await page.locator('.drive .dobjs').evaluate((world, art) => {
         const tracks = new Map();
         world.approaches = tracks;
+        // Measure the bottom of the ink, not the transparent edge of a sprite.
+        const margin = art === 'ink'
+          ? { d_tree:14/320, d_pine:10/320, d_house:11/320 }
+          : { d_tree:22/288, d_pine:22/288, d_house:22/288 };
+        world.scenery = new Map();
         function sample() {
           if (!world.isConnected) return;
+          const origin = world.getBoundingClientRect();
           for (const img of world.querySelectorAll('img.dthing')) {
+            if (margin[img._picture] && img.style.transform) {
+              const pic = img._picture, box = img.getBoundingClientRect();
+              if (!world.scenery.has(img)) world.scenery.set(img, {pic, points:[], cut:false});
+              const track = world.scenery.get(img);
+              if (getComputedStyle(img).clipPath !== 'none' || img.style.transform.includes('translateY(')) track.cut = true;
+              track.points.push({foot:box.bottom-origin.top-box.height*margin[pic], width:box.width, opacity:+img.style.opacity});
+            }
             if (!img._picture?.startsWith('d_on_')) continue;
             if (!tracks.has(img)) tracks.set(img, {pic: img._picture, points: [], lifted: false});
             const track = tracks.get(img);
             if (img.style.clipPath || img.style.transform.includes('translateY(')) track.lifted = true;
-            const box = img.getBoundingClientRect(), origin = world.getBoundingClientRect();
+            const box = img.getBoundingClientRect();
             track.points.push({y: box.bottom - origin.top, width: box.width, x: box.left + box.width / 2 - origin.left - origin.width / 2});
           }
           requestAnimationFrame(sample);
         }
         sample();
-      });
+      }, style);
 
       const frames = [];
       let shotDriving = false, shotRed = false, shotCrosser = false, shotOncoming = false;
@@ -382,6 +395,27 @@ function parseTranslateY(tr) {
         }
       }
 
+      // A new tree or house should grow from a distant, complete silhouette.
+      // Exclude the already populated foreground from the entrance count.
+      const scenery = await page.locator('.drive .dobjs').evaluate(world => [...world.scenery.values()]);
+      let arrivals = 0;
+      for (const {pic, points, cut} of scenery) {
+        assert.equal(cut, false, `${activeCtx}: ${pic} rose through the ground`);
+        let floor = 0, widest = 0;
+        for (const {foot, width} of points) {
+          assert.ok(foot >= floor - .5, `${activeCtx}: ${pic} foot lifted (${floor} -> ${foot})`);
+          assert.ok(width >= widest - .5, `${activeCtx}: ${pic} got smaller on approach`);
+          floor = Math.max(floor, foot);
+          widest = Math.max(widest, width);
+        }
+        const first = points[0], clear = points.find(p => p.opacity >= .96);
+        if (first.opacity < .25 && clear) {
+          assert.ok(clear.width > first.width * 1.5, `${activeCtx}: ${pic} appeared at full size`);
+          arrivals++;
+        }
+      }
+      assert.ok(arrivals > 0, `${activeCtx}: no distant scenery tracked through approach`);
+
       // Check E: Red-light crossing vehicle (.dcrosser) moves right -> left and faces its direction of travel (never reverses!)
       const crossFrames = frames.filter(f => f.crossers.length > 0);
       assert.ok(crossFrames.length >= 2, `${activeCtx}: .dcrosser did not appear during red light`);
@@ -401,6 +435,7 @@ function parseTranslateY(tr) {
       return {
         oncomingFrames: onFrames.length,
         approachFrames: tracks.map(t => t.points.length),
+        sceneryApproaches: arrivals,
         redStoppedFrames: redStopped.length,
         crosserFrames: crossFrames.length,
         crosserVehicle: sampleCrosser.vehicle,

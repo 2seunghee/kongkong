@@ -129,6 +129,36 @@ const assert = require('node:assert/strict');
             await p.locator('.pet :is(.chewing,.eyes-shut)').waitFor({state:'detached'});
             assert.equal(await jawOpen(), false);
           }
+          if (run < 2) {
+            // Follow the tip of the brush in the rabbit's coordinates. The same
+            // stroke must stay inside the painted smile after a screen rotation.
+            await p.locator('.g-care .act').nth(1).tap();
+            await pet.locator('.smile svg').waitFor();
+            await p.waitForTimeout(330);
+            const contact = async () => {
+              const ok = await pet.evaluate(face => {
+                const brush = face.querySelector('.brushing');
+                const teeth = face.querySelector('.smile svg path');
+                if (!brush?.querySelector('img')?.naturalWidth || !teeth) return false;
+                const r = teeth.getBoundingClientRect(), p = face.getBoundingClientRect();
+                const cs = getComputedStyle(brush), m = new DOMMatrix(cs.transform);
+                const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+                const [tx, ty] = cs.translate.split(' ').map(parseFloat);
+                const x = p.left + brush.offsetLeft + m.e + ox + tx * brush.offsetWidth / 100;
+                const y = p.top + brush.offsetTop + m.f + oy + ty * brush.offsetHeight / 100;
+                return r.width > 0 && r.width < p.width * .2 &&
+                  x > r.left - 2 && x < r.right + 2 && y > r.top - 2 && y < r.bottom + 2;
+              });
+              assert.ok(ok, style + ' brush tip missed the smile');
+            };
+            await contact();
+            await p.setViewportSize({width:height, height:width});
+            await p.waitForTimeout(150);
+            await contact();
+            await pet.locator('.brushing').waitFor({state:'detached'});
+            assert.equal(await p.locator('.pet :is(.teeth,.still,.suds)').count(), 0);
+            await p.setViewportSize({width,height});
+          }
         }
         if (id==='vehicles') {
           await p.locator('.shout').dispatchEvent('pointerdown');
