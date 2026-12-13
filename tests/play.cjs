@@ -22,6 +22,19 @@ const assert = require('node:assert/strict');
     await p.goto('https://test.local/', {waitUntil: 'domcontentloaded'});
     const ids = await p.locator('.tile').evaluateAll(a => a.map(e => e.id.slice(5)));
     assert.equal(ids.length, 13);
+    assert.equal(await p.locator('.tile .story').count(), ids.length);
+    const sheets = fs.readdirSync('assets').filter(x => /^story_.*\.webp$/.test(x));
+    assert.equal(sheets.length, 5);
+    for (const file of sheets) {
+      const size = await p.evaluate(async name => {
+        const image = new Image();
+        image.src = 'assets/' + name;
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      }, file);
+      assert.equal(size[0], size[1]);
+      assert.ok(size[0] >= 1024 && size[0] % 4 === 0, file);
+    }
     const selectors = {xmas: '.card', birthday: '.candle', family: '.card', body: '.nkid',
       animals: '.card', vehicles: '.card', balloons: '.balloon', peekaboo: '.scratch', drawing: 'canvas',
       shapes: '.piece', routine: '.petnav.next', peel: '.gcard', songs: '.card:visible'};
@@ -44,6 +57,12 @@ const assert = require('node:assert/strict');
         assert.equal(await p.locator('#exit-lock,#exit-dialog,.shoutback,.dback,#update-bar').count(), 0);
         const target = p.locator('#stage '+selectors[id]).first();
         await target.waitFor();
+        if (['animals','vehicles','routine'].includes(id)) {
+          const pictures = p.locator(id === 'routine' ? '.pet .pic' : '.story-grid .story');
+          assert.equal(await pictures.count(), {animals:4, vehicles:6, routine:1}[id]);
+          const sizes = await pictures.evaluateAll(list => list.map(n => Math.min(n.offsetWidth, n.offsetHeight)));
+          assert.ok(sizes.every(px => px >= 54), [id, lang, width, height, sizes].join(' '));
+        }
         if (id === 'xmas' || id === 'songs') await target.evaluate(n=>n.click());
         else if (id === 'shapes') await target.press('Enter');
         else await target.evaluate(n=>{
