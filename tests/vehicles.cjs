@@ -228,6 +228,25 @@ function resolveOutDir(rawOut) {
       return route.fulfill({ path: fullPath });
     });
 
+    // Observe actual Web Audio sources after skipping the vehicle introduction.
+    await page.addInitScript(() => {
+      const proto = AudioBufferSourceNode.prototype;
+      const { connect, start } = proto;
+      const gains = new WeakMap();
+      window.rideSounds = new Set();
+      proto.connect = function(node, ...rest) {
+        if (node instanceof GainNode) gains.set(this, node.gain);
+        return connect.call(this, node, ...rest);
+      };
+      proto.start = function(...args) {
+        if (document.querySelector('.drive') && this.buffer?.duration > 1.4 && gains.has(this)) {
+          const entry = { source: this, gain: gains.get(this), time: performance.now() };
+          window.rideSounds.add(entry);
+          this.addEventListener('ended', () => window.rideSounds.delete(entry));
+        }
+        return start.apply(this, args);
+      };
+    });
     await page.goto('https://test.local/', { waitUntil: 'domcontentloaded' });
     await page.locator('#menu').waitFor();
 
@@ -1150,6 +1169,23 @@ function resolveOutDir(rawOut) {
 
             if (opts.waitMs > 0) await page.waitForTimeout(opts.waitMs);
 
+            const sirenGain = { police: .62, fire: .52, ambulance: .60 }[vid];
+            const intermittent = ['car', 'taxi', 'boat', 'bicycle'].includes(vid);
+            if (sirenGain || intermittent) {
+              await page.waitForFunction(level => [...rideSounds].some(e =>
+                Math.abs(e.gain.value - level) < .005), sirenGain || .60, { timeout: 4300 });
+              const sound = await page.evaluate(() => [...rideSounds].map(({source, gain, time}) => ({
+                loop: source.loop, start: source.loopStart, end: source.loopEnd,
+                duration: source.buffer.duration, gain: gain.value, time
+              })));
+              assert.equal(sound.length, 1, vid + ' duplicate drive sound');
+              assert.equal(sound[0].loop, !!sirenGain, vid);
+              if (sirenGain) {
+                const { start, end, duration } = sound[0];
+                assert.ok(start > 0 && end > start + 1 && end < duration, vid + ' invalid loop');
+              }
+              console.log(vid, 'drive sound', JSON.stringify(sound[0]));
+            }
             const layout = await verifyCockpitLayout(vid, vp);
 
             let shotPath = null;
@@ -1173,6 +1209,7 @@ function resolveOutDir(rawOut) {
 
             // Long-press home -> return to menu & verify clean teardown
             await exitToMenuViaHome();
+            await page.waitForFunction(() => rideSounds.size === 0, null, { timeout: 750 });
 
             visited.push({
               id: vid,

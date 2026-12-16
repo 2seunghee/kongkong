@@ -50,6 +50,84 @@ for (const event of ['early','complete','replace','timeout','exit','exitAfterFin
   assert.equal(timers.length,0,event);
 }
 console.log('Helicopter cue replacement, completion, timeout, reentry and exit checks passed');
+// Run the cockpit scheduler with a controlled clock and asynchronous decode.
+const driveSource = html.slice(html.indexOf('const siren = {'), html.indexOf('let flightTap ='));
+for (const [id, level, first, min, max] of [
+  ['police', .62], ['fire', .52], ['ambulance', .60],
+  ['car', .6, 1000, 4500, 7500], ['taxi', .6, 1000, 4500, 7500],
+  ['bicycle', .6, 1000, 4000, 6500], ['boat', .6, 1800, 6000, 9500]
+]) {
+  for (const leaveEarly of [false, true]) {
+    const timers = new Set(), active = new Set();
+    let stopped = false, decode, change, visibility, starts = 0;
+    const audio = {
+      currentTime: 0,
+      createGain: () => ({ context: audio, connect() {}, gain: {
+        cancelScheduledValues() {}, setValueAtTime(v) { this.value = v; },
+        linearRampToValueAtTime(v) { this.value = v; }
+      } }),
+      createBufferSource: () => ({
+        context: audio, connect(g) { this.g = g; },
+        start() { starts++; active.add(this); },
+        stop() { active.delete(this); this.onended?.(); }
+      })
+    };
+    const doc = { hidden: false, addEventListener(_, fn) { visibility = fn; }, removeEventListener() {} };
+    const ctx = {
+      v:{id}, audio:()=>audio, document:doc, performance:{ now:()=>0 },
+      MutationObserver: class { constructor(fn) { change = fn; } observe() {} disconnect() {} },
+      D:{classList:{contains:()=>stopped}, remove() {}}, alive:true, ride:null, waitTap:null,
+      speaking:null, onSpeechChange:null, ocean:null, sp:null, quietLong() {}, clearInterval() {},
+      setTimeout(fn,ms) { const t = {fn,ms}; timers.add(t); return t; },
+      clearTimeout:t=>timers.delete(t), loadClip:()=>new Promise(resolve=>{ decode = resolve; })
+    };
+    const controls = runInNewContext(driveSource + laterSource + '({me,horns})', ctx);
+    if (leaveEarly) controls.me.stop();
+    decode({ duration: 5 });
+    await new Promise(resolve => setImmediate(resolve));
+    if (leaveEarly) {
+      assert.equal(starts + timers.size, 0, id + ' late decode');
+      continue;
+    }
+    const gain = () => [...active][0].g.gain.value;
+    const fireTimer = () => {
+      const [t] = timers;
+      timers.delete(t);
+      t.fn();
+      return t.ms;
+    };
+    if (first) {
+      controls.horns.add({ stop() {} });
+      assert.equal(fireTimer(), first);
+      assert.equal(starts, 0);
+    } else assert.equal(gain(), level);
+    stopped = true; change();
+    ctx.speaking = {}; ctx.onSpeechChange();
+    doc.hidden = true; visibility();
+    if (!first) assert.equal(gain(), 0);
+    assert.equal(controls.horns.size, 0);
+    doc.hidden = false; visibility();
+    if (!first) assert.equal(gain(), .10);
+    stopped = false; change();
+    if (first) assert.equal(starts, 0);
+    else assert.equal(gain(), .10);
+    ctx.speaking = null; ctx.onSpeechChange();
+    assert.equal(starts, 1, id);
+    assert.equal(gain(), level);
+    if (first) {
+      stopped = true; change();
+      assert.equal(active.size, 0);
+      const period = fireTimer();
+      assert.ok(period >= min && period <= max);
+      assert.equal(starts, 1);
+      stopped = false; change();
+      assert.equal(starts, 2);
+    }
+    controls.me.stop();
+    assert.equal(timers.size + active.size, 0, id + ' cleanup');
+  }
+}
+console.log('Drive sound cadence, overlapping stops, visibility and late decode checks passed');
 // A translated caption alone won't play a voice in the cockpit.
 const flightLines = html.match(/const FLINES = (\{[\s\S]*?\});/)[1];
 for (const [, text, key] of flightLines.matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)) {
