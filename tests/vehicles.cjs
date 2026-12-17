@@ -1169,7 +1169,7 @@ function resolveOutDir(rawOut) {
 
             if (opts.waitMs > 0) await page.waitForTimeout(opts.waitMs);
 
-            const sirenGain = { police: .62, fire: .52, ambulance: .60 }[vid];
+            const sirenGain = { police: .41, fire: .52, ambulance: .60 }[vid];
             const intermittent = ['car', 'taxi', 'boat', 'bicycle'].includes(vid);
             if (sirenGain || intermittent) {
               await page.waitForFunction(level => [...rideSounds].some(e =>
@@ -1182,6 +1182,11 @@ function resolveOutDir(rawOut) {
               assert.equal(sound[0].loop, !!sirenGain, vid);
               if (sirenGain) {
                 const { start, end, duration } = sound[0];
+                if (vid === 'police') {
+                  assert.ok(Math.abs(duration - 4.5) < .01);
+                  assert.equal(start, 3606 / 44100);
+                  assert.equal(end, 144820 / 44100);
+                }
                 assert.ok(start > 0 && end > start + 1 && end < duration, vid + ' invalid loop');
               }
               console.log(vid, 'drive sound', JSON.stringify(sound[0]));

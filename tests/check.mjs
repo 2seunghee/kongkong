@@ -10,6 +10,13 @@ const sw = read('sw.js').toString();
 const data = (name, source = html) => JSON.parse(source.match(new RegExp('const ' + name + ' = (.*);'))[1]);
 for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(source);
 const files = data('FILES', sw);
+const policeClip = 'assets/v_police.mp3';
+assert.equal(createHash('sha256').update(read(policeClip)).digest('hex'),
+  '6743b05a1151cd5f89571eff17ef1827d26807630f782eb41a1cdaf2e69b8715');
+const vaultSource = html.match(/const revisedAudio = [\s\S]*?const vaultKey = .*?;/)[0];
+const { revisedAudio, vaultKey } = runInNewContext(vaultSource + '({ revisedAudio, vaultKey })');
+assert.equal(vaultKey(policeClip), 'sound-v5/' + policeClip);
+for (const key of revisedAudio) if (key !== policeClip) assert.equal(vaultKey(key), 'sound-v4/' + key);
 const keys = data('VOICE_KEYS');
 const translations = data('EN');
 const hash = buf => createHash('sha256').update(buf).digest('hex').slice(0, 16);
@@ -53,7 +60,7 @@ console.log('Helicopter cue replacement, completion, timeout, reentry and exit c
 // Run the cockpit scheduler with a controlled clock and asynchronous decode.
 const driveSource = html.slice(html.indexOf('const siren = {'), html.indexOf('let flightTap ='));
 for (const [id, level, first, min, max] of [
-  ['police', .62], ['fire', .52], ['ambulance', .60],
+  ['police', .41], ['fire', .52], ['ambulance', .60],
   ['car', .6, 1000, 4500, 7500], ['taxi', .6, 1000, 4500, 7500],
   ['bicycle', .6, 1000, 4000, 6500], ['boat', .6, 1800, 6000, 9500]
 ]) {
@@ -63,8 +70,8 @@ for (const [id, level, first, min, max] of [
     const audio = {
       currentTime: 0,
       createGain: () => ({ context: audio, connect() {}, gain: {
-        cancelScheduledValues() {}, setValueAtTime(v) { this.value = v; },
-        linearRampToValueAtTime(v) { this.value = v; }
+        cancelScheduledValues() {}, setValueAtTime(v) { this.value = v; this.ramp = 0; },
+        linearRampToValueAtTime(v, t) { this.value = v; this.ramp = t; }
       } }),
       createBufferSource: () => ({
         context: audio, connect(g) { this.g = g; },
@@ -101,10 +108,13 @@ for (const [id, level, first, min, max] of [
       assert.equal(fireTimer(), first);
       assert.equal(starts, 0);
     } else assert.equal(gain(), level);
+    const rampTime = () => [...active][0].g.gain.ramp;
+    if (!first) assert.equal(rampTime(), .18);
     stopped = true; change();
+    if (!first) assert.equal(rampTime(), .10);
     ctx.speaking = {}; ctx.onSpeechChange();
     doc.hidden = true; visibility();
-    if (!first) assert.equal(gain(), 0);
+    if (!first) { assert.equal(gain(), 0); assert.equal(rampTime(), 0); }
     assert.equal(controls.horns.size, 0);
     doc.hidden = false; visibility();
     if (!first) assert.equal(gain(), .10);
@@ -114,6 +124,7 @@ for (const [id, level, first, min, max] of [
     ctx.speaking = null; ctx.onSpeechChange();
     assert.equal(starts, 1, id);
     assert.equal(gain(), level);
+    if (!first) assert.equal(rampTime(), .38);
     if (first) {
       stopped = true; change();
       assert.equal(active.size, 0);
