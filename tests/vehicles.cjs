@@ -225,6 +225,17 @@ function resolveOutDir(rawOut) {
       if (route.request().method() === 'HEAD') {
         return route.fulfill({ headers: { 'content-length': String(fs.statSync(fullPath).size) } });
       }
+      if (process.env.CROSS_REVIEW && relPath === 'index.html') {
+        // Force only the choice of errand. Approach, stop, crossing and score run as shipped.
+        const body = fs.readFileSync(fullPath, 'utf8')
+          .replace('src.connect(meterIn());', "src.connect(meterIn()); window.spoken.push('start '+url);")
+          .replace('if (!stopped && onEnd) onEnd();', "if (!stopped && onEnd) { window.spoken.push('end '+url); onEnd(); }")
+          .replace('const cheer = chars => { const [x, y] = mid();', 'const cheer = chars => { window.cheers = chars; const [x, y] = mid();')
+          .replace('hiss(.49, .12, 0, 1250, 570);', 'window.waves++; hiss(.49, .12, 0, 1250, 570);')
+          .replace('const st = nextStep();',
+          "const forced = ({tractor:'cows',train:'cows',boat:'swim',car:'ducks'})[v.id]; const st = pool.includes(forced) ? ERRANDS[forced]()[0] : nextStep();");
+        return route.fulfill({ contentType: 'text/html', body });
+      }
       return route.fulfill({ path: fullPath });
     });
 
@@ -234,6 +245,7 @@ function resolveOutDir(rawOut) {
       const { connect, start } = proto;
       const gains = new WeakMap();
       window.rideSounds = new Set();
+      window.spoken = []; window.waves = 0;
       proto.connect = function(node, ...rest) {
         if (node instanceof GainNode) gains.set(this, node.gain);
         return connect.call(this, node, ...rest);
@@ -1120,6 +1132,66 @@ function resolveOutDir(rawOut) {
 
     await setUnlimitedTimer();
 
+    async function reviewCrossing(vid, animal, style, lang, runDir) {
+      await page.evaluate(() => { window.spoken = []; window.waves = 0; window.cheers = []; });
+      await page.locator('.drive.stopped .dfamily').waitFor({timeout:25000});
+      await page.locator('.drive').dispatchEvent('pointerdown');
+      const group = page.locator('.drive .dfamily.walk');
+      await group.waitFor({timeout: 25000});
+      const start = await group.boundingBox();
+      const visuals = await group.locator('img').evaluateAll(async imgs => Promise.all(imgs.map(async im => {
+        await im.decode();
+        const css = getComputedStyle(im);
+        return [im._picture, im.src.startsWith('blob:'), new DOMMatrix(css.transform === 'none' ? undefined : css.transform).a,
+          css.scale, im.getBoundingClientRect().width, css.animationName];
+      })));
+      const names = animal === 'cow' ? Array(3).fill('cow') : animal === 'fish' ? Array(4).fill('fish') : ['duck','chick','chick','chick'];
+      assert.deepEqual(visuals.map(row => row[0]), names);
+      for (const [name, blob, sx, scale, width, animation] of visuals) {
+        assert.equal(animation,animal === 'fish' ? 'dswim' : 'dwaddle');
+        assert.ok(blob && width > 0 && scale === 'none', JSON.stringify(visuals));
+        assert.equal(sx, name === 'duck' || (name === 'fish' && style === 'water') ? 1 : -1, name);
+      }
+      if (animal !== 'cow') assert.ok(visuals[0][4] > visuals[1][4] * 1.4);
+      if (animal === 'fish') {
+        const ko = '물고기 가족이 헤엄쳐 가요. 기다려요!', en = "A fish family is swimming by. Let's wait!";
+        assert.equal(await page.locator('.drive .dsay').textContent(), lang === 'both' ? ko+'\n'+en : lang === 'en' ? en : ko);
+      }
+      await page.waitForTimeout(1150);
+      const mid = await group.boundingBox();
+      assert.ok(mid.x < start.x - 10 && mid.x + mid.width > 0);
+      const caption = await page.locator('.drive .dsay:not(.signal)').boundingBox();
+      const cockpit = await page.locator('.drive').boundingBox();
+      const height = (mid.y - cockpit.y) / cockpit.height;
+      assert.ok(mid.y >= caption.y + caption.height && height > 0, JSON.stringify({mid,caption,animal}));
+      if (animal === 'fish') assert.ok(height > .32 && height < .65, 'fish above water or behind helm ' + height);
+      assert.equal(await group.evaluate(el => getComputedStyle(el.parentElement).zIndex), '20000');
+      if (runDir) await page.screenshot({path:path.join(runDir, vid + '-cross.png')});
+      await page.waitForTimeout(750);
+      const end = await group.boundingBox();
+      assert.ok(end.x < mid.x - 10);
+      const score = page.locator('.drive .dtally img').last();
+      await score.waitFor({timeout:5000});
+      assert.equal(await score.evaluate(im => im._picture), animal);
+      assert.equal(await score.evaluate(im => getComputedStyle(im).transform), 'none');
+      assert.equal(await page.locator('.drive img.face-left:not(.dfamily img)').count(),0);
+      if (animal === 'fish') {
+        assert.deepEqual(await page.evaluate(()=>window.cheers),['💛','✨','🐟']);
+        assert.equal(await page.evaluate(()=>window.waves),6);
+      }
+      const key = {cow:'m_cows',duck:'m_ducks',fish:'m_swim'}[animal];
+      const expected = (lang==='both'?['ko','en']:[lang]).flatMap(l=>{
+        const url='assets/tts/'+l+'/'+key+'.mp3'; return ['start '+url,'end '+url];
+      });
+      await page.waitForFunction(() => window.spoken.some(e=>e.includes('/m_duckssafe.mp3')),null,{timeout:10000});
+      const events = await page.evaluate(()=>window.spoken);
+      assert.deepEqual(events.filter(e=>e.endsWith('/'+key+'.mp3')),expected);
+      assert.ok(events.indexOf(expected.at(-1)) < events.findIndex(e=>e.includes('/m_duckssafe.mp3')));
+      const x = [start, mid, end].map(r => Math.round(r.x));
+      console.log(activeContext, animal, x, visuals.map(row => row[2]));
+      return {x,visuals,events,mid,caption,height};
+    }
+
     for (const style of styles) {
       for (const vp of viewports) {
         for (const lang of langs) {
@@ -1199,7 +1271,10 @@ function resolveOutDir(rawOut) {
               await page.screenshot({ path: shotPath });
             }
 
-            const inputResult = await exerciseCockpitInput(vid, runDir, lang);
+            const crossing = ({tractor:'cow', train:'cow', boat:'fish', car:'duck'})[vid];
+            const inputResult = process.env.CROSS_REVIEW && crossing
+              ? await reviewCrossing(vid, crossing, style, lang, runDir)
+              : await exerciseCockpitInput(vid, runDir, lang);
 
             // Verify child-safe home hold once per matrix config: short tap & 420ms hold must NOT leave cockpit
             if (!homeGuardChecked) {

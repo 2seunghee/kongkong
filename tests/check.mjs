@@ -17,11 +17,22 @@ const vaultSource = html.match(/const revisedAudio = [\s\S]*?const vaultKey = .*
 const { revisedAudio, vaultKey } = runInNewContext(vaultSource + '({ revisedAudio, vaultKey })');
 assert.equal(vaultKey(policeClip), 'sound-v5/' + policeClip);
 for (const key of revisedAudio) if (key !== policeClip) assert.equal(vaultKey(key), 'sound-v4/' + key);
+assert.deepEqual(Object.keys(files).filter(k => vaultKey(k).startsWith('sound-v6/')).sort(),
+  ['en','ko'].flatMap(l => ['g_peel','m_swim'].map(k => 'assets/tts/'+l+'/'+k+'.mp3')));
 const keys = data('VOICE_KEYS');
+assert.equal(new Set(keys).size, keys.length);
+for (const k of ['g_peel','m_swim']) assert.ok(keys.includes(k),k);
+assert.ok(html.includes("g.start(c); voice('g_' + g.id);"));
 const translations = data('EN');
 const hash = buf => createHash('sha256').update(buf).digest('hex').slice(0, 16);
 assert.deepEqual(data('ASSETS').sort(), Object.keys(files).sort());
-for (const [path, digest] of Object.entries(files)) assert.equal(hash(read(path)), digest, path);
+let assetBytes = 0;
+for (const [path, digest] of Object.entries(files)) {
+  const bytes = read(path);
+  assert.equal(hash(bytes), digest, path);
+  assetBytes += bytes.length;
+}
+assert.ok(html.includes('window.kkAskDownload(' + Object.keys(files).length + ', ' + Math.ceil(assetBytes / 1e6) + ','));
 for (const key of keys) for (const lang of ['ko', 'en']) {
   const path = 'assets/tts/' + lang + '/' + key + '.mp3';
   assert.ok(files[path], path);
@@ -157,6 +168,20 @@ for (const [, id, name] of html.split('const GAMES = [')[1].split('];')[0].match
 const news = JSON.parse(read('whatsnew.json'));
 assert.ok(sw.includes("const VERSION = '" + news.version + "'"));
 assert.deepEqual(data('NEWS'), news);
+for (const lang of ['ko','en']) assert.ok(news[lang][0].length > 0 && news[lang][0].length <= 80);
+assert.equal(translations['콩콩 농장'], 'Kongkong Farm');
+assert.ok(html.includes("id: 'peel', n: '콩콩 농장'"));
+const swim = '물고기 가족이 헤엄쳐 가요. 기다려요!';
+assert.equal(translations[swim], "A fish family is swimming by. Let's wait!");
+const missionLines = runInNewContext(html.match(/const MLINES = .*?;/)[0] + 'MLINES');
+assert.equal(missionLines[swim], 'm_swim');
+assert.match(html,/\.dfamily\.walk:not\(\.dfish\) img \{ animation: dwaddle/);
+assert.ok(!html.includes('.dchick'));
+assert.ok(html.includes("swim: () => [{ pic: 'q_fish', line: '"+swim+"'"));
+assert.ok(!html.includes('delete ERRANDS.swim'));
+assert.ok(!html.includes('오리 가족이 헤엄쳐'));
+assert.ok(html.includes("swim ? '🐟'"));
+assert.match(html, /else if \(swim\) \{\s*hiss\([^{]*?glide\('sine'/);
 const section = (from, to) => {
   const start = html.indexOf('  ' + from), end = html.indexOf('  ' + to, start);
   assert.ok(start !== -1 && end > start, from);
@@ -173,13 +198,76 @@ const art = runInNewContext([
   "let artStyle = 'ink';",
   section('const artAliases =', 'function illustrate('),
   section('const songArt =', 'function songPic'),
-  '({ prints, printFor, PICS, prizeFor, selectPictures, portraitOf, inkMouths, songArt, ANIMALS, VEHICLES, petPrints })'
+  '({ prints, printFor, PICS, preloadVoice, PUZZLE_CLIPS, prizeFor, selectPictures, portraitOf, inkMouths, songArt, ANIMALS, VEHICLES, petPrints })'
 ].join('\n'), { prints: new Map(), document: { documentElement: { dataset: {} }, querySelectorAll: () => [] } });
 const puzzles = art.PICS;
+assert.equal(puzzles.length, 64);
+assert.deepEqual([3,4,5].map(n => puzzles.filter(pic => pic.p.length === n).length), [21,21,22]);
+assert.equal(art.prizeFor('reindeer'), 'x_reindeer');
+assert.equal(keys.filter(k => k.startsWith('p_made_')).length, puzzles.length);
+assert.deepEqual(Object.keys(art.preloadVoice.shapes).sort(), Array.from(puzzles, p=>p.k).sort());
+assert.ok(html.includes('for (const l of voiceLangs()) loadClip(voiceUrl(preloadVoice.shapes[pic.k], l))'));
+assert.ok(html.includes('voice(preloadVoice.shapes[pic.k], celebrate)'));
+assert.equal((html.match(/removeItem\('kk-shapes'\)/g)||[]).length,1);
+assert.ok(!html.includes("removeItem('kk-shapes-seen')"));
+const sounds = section('function puzzleSound(k)', 'const prizeArt');
+assert.ok(sounds.includes("k === 'bus' ? 1.45 : 2.55"));
+for (const k of ['penguin','fox','monkey']) assert.equal(art.PUZZLE_CLIPS[k], 'puzzle_' + k);
+const calls = new Set('panda rabbit pig frog dog sheep owl cat bear chick bird cow duck elephant lion whale dolphin horse donkey goat rooster hen crocodile polarbear wolf peacock goose pigeon crow'.split(' '));
+for (const {id} of art.VEHICLES) assert.equal(art.PUZZLE_CLIPS[id], 'v_'+id);
+for (const k of calls) assert.equal(art.PUZZLE_CLIPS[k], ({bird:'sparrow',cat:'cat_s1',dog:'dog_s1'})[k] || k);
+for (const [key, clip] of Object.entries(art.PUZZLE_CLIPS)) {
+  assert.ok(puzzles.some(p => p.k === key), key);
+  assert.ok(files['assets/'+clip+'.mp3'], clip);
+}
+const historySource = section('const shapeHistoryKey', 'function shapes(ctx)');
+for (const initial of ['bad','{}',' '.repeat(5000),JSON.stringify([null,'bad','dog','cat','dog']), 'blocked']) {
+  let raw = initial;
+  const storage = {
+    getItem(k) { if (initial === 'blocked') throw Error('blocked'); return raw; },
+    setItem(k,v) { if (initial === 'blocked') throw Error('blocked'); assert.equal(k,'kk-shapes-seen'); raw = v; }
+  };
+  let seed = 4321;
+  const pick = a => a[(seed = seed * 16807 % 2147483647) % a.length];
+  const reload = () => runInNewContext(historySource+'({nextShape,rememberShape,history:()=>shapeHistory})',
+    {PICS:puzzles,localStorage:storage,pick});
+  let game = reload();
+  const prior = initial.startsWith('[') ? ['cat','dog'] : [];
+  assert.deepEqual([...game.history()],prior);
+  const bySize = [3,4,5].map(n => puzzles.filter(p => p.p.length === n));
+  const past = bySize.map(level => prior.filter(k => level.some(p => p.k === k)));
+  for (let i = 0; i < 750; i++) {
+    const j = i % 3, n = 3 + j, size = bySize[j].length;
+    if (i % 13 === 0 && initial !== 'blocked') game = reload();
+    const before = raw;
+    const pic = game.nextShape(n);
+    assert.equal(raw,before);
+    assert.equal(pic.p.length,n);
+    const recent = past[j].length < size ? past[j] : past[j].slice(-Math.floor(size/2));
+    assert.ok(!recent.includes(pic.k),pic.k);
+    past[j].push(pic.k);
+    game.rememberShape(pic);
+    const saved = game.history();
+    assert.ok(saved.length <= puzzles.length);
+    assert.equal(saved.at(-1),pic.k);
+    assert.equal(new Set(saved).size,saved.length);
+    if (initial !== 'blocked') assert.deepEqual(JSON.parse(raw),[...saved]);
+  }
+  for (const [j,level] of bySize.entries()) {
+    for (const p of level) assert.ok(past[j].filter(k => k === p.k).length >= 8,p.k);
+  }
+}
+const session = runInNewContext(historySource+'({nextShape})', {PICS:puzzles,pick:a=>a[0]});
+for (const n of [3,4,5]) {
+  const count = puzzles.filter(p => p.p.length === n).length;
+  assert.equal(new Set(Array.from({length:count},()=>session.nextShape(n).k)).size,count);
+}
 assert.equal(new Set(puzzles.map(pic => pic.k)).size, puzzles.length);
 for (const pic of puzzles) {
   assert.ok(translations[pic.say], pic.say);
-  assert.ok(keys.includes(pic.voice || 'p_made_' + pic.k), pic.k);
+  assert.equal(art.preloadVoice.shapes[pic.k],'p_made_' + pic.k);
+  assert.ok(!('voice' in pic) && keys.includes('p_made_' + pic.k), pic.k);
+  if (!art.PUZZLE_CLIPS[pic.k]) assert.ok(sounds.includes("case '"+pic.k+"':"),pic.k);
   assert.ok([3, 4, 5].includes(pic.p.length));
   for (const [shape, x, y, width, angle, color] of pic.p) {
     assert.ok(['square', 'circle', 'tri', 'star', 'heart'].includes(shape), pic.k);
