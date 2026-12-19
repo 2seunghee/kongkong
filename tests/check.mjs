@@ -168,7 +168,10 @@ for (const [, id, name] of html.split('const GAMES = [')[1].split('];')[0].match
 const news = JSON.parse(read('whatsnew.json'));
 assert.ok(sw.includes("const VERSION = '" + news.version + "'"));
 assert.deepEqual(data('NEWS'), news);
-for (const lang of ['ko','en']) assert.ok(news[lang][0].length > 0 && news[lang][0].length <= 80);
+for (const lang of ['ko','en']) {
+  assert.equal(news[lang].length, 10);
+  for (const line of news[lang]) assert.ok(typeof line === 'string' && line.length > 0 && line.length <= 80, line);
+}
 assert.equal(translations['콩콩 농장'], 'Kongkong Farm');
 assert.ok(html.includes("id: 'peel', n: '콩콩 농장'"));
 const swim = '물고기 가족이 헤엄쳐 가요. 기다려요!';
@@ -203,6 +206,8 @@ const art = runInNewContext([
 const puzzles = art.PICS;
 assert.equal(puzzles.length, 64);
 assert.deepEqual([3,4,5].map(n => puzzles.filter(pic => pic.p.length === n).length), [21,21,22]);
+assert.equal(art.prizeFor('balloon'), 'airballoon');
+assert.equal(art.prizeFor('balloon'), 'airballoon');
 assert.equal(art.prizeFor('reindeer'), 'x_reindeer');
 assert.equal(keys.filter(k => k.startsWith('p_made_')).length, puzzles.length);
 assert.deepEqual(Object.keys(art.preloadVoice.shapes).sort(), Array.from(puzzles, p=>p.k).sort());
@@ -210,6 +215,10 @@ assert.ok(html.includes('for (const l of voiceLangs()) loadClip(voiceUrl(preload
 assert.ok(html.includes('voice(preloadVoice.shapes[pic.k], celebrate)'));
 assert.equal((html.match(/removeItem\('kk-shapes'\)/g)||[]).length,1);
 assert.ok(!html.includes("removeItem('kk-shapes-seen')"));
+const [dolphin, shark] = ['dolphin','shark'].map(key => puzzles.find(p => p.k === key).p);
+assert.equal(dolphin.length, 4);
+assert.equal(shark.length, 4);
+assert.notDeepEqual(dolphin.map(q => q.slice(0, 5)), shark.map(q => q.slice(0, 5)));
 const sounds = section('function puzzleSound(k)', 'const prizeArt');
 assert.ok(sounds.includes("k === 'bus' ? 1.45 : 2.55"));
 for (const k of ['penguin','fox','monkey']) assert.equal(art.PUZZLE_CLIPS[k], 'puzzle_' + k);
@@ -285,6 +294,8 @@ const expectedArt = [
 for (const style of ['ink', 'water']) {
   art.selectPictures(style);
   const pictures = art.prints;
+  assert.deepEqual([...pictures.get(art.prizeFor('balloon'))],
+    [style === 'ink' ? 'assets/ink_wheels.webp' : 'assets/story_wheels.webp', 15, 4]);
   for (const name of expectedArt) assert.ok(pictures.has(name), style + ' missing picture ' + name);
   for (const [path, index, cols] of pictures.values()) {
     assert.ok(files[path], path);

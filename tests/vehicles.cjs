@@ -1135,6 +1135,10 @@ function resolveOutDir(rawOut) {
     async function reviewCrossing(vid, animal, style, lang, runDir) {
       await page.evaluate(() => { window.spoken = []; window.waves = 0; window.cheers = []; });
       await page.locator('.drive.stopped .dfamily').waitFor({timeout:25000});
+      const shot = async phase => {
+        if (runDir) await page.screenshot({path:path.join(runDir, vid + '-' + phase + '.png')});
+      };
+      await shot('stop');
       await page.locator('.drive').dispatchEvent('pointerdown');
       const group = page.locator('.drive .dfamily.walk');
       await group.waitFor({timeout: 25000});
@@ -1142,22 +1146,40 @@ function resolveOutDir(rawOut) {
       const visuals = await group.locator('img').evaluateAll(async imgs => Promise.all(imgs.map(async im => {
         await im.decode();
         const css = getComputedStyle(im);
-        return [im._picture, im.src.startsWith('blob:'), new DOMMatrix(css.transform === 'none' ? undefined : css.transform).a,
+        return [im._picture, im.src.startsWith('data:image/svg+xml,') ? 'svg' : im.src.startsWith('blob:'), new DOMMatrix(css.transform === 'none' ? undefined : css.transform).a,
           css.scale, im.getBoundingClientRect().width, css.animationName];
       })));
       const names = animal === 'cow' ? Array(3).fill('cow') : animal === 'fish' ? Array(4).fill('fish') : ['duck','chick','chick','chick'];
       assert.deepEqual(visuals.map(row => row[0]), names);
       for (const [name, blob, sx, scale, width, animation] of visuals) {
         assert.equal(animation,animal === 'fish' ? 'dswim' : 'dwaddle');
-        assert.ok(blob && width > 0 && scale === 'none', JSON.stringify(visuals));
-        assert.equal(sx, name === 'duck' || (name === 'fish' && style === 'water') ? 1 : -1, name);
+        assert.equal(blob, animal === 'fish' && style === 'ink' ? 'svg' : true);
+        assert.ok(width > 0 && scale === 'none', JSON.stringify(visuals));
+        assert.equal(sx, name === 'duck' || name === 'fish' ? 1 : -1, name);
       }
       if (animal !== 'cow') assert.ok(visuals[0][4] > visuals[1][4] * 1.4);
       if (animal === 'fish') {
         const ko = '물고기 가족이 헤엄쳐 가요. 기다려요!', en = "A fish family is swimming by. Let's wait!";
         assert.equal(await page.locator('.drive .dsay').textContent(), lang === 'both' ? ko+'\n'+en : lang === 'en' ? en : ko);
       }
-      await page.waitForTimeout(1150);
+      const checkTrees = async () => {
+        if (animal !== 'cow') return;
+        const overlaps = await group.evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return [...document.querySelectorAll('.drive img.dthing')].filter(im => {
+            if (!['d_tree','d_pine'].includes(im._picture) || +getComputedStyle(im).opacity < .05) return false;
+            const b = im.getBoundingClientRect();
+            return Math.max(0,b.left,r.left) < Math.min(innerWidth,b.right,r.right) &&
+              Math.max(b.top,r.top) < Math.min(b.bottom,r.bottom);
+          }).map(im => im._picture);
+        });
+        assert.deepEqual(overlaps, []);
+      };
+      await page.waitForTimeout(480);
+      await checkTrees();
+      await shot('enter');
+      await page.waitForTimeout(570);
+      await checkTrees();
       const mid = await group.boundingBox();
       assert.ok(mid.x < start.x - 10 && mid.x + mid.width > 0);
       const caption = await page.locator('.drive .dsay:not(.signal)').boundingBox();
@@ -1170,6 +1192,8 @@ function resolveOutDir(rawOut) {
       await page.waitForTimeout(750);
       const end = await group.boundingBox();
       assert.ok(end.x < mid.x - 10);
+      await checkTrees();
+      await shot('exit');
       const score = page.locator('.drive .dtally img').last();
       await score.waitFor({timeout:5000});
       assert.equal(await score.evaluate(im => im._picture), animal);
@@ -1187,6 +1211,9 @@ function resolveOutDir(rawOut) {
       const events = await page.evaluate(()=>window.spoken);
       assert.deepEqual(events.filter(e=>e.endsWith('/'+key+'.mp3')),expected);
       assert.ok(events.indexOf(expected.at(-1)) < events.findIndex(e=>e.includes('/m_duckssafe.mp3')));
+      await page.locator('.drive.stopped').waitFor({state:'detached',timeout:15000});
+      await page.waitForTimeout(450);
+      await shot('depart');
       const x = [start, mid, end].map(r => Math.round(r.x));
       console.log(activeContext, animal, x, visuals.map(row => row[2]));
       return {x,visuals,events,mid,caption,height};
