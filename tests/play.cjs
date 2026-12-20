@@ -105,7 +105,46 @@ process.chdir(require('node:path').resolve(__dirname, '..'));
             document.querySelector('#tile-shapes').click();
             const requested = window.preloads;
             window.preloads=null;
+            // Sample the actual SVG fills in paint order, including rotated slots.
+            const slots = [...document.querySelectorAll('.hole svg')].map(svg => ({
+              path:svg.firstElementChild, matrix:svg.getScreenCTM()
+            }));
+            const q = testShapes.PICS.find(pic => pic.k === k).p;
+            if (innerWidth === 320 && ['car','police','taxi','ambulance','fire','truck','bus','tractor','train'].includes(k)) {
+              for (const {path,matrix} of slots) {
+                // Test the local axes as well as the screen bounds of the tilted ladder.
+                const b = path.getBBox(), screen = path.getBoundingClientRect();
+                if (Math.min(b.width * Math.hypot(matrix.a,matrix.b), b.height * Math.hypot(matrix.c,matrix.d),
+                    screen.width,screen.height) < 44) throw Error(k+' small slot');
+              }
+            }
+            const ratios = q.filter(t => t[0] === 'square').map(t => t[3] / (t[6] || t[3])).sort((a,b)=>a-b);
+            const rects = [...document.querySelectorAll('.piece svg > rect')].map(rect => {
+              const {x,y,width,height} = rect.getBBox();
+              const edge = parseFloat(getComputedStyle(rect).strokeWidth) / 2;
+              if (Math.min(x,y,100-x-width,100-y-height) < edge) throw Error(k+' clipped tray');
+              return width/height;
+            }).sort((a,b)=>a-b);
+            if (rects.length !== ratios.length || rects.some((r,i)=>Math.abs(r-ratios[i])>.001)) throw Error(k+' tray ratio');
+            const inverse = slots.map(s => s.matrix.inverse());
+            for (const [i,slot] of slots.entries()) {
+              const visible = () => {
+                for (let y=5;y<100;y+=5) for (let x=5;x<100;x+=5) {
+                  const point = new DOMPoint(x,y);
+                  if (!slot.path.isPointInFill(point)) continue;
+                  const screen = point.matrixTransform(slot.matrix);
+                  if (!slots.some((s,j) => j>i && s.path.isPointInFill(screen.matrixTransform(inverse[j])))) return true;
+                }
+                return false;
+              };
+              if (!visible()) throw Error(k+' hidden slot '+i);
+            }
             for (const piece of document.querySelectorAll('.piece')) piece.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+            for (const [i,{path}] of slots.entries()) {
+              const probe = document.createElement('div');
+              probe.style.color = q[i][5];
+              if (path.parentNode.style.fill !== probe.style.color) throw Error(k+' wrong colour '+i);
+            }
             return requested;
           },{k,n,lang});
           assert.deepEqual(preloaded,(lang==='both'?['ko','en']:[lang]).map(l=>'assets/tts/'+l+'/p_made_'+k+'.mp3'));

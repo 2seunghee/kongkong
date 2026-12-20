@@ -205,7 +205,23 @@ const art = runInNewContext([
 ].join('\n'), { prints: new Map(), document: { documentElement: { dataset: {} }, querySelectorAll: () => [] } });
 const puzzles = art.PICS;
 assert.equal(puzzles.length, 64);
-assert.deepEqual([3,4,5].map(n => puzzles.filter(pic => pic.p.length === n).length), [21,21,22]);
+const counts = [3,4,5].map(n => puzzles.filter(pic => pic.p.length === n).length);
+assert.equal(counts.reduce((a,b) => a+b), puzzles.length);
+assert.ok(counts.every(n => n >= 19 && n <= 23), counts.join('/'));
+const rides = ['car','police','taxi','ambulance','fire','truck','bus','tractor','train'];
+const transport = [...rides,'boat','balloon','rocket','helicopter','bicycle','airplane','motorcycle','sleigh'];
+const inLevel = (keys,n) => puzzles.filter(pic => keys.includes(pic.k) && pic.p.length === n).length;
+assert.equal(puzzles.filter(pic => transport.includes(pic.k)).length, transport.length);
+assert.ok(inLevel(rides,5) <= 4);
+assert.ok(inLevel(transport,5) / counts[2] <= .4);
+console.log('Puzzle counts', counts, 'transport', [3,4,5].map(n => inLevel(transport,n)));
+// Neither tray colours nor completion decorations distinguish empty slots.
+const outline = p => JSON.stringify(p.p.map(([t,x,y,w,a,,h=w]) => [t,x,y,w,a,h]).sort());
+for (const key of rides) {
+  const pic = puzzles.find(p => p.k === key);
+  if (key === 'bus') assert.equal(pic.p.length,3);
+  assert.equal(puzzles.filter(p => outline(p) === outline(pic)).length,1,key);
+}
 assert.equal(art.prizeFor('balloon'), 'airballoon');
 assert.equal(art.prizeFor('balloon'), 'airballoon');
 assert.equal(art.prizeFor('reindeer'), 'x_reindeer');
@@ -278,9 +294,9 @@ for (const pic of puzzles) {
   assert.ok(!('voice' in pic) && keys.includes('p_made_' + pic.k), pic.k);
   if (!art.PUZZLE_CLIPS[pic.k]) assert.ok(sounds.includes("case '"+pic.k+"':"),pic.k);
   assert.ok([3, 4, 5].includes(pic.p.length));
-  for (const [shape, x, y, width, angle, color] of pic.p) {
+  for (const [shape, x, y, width, angle, color, height = width] of pic.p) {
     assert.ok(['square', 'circle', 'tri', 'star', 'heart'].includes(shape), pic.k);
-    assert.ok(x > 0 && x < 100 && y > 0 && y < 100 && width > 0 && Number.isFinite(angle));
+    assert.ok(x > 0 && x < 100 && y > 0 && y < 100 && width >= 11 && height >= 11 && Number.isFinite(angle), pic.k);
     assert.match(color, /^#[0-9a-f]{6}$/i);
   }
 }
